@@ -38,6 +38,7 @@
       overflow-x: hidden;
     }
 
+    /* Fixed full-screen Matrix rain canvas — stopped & hidden when unlocked */
     #matrixCanvas {
       position: fixed;
       inset: 0;
@@ -69,6 +70,7 @@
       gap: 14px;
     }
 
+    /* Outer wrapper isolates horizontal shake from card border/glow transitions */
     .lock-wrap {
       width: 100%;
       max-width: 440px;
@@ -303,6 +305,7 @@
     .msg.ok { color: var(--electric); }
     .msg.neo { color: #82f8ff; }
 
+    /* Fast Matrix decode box with safe flex-wrap for Skip button */
     .decode-box {
       margin-top: 10px;
       padding: 12px 14px;
@@ -383,7 +386,7 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 12px;
     }
 
@@ -422,6 +425,7 @@
       min-width: 0;
     }
 
+    /* Blinking green NEW UPDATE pill per module */
     .update-pill {
       display: none;
       align-items: center;
@@ -502,13 +506,6 @@
       pointer-events: none;
     }
 
-    .tile-icon.drop {
-      background: linear-gradient(145deg, rgba(255, 92, 138, 0.24), rgba(200, 62, 77, 0.14));
-      border: 1px solid rgba(255, 92, 138, 0.48);
-      color: #ff9cb8;
-      box-shadow: 0 8px 20px rgba(200, 62, 77, 0.22);
-    }
-
     .hw-mark {
       position: relative;
       z-index: 1;
@@ -560,14 +557,6 @@
     .tile.alt strong,
     .tile.alt .tile-cta { color: #82f8ff; }
 
-    .tile.drop-tile:hover {
-      border-color: rgba(255, 92, 138, 0.72);
-      box-shadow: 0 18px 38px rgba(255, 92, 138, 0.16);
-    }
-
-    .tile.drop-tile strong,
-    .tile.drop-tile .tile-cta { color: #ff9cb8; }
-
     .is-hidden { display: none !important; }
 
     @media (prefers-reduced-motion: reduce) {
@@ -584,9 +573,11 @@
   </style>
 </head>
 <body>
+  <!-- Matrix background rain canvas -->
   <canvas id="matrixCanvas" aria-hidden="true"></canvas>
 
   <main class="page">
+    <!-- Lock screen -->
     <div class="lock-wrap" id="lockWrap">
       <section class="card" id="lockCard">
         <div class="badge-row">
@@ -617,6 +608,7 @@
       </section>
     </div>
 
+    <!-- Unlocked portal view -->
     <section id="portalView" class="portal-stack is-hidden">
       <div class="card header">
         <div style="display:flex;align-items:center;gap:10px;">
@@ -666,27 +658,6 @@
             <span class="tile-cta">Otevřít →</span>
           </div>
         </a>
-
-        <a class="tile drop-tile" href="./drop/" data-module="drop">
-          <div class="tile-head">
-            <span class="tile-icon drop" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-                <path d="M4.5 8.5L12 4.5L19.5 8.5L12 12.5L4.5 8.5Z" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-                <path d="M4.5 8.5V16L12 20L19.5 16V8.5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-                <path d="M12 12.5V20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-              </svg>
-            </span>
-            <div class="tile-title-row">
-              <strong>MB DROP</strong>
-              <span class="update-pill" id="badgeDrop" aria-live="polite">NEW UPDATE</span>
-            </div>
-          </div>
-          <span class="tile-desc">Kurýrní radar, boxy, výdejní místa a fronta.</span>
-          <div class="tile-meta">
-            <span id="metaDrop">Last update: zatím neotevřeno</span>
-            <span class="tile-cta">Otevřít →</span>
-          </div>
-        </a>
       </div>
     </section>
   </main>
@@ -704,9 +675,14 @@
       const SESSION_DECODED_KEY = "portal_decoded_once_v1";
       const VERSION_SEEN_KEY = "portal_seen_versions_v1";
       const NEO_THRESHOLD = 5;
+
       let failCount = 0;
       let latestVersions = {};
+      let memoryAuthUnlocked = false;
+      let memorySessionDecoded = false;
+      const memoryStorage = Object.create(null);
 
+      // Separate per-module last-open keys and blinking NEW UPDATE badges
       const MODULES = {
         paliva: {
           label: "Paliva MB",
@@ -721,13 +697,6 @@
           updateKey: "portal_has_update_hw",
           el: document.getElementById("metaHw"),
           badge: document.getElementById("badgeHw")
-        },
-        drop: {
-          label: "MB DROP",
-          lastOpenKey: "portal_last_open_drop",
-          updateKey: "portal_has_update_drop",
-          el: document.getElementById("metaDrop"),
-          badge: document.getElementById("badgeDrop")
         }
       };
 
@@ -755,8 +724,13 @@
         window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
       );
 
+      // Storage helpers with in-memory fallback for sandboxed iframes
       function readLocal(key) {
-        try { return window.localStorage.getItem(key); } catch (_) { return null; }
+        try {
+          return window.localStorage.getItem(key);
+        } catch (_) {
+          return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
+        }
       }
 
       function writeLocal(key, value) {
@@ -764,10 +738,17 @@
           if (value === null) window.localStorage.removeItem(key);
           else window.localStorage.setItem(key, value);
         } catch (_) {}
+        if (value === null) delete memoryStorage[key];
+        else memoryStorage[key] = String(value);
       }
 
       function readSeenVersions() {
-        try { return JSON.parse(readLocal(VERSION_SEEN_KEY) || "{}"); } catch (_) { return {}; }
+        try {
+          const parsed = JSON.parse(readLocal(VERSION_SEEN_KEY) || "{}");
+          return parsed && typeof parsed === "object" ? parsed : {};
+        } catch (_) {
+          return {};
+        }
       }
 
       function writeSeenVersions(v) {
@@ -775,18 +756,25 @@
       }
 
       function readAuth() {
+        if (memoryAuthUnlocked) return true;
         try {
           const raw = readLocal(AUTH_KEY);
           if (!raw) return false;
-          if (raw === "1" || raw === "true") return true;
+          if (raw === "1" || raw === "true") {
+            memoryAuthUnlocked = true;
+            return true;
+          }
           const parsed = JSON.parse(raw);
-          return Boolean(parsed && parsed.ok === true);
+          const ok = Boolean(parsed && parsed.ok === true);
+          if (ok) memoryAuthUnlocked = true;
+          return ok;
         } catch (_) {
           return false;
         }
       }
 
       function writeAuth(unlocked) {
+        memoryAuthUnlocked = Boolean(unlocked);
         if (unlocked) {
           writeLocal(AUTH_KEY, JSON.stringify({ ok: true, savedAt: Date.now() }));
         } else {
@@ -795,13 +783,22 @@
       }
 
       function hasDecodedThisSession() {
-        try { return window.sessionStorage.getItem(SESSION_DECODED_KEY) === "1"; } catch (_) { return false; }
+        if (memorySessionDecoded) return true;
+        try {
+          const ok = window.sessionStorage.getItem(SESSION_DECODED_KEY) === "1";
+          if (ok) memorySessionDecoded = true;
+          return ok;
+        } catch (_) {
+          return false;
+        }
       }
 
       function markDecodedThisSession() {
+        memorySessionDecoded = true;
         try { window.sessionStorage.setItem(SESSION_DECODED_KEY, "1"); } catch (_) {}
       }
 
+      // Czech date pill without dash and time-based greeting
       const now = new Date();
       const hour = now.getHours();
       datePill.textContent = now
@@ -823,6 +820,7 @@
         greetingJoke.textContent = "Hlídač u vchodu už vrčí, zadej heslo.";
       }
 
+      // Matrix rain canvas controller (completely stopped when unlocked)
       let rainTimer = null;
       let rainBoostFactor = 1;
       let neoBoostTimeout = null;
@@ -902,6 +900,7 @@
         }, 2200);
       }
 
+      // Neutral Matrix scramble helper (never exposes password)
       let activeScrambleRaf = null;
       function scrambleText(el, target, durationMs) {
         if (!el) return;
@@ -932,6 +931,7 @@
         activeScrambleRaf = window.requestAnimationFrame(frame);
       }
 
+      // Per-module last update timestamp formatting and NEW UPDATE badge rendering
       function formatLastUpdate(iso) {
         if (!iso) return "Last update: zatím neotevřeno";
         const d = new Date(iso);
@@ -979,11 +979,12 @@
           const res = await fetch("./version.json", { cache: "no-store" });
           if (!res.ok) return;
           const remote = await res.json();
-          latestVersions = remote && typeof remote === "object" ? remote : {};
+          if (!remote || typeof remote !== "object") return;
+          latestVersions = remote;
           const seen = readSeenVersions();
 
           Object.keys(MODULES).forEach((modName) => {
-            const remoteVer = latestVersions[modName];
+            const remoteVer = remote[modName];
             if (!remoteVer) return;
             if (!seen[modName]) {
               seen[modName] = remoteVer;
@@ -993,6 +994,19 @@
           });
 
           writeSeenVersions(seen);
+        } catch (_) {
+          // Graceful fallback when offline or version.json is absent
+        }
+      }
+
+      function applyQueryUpdates() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const raw = (params.get("upd") || "").toLowerCase();
+          if (!raw) return;
+          const parts = raw.split(",").map((s) => s.trim()).filter(Boolean);
+          if (parts.includes("all") || parts.includes("paliva")) setModuleUpdate("paliva", true);
+          if (parts.includes("all") || parts.includes("hw")) setModuleUpdate("hw", true);
         } catch (_) {}
       }
 
@@ -1031,6 +1045,7 @@
         if (readAuth()) {
           refreshAllModules();
           checkRemoteUpdates();
+          applyQueryUpdates();
         }
       });
 
@@ -1060,6 +1075,7 @@
           stopRain();
           refreshAllModules();
           checkRemoteUpdates();
+          applyQueryUpdates();
         } else {
           startRain();
           scrambleText(matrixLine, "NODE // GATE.SYS", 700);
@@ -1067,6 +1083,7 @@
         }
       }
 
+      // Reliable shake on #lockWrap via double rAF + reflow + animationend cleanup
       let shakeTimer = null;
       let shakeRafOuter = null;
       let shakeRafInner = null;
@@ -1142,16 +1159,16 @@
       }
 
       function startFastDecode() {
-        const totalMs = 850;
+        const totalMs = 420;
         const start = performance.now();
         decodeBox.classList.remove("is-hidden");
         decodeBarFill.style.width = "0%";
-        scrambleText(decodeText, "ACCESS // GRANTED", totalMs - 100);
+        scrambleText(decodeText, "ACCESS // GRANTED", totalMs - 80);
 
         decodeInterval = window.setInterval(() => {
           const progress = Math.min(1, (performance.now() - start) / totalMs);
           decodeBarFill.style.width = `${Math.round(progress * 100)}%`;
-        }, 50);
+        }, 40);
 
         decodeTimeout = window.setTimeout(finishUnlock, totalMs);
       }
@@ -1167,6 +1184,10 @@
           msgBox.textContent = "Klíč přijat, rozkódovávám…";
           lockLed.className = "led ok";
           unlockBtn.disabled = true;
+
+          // Persist auth immediately so sandboxed previews never block unlocking
+          markDecodedThisSession();
+          writeAuth(true);
 
           if (reducedMotion || hasDecodedThisSession()) {
             finishUnlock();
@@ -1210,6 +1231,7 @@
         setState(false);
       });
 
+      applyQueryUpdates();
       setState(readAuth());
       window.addEventListener("beforeunload", () => {
         stopRain();
