@@ -345,7 +345,26 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      min-width: 0;
+    }
+
+    #decodeText {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    #skipBtn {
+      position: static;
+      flex-shrink: 0;
+      white-space: nowrap;
+      margin-left: auto;
+      border: 1px solid rgba(120, 250, 174, 0.32);
+      background: rgba(120, 250, 174, 0.08);
+      color: var(--electric);
     }
 
     .decode-lines {
@@ -411,18 +430,75 @@
       box-shadow: 0 18px 38px rgba(16, 185, 129, 0.15);
     }
 
+    .tile-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .tile-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .tile-icon.fuel {
+      background: linear-gradient(145deg, rgba(120, 250, 174, 0.22), rgba(0, 240, 255, 0.12));
+      border: 1px solid rgba(120, 250, 174, 0.42);
+      color: var(--electric);
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.16);
+    }
+
+    .tile-icon.hw {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #c084fc 0%, #a855f7 38%, #38bdf8 100%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 8px 22px rgba(129, 140, 248, 0.28);
+    }
+
+    .tile-icon.hw::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: repeating-linear-gradient(
+        -32deg,
+        rgba(255, 255, 255, 0.16) 0px,
+        rgba(255, 255, 255, 0.16) 5px,
+        transparent 5px,
+        transparent 13px
+      );
+      pointer-events: none;
+    }
+
+    .hw-mark {
+      position: relative;
+      z-index: 1;
+      font-family: "Inter", system-ui, sans-serif;
+      font-size: 14px;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: -0.06em;
+      color: #090814;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+      transform: translateX(-0.5px);
+    }
+
     .tile strong {
       font-size: 17px;
       color: var(--electric);
     }
 
-    .tile span:nth-child(2) {
+    .tile-desc {
       font-size: 13px;
       color: var(--muted);
       line-height: 1.45;
     }
 
-    .tile span:last-child {
+    .tile-cta {
       margin-top: 6px;
       font-size: 13px;
       font-weight: 700;
@@ -509,14 +585,27 @@
 
       <div class="grid">
         <a class="tile" href="./paliva/">
-          <strong>Paliva MB</strong>
-          <span>Ceny paliv, garáž, rozjezd a úspory.</span>
-          <span>Otevřít →</span>
+          <div class="tile-head">
+            <span class="tile-icon fuel" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2.75C12 2.75 5.5 10.35 5.5 14.85C5.5 18.44 8.41 21.25 12 21.25C15.59 21.25 18.5 18.44 18.5 14.85C18.5 10.35 12 2.75 12 2.75Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+                <path d="M9.3 15.2C9.55 16.95 10.8 18.15 12.45 18.35" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <strong>Paliva MB</strong>
+          </div>
+          <span class="tile-desc">Ceny paliv, garáž, rozjezd a úspory.</span>
+          <span class="tile-cta">Otevřít →</span>
         </a>
         <a class="tile alt" href="./hotwheels/">
-          <strong>Hot Wheels</strong>
-          <span>Wishlist, nálezy a evidence sbírky.</span>
-          <span>Otevřít →</span>
+          <div class="tile-head">
+            <span class="tile-icon hw" aria-hidden="true">
+              <span class="hw-mark">HW</span>
+            </span>
+            <strong>Hot Wheels</strong>
+          </div>
+          <span class="tile-desc">Wishlist, nálezy a evidence sbírky.</span>
+          <span class="tile-cta">Otevřít →</span>
         </a>
       </div>
     </section>
