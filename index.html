@@ -29,13 +29,16 @@
     html, body {
       margin: 0;
       min-height: 100%;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.14), transparent 36%),
+        radial-gradient(circle at 85% 15%, rgba(0, 240, 255, 0.12), transparent 34%),
+        var(--bg);
       color: var(--text);
       font-family: "Inter", system-ui, -apple-system, sans-serif;
       overflow-x: hidden;
     }
 
-    /* Ambient Matrix rain canvas behind lock screen and portal */
+    /* Ambient Matrix rain canvas — completely stopped & hidden when unlocked */
     #matrixCanvas {
       position: fixed;
       inset: 0;
@@ -47,13 +50,13 @@
       transition: opacity 0.35s ease;
     }
 
-    #matrixCanvas.dimmed {
-      opacity: 0.07;
+    #matrixCanvas.is-stopped {
+      opacity: 0;
     }
 
     #matrixCanvas.overdrive {
-      opacity: 0.68;
-      filter: hue-rotate(-18deg) saturate(1.45);
+      opacity: 0.65;
+      filter: hue-rotate(-18deg) saturate(1.4);
     }
 
     .page {
@@ -108,37 +111,14 @@
     }
 
     .card.neo-alert {
-      animation: neoPulse 0.42s ease-in-out 5;
+      animation: neoPulse 0.4s ease-in-out 5;
       border-color: rgba(255, 92, 138, 0.95);
-      box-shadow: 0 22px 60px rgba(255, 92, 138, 0.28), 0 0 0 2px rgba(0, 240, 255, 0.35);
+      box-shadow: 0 22px 60px rgba(255, 92, 138, 0.25), 0 0 0 2px rgba(0, 240, 255, 0.35);
     }
 
     @keyframes neoPulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.018); }
-    }
-
-    .neo-banner {
-      margin-bottom: 12px;
-      padding: 9px 12px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 92, 138, 0.6);
-      background: linear-gradient(90deg, rgba(255, 92, 138, 0.18), rgba(0, 240, 255, 0.12));
-      color: #ffd0de;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      animation: neoBannerFlash 0.55s ease-in-out infinite alternate;
-    }
-
-    @keyframes neoBannerFlash {
-      from { border-color: rgba(255, 92, 138, 0.85); color: #ffd0de; }
-      to { border-color: rgba(0, 240, 255, 0.85); color: #b8fcff; }
+      0%, 100% { border-color: rgba(255, 92, 138, 0.95); }
+      50% { border-color: rgba(0, 240, 255, 0.95); }
     }
 
     .badge-row {
@@ -187,7 +167,7 @@
 
     .led.neo {
       background: var(--rose);
-      box-shadow: 0 0 16px rgba(255, 92, 138, 1), 0 0 26px rgba(0, 240, 255, 0.75);
+      box-shadow: 0 0 16px rgba(255, 92, 138, 1), 0 0 24px rgba(0, 240, 255, 0.75);
       animation: neoLedFlash 0.24s alternate infinite;
     }
 
@@ -266,7 +246,7 @@
     .toggle-btn {
       position: absolute;
       right: 8px;
-      padding: 6px 9px;
+      padding: 6px 10px;
       border-radius: 8px;
       border: 1px solid transparent;
       background: transparent;
@@ -314,6 +294,10 @@
       cursor: pointer;
     }
 
+    .btn-lock:hover {
+      background: rgba(255, 92, 138, 0.2);
+    }
+
     .msg {
       min-height: 18px;
       font-size: 12.5px;
@@ -326,12 +310,17 @@
       color: var(--electric);
     }
 
+    .msg.neo {
+      color: #82f8ff;
+    }
+
+    /* Fast Matrix decode box with safe flex-wrap for Skip button */
     .decode-box {
       margin-top: 10px;
       padding: 12px 14px;
       border-radius: 12px;
       border: 1px solid rgba(120, 250, 174, 0.35);
-      background: rgba(5, 16, 13, 0.88);
+      background: rgba(5, 16, 13, 0.9);
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 12.5px;
       font-weight: 700;
@@ -362,17 +351,18 @@
       flex-shrink: 0;
       white-space: nowrap;
       margin-left: auto;
-      border: 1px solid rgba(120, 250, 174, 0.32);
-      background: rgba(120, 250, 174, 0.08);
-      color: var(--electric);
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      background: rgba(0, 240, 255, 0.12);
+      color: #b8fcff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    .decode-lines {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      font-size: 11.5px;
-      color: rgba(120, 250, 174, 0.88);
+    #skipBtn:hover {
+      background: rgba(0, 240, 255, 0.22);
     }
 
     .decode-bar {
@@ -388,7 +378,7 @@
       height: 100%;
       width: 0%;
       background: linear-gradient(90deg, var(--cyan), var(--electric));
-      transition: width 0.14s linear;
+      transition: width 0.08s linear;
     }
 
     .portal-stack {
@@ -414,7 +404,7 @@
     .tile {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
       padding: 18px;
       border-radius: 16px;
       text-decoration: none;
@@ -498,10 +488,23 @@
       line-height: 1.45;
     }
 
+    .tile-meta {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
     .tile-cta {
-      margin-top: 6px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
+      color: var(--electric);
+      white-space: nowrap;
     }
 
     .tile.alt:hover {
@@ -509,7 +512,8 @@
       box-shadow: 0 18px 38px rgba(0, 240, 255, 0.14);
     }
 
-    .tile.alt strong {
+    .tile.alt strong,
+    .tile.alt .tile-cta {
       color: #82f8ff;
     }
 
@@ -520,13 +524,12 @@
     @media (prefers-reduced-motion: reduce) {
       .led,
       .lock-wrap.shake,
-      .card.neo-alert,
-      .neo-banner {
+      .card.neo-alert {
         animation: none !important;
       }
 
       #matrixCanvas {
-        opacity: 0.06;
+        opacity: 0 !important;
       }
     }
   </style>
@@ -535,13 +538,9 @@
   <canvas id="matrixCanvas" aria-hidden="true"></canvas>
 
   <main class="page">
+    <!-- Lock screen -->
     <div class="lock-wrap" id="lockWrap">
       <section class="card" id="lockCard">
-        <div class="neo-banner is-hidden" id="neoBanner" role="status" aria-live="polite">
-          <span>NEO ALERT // BULLET TIME</span>
-          <span id="neoCounterTag">5× FAIL</span>
-        </div>
-
         <div class="badge-row">
           <span class="badge"><span class="led" id="lockLed" aria-hidden="true"></span>Osobní brána</span>
           <span class="date-pill" id="datePill"></span>
@@ -562,15 +561,15 @@
 
         <div class="decode-box is-hidden" id="decodeBox" aria-live="polite">
           <div class="decode-head">
-            <span id="decodeText">010101...</span>
-            <button type="button" class="toggle-btn" id="skipBtn">Přeskočit</button>
+            <span id="decodeText">ACCESS // GRANTED</span>
+            <button type="button" id="skipBtn">Přeskočit</button>
           </div>
-          <div class="decode-lines" id="decodeLines"></div>
           <div class="decode-bar"><i id="decodeBarFill"></i></div>
         </div>
       </section>
     </div>
 
+    <!-- Unlocked portal -->
     <section id="portalView" class="portal-stack is-hidden">
       <div class="card header">
         <div style="display:flex;align-items:center;gap:10px;">
@@ -584,7 +583,7 @@
       </div>
 
       <div class="grid">
-        <a class="tile" href="./paliva/">
+        <a class="tile" href="./paliva/" data-module="paliva">
           <div class="tile-head">
             <span class="tile-icon fuel" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
@@ -595,9 +594,13 @@
             <strong>Paliva MB</strong>
           </div>
           <span class="tile-desc">Ceny paliv, garáž, rozjezd a úspory.</span>
-          <span class="tile-cta">Otevřít →</span>
+          <div class="tile-meta">
+            <span id="metaPaliva">Zatím neotevřeno</span>
+            <span class="tile-cta">Otevřít →</span>
+          </div>
         </a>
-        <a class="tile alt" href="./hotwheels/">
+
+        <a class="tile alt" href="./hotwheels/" data-module="hotwheels">
           <div class="tile-head">
             <span class="tile-icon hw" aria-hidden="true">
               <span class="hw-mark">HW</span>
@@ -605,7 +608,10 @@
             <strong>Hot Wheels</strong>
           </div>
           <span class="tile-desc">Wishlist, nálezy a evidence sbírky.</span>
-          <span class="tile-cta">Otevřít →</span>
+          <div class="tile-meta">
+            <span id="metaHotwheels">Zatím neotevřeno</span>
+            <span class="tile-cta">Otevřít →</span>
+          </div>
         </a>
       </div>
     </section>
@@ -615,9 +621,11 @@
     (function () {
       "use strict";
 
-      // Client-side convenience gate for static hosting (not real security)
+      // Client-side convenience gate for static hosting (not high security)
       const PASS = "kojot";
-      const KEY = "portal_session_kojot_v1";
+      const AUTH_KEY = "portal_session_kojot_v1";
+      const DECODED_KEY = "portal_decoded_once_v1";
+      const LAST_OPEN_PREFIX = "portal_last_open_";
       const NEO_THRESHOLD = 5;
       let failCount = 0;
 
@@ -638,21 +646,40 @@
       const matrixLine = document.getElementById("matrixLine");
       const decodeBox = document.getElementById("decodeBox");
       const decodeText = document.getElementById("decodeText");
-      const decodeLines = document.getElementById("decodeLines");
       const decodeBarFill = document.getElementById("decodeBarFill");
       const skipBtn = document.getElementById("skipBtn");
-      const neoBanner = document.getElementById("neoBanner");
-      const neoCounterTag = document.getElementById("neoCounterTag");
+      const metaPaliva = document.getElementById("metaPaliva");
+      const metaHotwheels = document.getElementById("metaHotwheels");
 
       const reducedMotion = Boolean(
         window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
       );
 
+      // Safe storage helpers
+      function safeGetSession(key) {
+        try { return window.sessionStorage.getItem(key); } catch (_) { return null; }
+      }
+
+      function safeSetSession(key, value) {
+        try {
+          if (value === null) window.sessionStorage.removeItem(key);
+          else window.sessionStorage.setItem(key, value);
+        } catch (_) {}
+      }
+
+      function safeGetLocal(key) {
+        try { return window.localStorage.getItem(key); } catch (_) { return null; }
+      }
+
+      function safeSetLocal(key, value) {
+        try { window.localStorage.setItem(key, value); } catch (_) {}
+      }
+
       // Localized Czech date without dashes + humorous time-of-day greeting
       const now = new Date();
       const hour = now.getHours();
       datePill.textContent = now
-        .toLocaleDateString("cs-CZ", { day: "numeric", month: "short" })
+        .toLocaleDateString("cs-CZ", { day: "numeric", month: "numeric" })
         .replace(/[-–—]/g, " ")
         .trim();
 
@@ -670,75 +697,86 @@
         greetingJoke.textContent = "Hlídač u vchodu už vrčí, zadej heslo.";
       }
 
-      // Matrix rain canvas (faded and paused when unlocked or reduced-motion)
+      // Matrix rain canvas controller (completely stopped when unlocked)
       let rainTimer = null;
-      let rainPaused = false;
       let rainBoostFactor = 1;
       let neoBoostTimeout = null;
-      if (canvas && !reducedMotion) {
-        const ctx = canvas.getContext("2d");
-        const glyphs = "01アイウエオカキクケコ#$*+-";
-        const fontSize = 14;
-        let columns = 0;
-        let drops = [];
+      const ctx = canvas ? canvas.getContext("2d") : null;
+      const glyphs = "01アイウエオカキクケコ#$*+-";
+      const fontSize = 14;
+      let columns = 0;
+      let drops = [];
 
-        function resizeRain() {
-          canvas.width = window.innerWidth;
-          canvas.height = window.innerHeight;
-          columns = Math.max(1, Math.floor(canvas.width / fontSize));
-          drops = Array.from({ length: columns }, () => Math.random() * -40);
-        }
+      function resizeRain() {
+        if (!canvas || !ctx) return;
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        columns = Math.max(1, Math.floor(canvas.width / fontSize));
+        drops = Array.from({ length: columns }, () => Math.random() * -40);
+      }
 
-        function drawRain() {
-          if (rainPaused) return;
-          ctx.fillStyle = rainBoostFactor > 1 ? "rgba(8, 7, 17, 0.22)" : "rgba(8, 7, 17, 0.14)";
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.font = fontSize + "px monospace";
+      function drawRain() {
+        if (!ctx) return;
+        ctx.fillStyle = rainBoostFactor > 1 ? "rgba(8, 7, 17, 0.22)" : "rgba(8, 7, 17, 0.14)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.font = fontSize + "px monospace";
 
-          for (let i = 0; i < columns; i += 1) {
-            const ch = glyphs[Math.floor(Math.random() * glyphs.length)];
-            if (rainBoostFactor > 1) {
-              ctx.fillStyle = i % 3 === 0 ? "#ff5c8a" : (i % 2 === 0 ? "#78faae" : "#00f0ff");
-            } else {
-              ctx.fillStyle = i % 7 === 0 ? "#78faae" : "rgba(0, 240, 255, 0.65)";
-            }
-            ctx.fillText(ch, i * fontSize, drops[i] * fontSize);
-            if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
-              drops[i] = 0;
-            }
-            drops[i] += 0.9 * rainBoostFactor;
+        for (let i = 0; i < columns; i += 1) {
+          const ch = glyphs[Math.floor(Math.random() * glyphs.length)];
+          if (rainBoostFactor > 1) {
+            ctx.fillStyle = i % 3 === 0 ? "#ff5c8a" : (i % 2 === 0 ? "#78faae" : "#00f0ff");
+          } else {
+            ctx.fillStyle = i % 7 === 0 ? "#78faae" : "rgba(0, 240, 255, 0.65)";
           }
+          ctx.fillText(ch, i * fontSize, drops[i] * fontSize);
+          if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+            drops[i] = 0;
+          }
+          drops[i] += 0.9 * rainBoostFactor;
         }
+      }
 
+      function startRain() {
+        if (!canvas || !ctx || reducedMotion) return;
+        canvas.classList.remove("is-stopped");
+        if (rainTimer) return;
         resizeRain();
-        window.addEventListener("resize", resizeRain);
         rainTimer = window.setInterval(drawRain, 55);
       }
+
+      function stopRain() {
+        if (rainTimer) {
+          window.clearInterval(rainTimer);
+          rainTimer = null;
+        }
+        rainBoostFactor = 1;
+        if (canvas) {
+          canvas.classList.remove("overdrive");
+          canvas.classList.add("is-stopped");
+        }
+      }
+
+      window.addEventListener("resize", () => {
+        if (rainTimer) resizeRain();
+      });
 
       function triggerNeoOverdrive() {
         if (neoBoostTimeout) {
           window.clearTimeout(neoBoostTimeout);
           neoBoostTimeout = null;
         }
-        neoCounterTag.textContent = `${failCount}× FAIL`;
-        neoBanner.classList.remove("is-hidden");
         lockCard.classList.add("neo-alert");
         lockLed.className = "led neo";
-        rainBoostFactor = 2.6;
+        rainBoostFactor = 2.5;
         if (canvas && !reducedMotion) {
           canvas.classList.add("overdrive");
         }
         neoBoostTimeout = window.setTimeout(() => {
           rainBoostFactor = 1;
-          if (canvas) {
-            canvas.classList.remove("overdrive");
-          }
+          if (canvas) canvas.classList.remove("overdrive");
           lockCard.classList.remove("neo-alert");
-          neoBanner.classList.add("is-hidden");
-          if (!readAuth()) {
-            lockLed.className = "led";
-          }
-        }, 2600);
+          if (!isUnlocked()) lockLed.className = "led";
+        }, 2200);
       }
 
       // Neutral Matrix scramble helper (never exposes password)
@@ -772,63 +810,77 @@
         activeScrambleRaf = window.requestAnimationFrame(frame);
       }
 
-      scrambleText(matrixLine, "NODE // GATE.SYS", 750);
-
-      function readAuth() {
-        try {
-          return window.sessionStorage.getItem(KEY) === "1";
-        } catch (_) {
-          return false;
-        }
+      function isUnlocked() {
+        return safeGetSession(AUTH_KEY) === "1";
       }
 
-      function writeAuth(unlocked) {
-        try {
-          if (unlocked) {
-            window.sessionStorage.setItem(KEY, "1");
-          } else {
-            window.sessionStorage.removeItem(KEY);
+      // Format last-opened timestamp nicely in Czech
+      function formatLastOpen(iso) {
+        if (!iso) return "Zatím neotevřeno";
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return "Zatím neotevřeno";
+        const nowDate = new Date();
+        const sameDay =
+          d.getFullYear() === nowDate.getFullYear() &&
+          d.getMonth() === nowDate.getMonth() &&
+          d.getDate() === nowDate.getDate();
+        const timeStr = d.toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" });
+        if (sameDay) return `Naposledy: dnes ${timeStr}`;
+        const dateStr = d.toLocaleDateString("cs-CZ", { day: "numeric", month: "numeric" });
+        return `Naposledy: ${dateStr} ${timeStr}`;
+      }
+
+      function refreshModuleMeta() {
+        metaPaliva.textContent = formatLastOpen(safeGetLocal(LAST_OPEN_PREFIX + "paliva"));
+        metaHotwheels.textContent = formatLastOpen(safeGetLocal(LAST_OPEN_PREFIX + "hotwheels"));
+      }
+
+      document.querySelectorAll(".tile[data-module]").forEach((tile) => {
+        tile.addEventListener("click", () => {
+          const mod = tile.getAttribute("data-module");
+          if (mod) {
+            safeSetLocal(LAST_OPEN_PREFIX + mod, new Date().toISOString());
+            refreshModuleMeta();
           }
-        } catch (_) {}
+        });
+      });
+
+      function focusPassword() {
+        window.requestAnimationFrame(() => {
+          try { passInput.focus(); } catch (_) {}
+        });
       }
 
       function setState(unlocked) {
         lockWrap.classList.toggle("is-hidden", unlocked);
         portalView.classList.toggle("is-hidden", !unlocked);
         decodeBox.classList.add("is-hidden");
-        neoBanner.classList.add("is-hidden");
         lockCard.classList.remove("neo-alert");
-        rainBoostFactor = 1;
         lockLed.classList.toggle("ok", unlocked);
-        lockLed.classList.toggle("err", !unlocked);
-        rainPaused = unlocked;
-        if (canvas) {
-          canvas.classList.remove("overdrive");
-          canvas.classList.toggle("dimmed", unlocked);
+        lockLed.classList.toggle("err", false);
+
+        if (unlocked) {
+          stopRain();
+          refreshModuleMeta();
+        } else {
+          startRain();
+          scrambleText(matrixLine, "NODE // GATE.SYS", 700);
+          focusPassword();
         }
       }
 
-      // Reliable shake on #lockWrap using double rAF + reflow + animationend/timeout cleanup
+      // Reliable shake on #lockWrap using double rAF + reflow + animationend cleanup
       let shakeTimer = null;
       let shakeRafOuter = null;
       let shakeRafInner = null;
 
       function clearShakeState() {
-        if (shakeTimer) {
-          window.clearTimeout(shakeTimer);
-          shakeTimer = null;
-        }
-        if (shakeRafOuter) {
-          window.cancelAnimationFrame(shakeRafOuter);
-          shakeRafOuter = null;
-        }
-        if (shakeRafInner) {
-          window.cancelAnimationFrame(shakeRafInner);
-          shakeRafInner = null;
-        }
+        if (shakeTimer) { window.clearTimeout(shakeTimer); shakeTimer = null; }
+        if (shakeRafOuter) { window.cancelAnimationFrame(shakeRafOuter); shakeRafOuter = null; }
+        if (shakeRafInner) { window.cancelAnimationFrame(shakeRafInner); shakeRafInner = null; }
         lockWrap.classList.remove("shake");
         lockCard.classList.remove("error-flash");
-        if (!readAuth()) {
+        if (!isUnlocked() && !lockCard.classList.contains("neo-alert")) {
           lockLed.className = "led";
         }
       }
@@ -859,7 +911,7 @@
         passInput.type = show ? "text" : "password";
         toggleBtn.textContent = show ? "Skrýt" : "Ukázat";
         toggleBtn.setAttribute("aria-pressed", String(show));
-        passInput.focus();
+        focusPassword();
       });
 
       passInput.addEventListener("keyup", (e) => {
@@ -874,18 +926,9 @@
       let decodeTimeout = null;
       let decodeInterval = null;
       function stopDecodeSequence() {
-        if (decodeTimeout) {
-          window.clearTimeout(decodeTimeout);
-          decodeTimeout = null;
-        }
-        if (decodeInterval) {
-          window.clearInterval(decodeInterval);
-          decodeInterval = null;
-        }
-        if (activeScrambleRaf) {
-          window.cancelAnimationFrame(activeScrambleRaf);
-          activeScrambleRaf = null;
-        }
+        if (decodeTimeout) { window.clearTimeout(decodeTimeout); decodeTimeout = null; }
+        if (decodeInterval) { window.clearInterval(decodeInterval); decodeInterval = null; }
+        if (activeScrambleRaf) { window.cancelAnimationFrame(activeScrambleRaf); activeScrambleRaf = null; }
       }
 
       function finishUnlock() {
@@ -895,84 +938,60 @@
         decodeBarFill.style.width = "100%";
         unlockBtn.disabled = false;
         msgBox.textContent = "";
-        writeAuth(true);
+        safeSetSession(AUTH_KEY, "1");
+        safeSetSession(DECODED_KEY, "1");
         setState(true);
       }
 
-      function startMatrixUnlockSequence() {
-        const stages = [
-          "KEY // ACCEPTED",
-          "DECRYPTING // MATRIX",
-          "SYNC // MODULES",
-          "ACCESS // GRANTED"
-        ];
-        const totalMs = 2400;
+      function startFastDecode() {
+        const totalMs = 850;
         const start = performance.now();
-        const glyphPool = "01アイウエオカキクケコ#$*+-/";
-
         decodeBox.classList.remove("is-hidden");
         decodeBarFill.style.width = "0%";
-        decodeLines.innerHTML = stages
-          .map((label, idx) => `<div id="stageRow${idx}">[··] ${label}</div>`)
-          .join("");
+        scrambleText(decodeText, "ACCESS // GRANTED", totalMs - 100);
 
-        function tick() {
-          const elapsed = performance.now() - start;
-          const progress = Math.min(1, elapsed / totalMs);
-          const stageIndex = Math.min(stages.length - 1, Math.floor(progress * stages.length));
-
+        decodeInterval = window.setInterval(() => {
+          const progress = Math.min(1, (performance.now() - start) / totalMs);
           decodeBarFill.style.width = `${Math.round(progress * 100)}%`;
+        }, 50);
 
-          const target = stages[stageIndex];
-          const liveGlyphs = Array.from({ length: 18 }, () => glyphPool[Math.floor(Math.random() * glyphPool.length)]).join("");
-          decodeText.textContent = `${target} · ${liveGlyphs.slice(0, 6)}`;
-
-          stages.forEach((label, idx) => {
-            const row = document.getElementById(`stageRow${idx}`);
-            if (!row) return;
-            if (idx < stageIndex || progress >= 1) {
-              row.textContent = `[OK] ${label}`;
-            } else if (idx === stageIndex) {
-              const noise = Array.from({ length: 6 }, () => glyphPool[Math.floor(Math.random() * glyphPool.length)]).join("");
-              row.textContent = `[>>] ${label} // ${noise}`;
-            } else {
-              row.textContent = `[··] ${label}`;
-            }
-          });
-        }
-
-        tick();
-        decodeInterval = window.setInterval(tick, 90);
         decodeTimeout = window.setTimeout(finishUnlock, totalMs);
       }
 
       unlockForm.addEventListener("submit", (e) => {
         e.preventDefault();
-        const entered = passInput.value.trim();
+        const entered = passInput.value.trim().toLowerCase();
 
         if (entered === PASS) {
           failCount = 0;
           passInput.value = "";
           msgBox.className = "msg ok";
-          msgBox.textContent = "Klíč přijat, rozkódovávám…";
           lockLed.className = "led ok";
-          unlockBtn.disabled = true;
-          rainBoostFactor = 1.65;
-          if (canvas && !reducedMotion) {
-            canvas.classList.add("overdrive");
+
+          const alreadyDecoded = safeGetSession(DECODED_KEY) === "1";
+          if (alreadyDecoded || reducedMotion) {
+            finishUnlock();
+            return;
           }
-          startMatrixUnlockSequence();
+
+          msgBox.textContent = "Klíč přijat…";
+          unlockBtn.disabled = true;
+          rainBoostFactor = 1.6;
+          if (canvas) canvas.classList.add("overdrive");
+          startFastDecode();
         } else {
           failCount += 1;
-          msgBox.className = "msg";
           if (failCount >= NEO_THRESHOLD) {
-            msgBox.textContent = "5× špatně... už se blíží Neo a zastavuje kulky!";
+            msgBox.className = "msg neo";
+            msgBox.textContent = `Neo už je na cestě… (${failCount}× špatně)`;
             triggerNeoOverdrive();
           } else {
+            msgBox.className = "msg";
             msgBox.textContent = "Špatné heslo.";
           }
           triggerShake();
           passInput.select();
+          focusPassword();
         }
       });
 
@@ -980,14 +999,11 @@
 
       lockBtn.addEventListener("click", () => {
         stopDecodeSequence();
-        if (neoBoostTimeout) {
-          window.clearTimeout(neoBoostTimeout);
-          neoBoostTimeout = null;
-        }
+        if (neoBoostTimeout) { window.clearTimeout(neoBoostTimeout); neoBoostTimeout = null; }
         clearShakeState();
         failCount = 0;
         decodeBarFill.style.width = "0%";
-        writeAuth(false);
+        safeSetSession(AUTH_KEY, null);
         passInput.value = "";
         passInput.type = "password";
         toggleBtn.textContent = "Ukázat";
@@ -995,14 +1011,11 @@
         unlockBtn.disabled = false;
         msgBox.textContent = "";
         setState(false);
-        passInput.focus();
       });
 
-      setState(readAuth());
+      setState(isUnlocked());
       window.addEventListener("beforeunload", () => {
-        if (rainTimer) {
-          window.clearInterval(rainTimer);
-        }
+        stopRain();
         stopDecodeSequence();
       });
     })();
