@@ -1,0 +1,2410 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ceny paliv MB v2.10.5 — Mladá Boleslav a okolí</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080711;
+      --panel: #100f1f;
+      --panel-2: #17162b;
+      --line: rgba(255, 255, 255, 0.11);
+      --text: #f3f5ff;
+      --muted: #9fa6c7;
+      --electric: #78faae;
+      --emerald: #10b981;
+      --cyan: #00f0ff;
+      --amber: #ff9f43;
+      --rose: #ff5c8a;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 8%, rgba(0, 240, 255, 0.11), transparent 34%),
+        var(--bg);
+      color: var(--text);
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* Anti-zoom mobile ergonomics */
+    button, a, .chip, .btn, .brand-btn, .station-main, .btn-map-icon, .source-pill, .wiki-item, input, select, textarea {
+      touch-action: manipulation;
+    }
+
+    input, select, textarea, .search-input {
+      font-size: 16px;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      outline: none;
+      width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus, .search-input:focus {
+      border-color: var(--cyan);
+    }
+
+    /* Sticky Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(8, 7, 17, 0.88);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(120, 250, 174, 0.35);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 7px 10px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .brand-btn:hover { border-color: var(--electric); }
+
+    .ver-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--electric);
+      background: rgba(120, 250, 174, 0.12);
+      border: 1px solid rgba(120, 250, 174, 0.3);
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .drop-svg { width: 22px; height: 22px; display: block; }
+    .drop-flash { animation: dropFlash 0.65s ease; }
+    @keyframes dropFlash {
+      0% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(120, 250, 174, 0)); }
+      45% { transform: scale(1.22); filter: drop-shadow(0 0 10px rgba(120, 250, 174, 0.95)); }
+      100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(120, 250, 174, 0)); }
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 210px;
+      min-width: 160px;
+    }
+
+    .search-input { padding: 8px 12px; }
+
+    .search-results {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: #121122;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 12px;
+      max-height: 290px;
+      overflow-y: auto;
+      z-index: 60;
+      display: none;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    .search-results.open { display: block; }
+
+    .search-item {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .search-item:hover { background: rgba(120, 250, 174, 0.1); }
+    .search-item:last-child { border-bottom: 0; }
+
+    /* Wiki autocomplete popover */
+    .wiki-wrap { position: relative; }
+
+    .wiki-popover {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: #121124;
+      border: 1px solid rgba(0, 240, 255, 0.42);
+      border-radius: 12px;
+      max-height: 260px;
+      overflow-y: auto;
+      z-index: 80;
+      display: none;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.72);
+    }
+
+    .wiki-popover.open { display: block; }
+
+    .wiki-item {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .wiki-item:hover, .wiki-item.active { background: rgba(120, 250, 174, 0.14); }
+    .wiki-item:last-child { border-bottom: 0; }
+
+    .menu-wrap { position: relative; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 11px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) { border-color: rgba(255, 255, 255, 0.28); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn.primary {
+      border-color: rgba(120, 250, 174, 0.45);
+      background: rgba(120, 250, 174, 0.14);
+      color: var(--electric);
+    }
+
+    .btn.danger {
+      border-color: rgba(255, 92, 138, 0.45);
+      background: rgba(255, 92, 138, 0.14);
+      color: #ff9cb8;
+    }
+
+    .btn.active {
+      border-color: var(--cyan);
+      background: rgba(0, 240, 255, 0.16);
+      color: #9bf8ff;
+    }
+
+    .menu-panel {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      width: 320px;
+      max-width: calc(100vw - 24px);
+      background: #121124;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      padding: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 70;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.72);
+    }
+
+    .menu-panel.open { display: flex; }
+    .menu-sep { height: 1px; background: var(--line); margin: 4px 0; }
+    .muted { color: var(--muted); font-size: 11.5px; line-height: 1.4; }
+
+    /* Container & Bento Grid */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      min-width: 0;
+    }
+
+    .col-12 { grid-column: span 12; }
+    .col-7 { grid-column: span 7; }
+    .col-5 { grid-column: span 5; }
+
+    @media (max-width: 860px) {
+      .col-7, .col-5 { grid-column: span 12; }
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .kpi {
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px;
+      min-width: 0;
+    }
+
+    .kpi-label { font-size: 11px; color: var(--muted); }
+    .kpi-val { font-size: 17px; font-weight: 900; margin-top: 2px; color: var(--electric); }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .chip-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      color: var(--text);
+      border-color: var(--electric);
+      background: rgba(120, 250, 174, 0.16);
+    }
+
+    /* Station Rows */
+    .station-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .station-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: rgba(11, 10, 20, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      min-width: 0;
+    }
+
+    .station-row.is-best { border-color: rgba(120, 250, 174, 0.55); }
+    .station-row.is-fav { box-shadow: inset 3px 0 0 var(--cyan); }
+    .station-row.is-n95-hike {
+      border-color: rgba(255, 159, 67, 0.78);
+      background: linear-gradient(90deg, rgba(255, 159, 67, 0.14), rgba(11, 10, 20, 0.94));
+    }
+
+    .station-main {
+      background: transparent;
+      border: 0;
+      color: var(--text);
+      text-align: left;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .station-title-line {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .station-name {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .station-city {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .station-meta {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+      flex: 0 0 auto;
+    }
+
+    .fresh-led {
+      width: 7px;
+      height: 7px;
+      flex: 0 0 7px;
+      border-radius: 50%;
+      background: #78faae;
+      box-shadow: 0 0 7px rgba(120, 250, 174, 0.85);
+    }
+    .fresh-led.is-mid { background: #ffd166; box-shadow: 0 0 7px rgba(255, 209, 102, 0.75); }
+    .fresh-led.is-stale { background: #ff5c8a; box-shadow: 0 0 6px rgba(255, 92, 138, 0.65); opacity: 0.88; }
+
+    .price-pill {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: rgba(120, 250, 174, 0.12);
+      border: 1px solid rgba(120, 250, 174, 0.35);
+      color: var(--electric);
+      white-space: nowrap;
+    }
+
+    .price-pill.is-diesel {
+      background: rgba(0, 240, 255, 0.12);
+      border-color: rgba(0, 240, 255, 0.42);
+      color: #82f8ff;
+    }
+
+    .price-pill.is-hike {
+      background: rgba(255, 159, 67, 0.22);
+      border-color: rgba(255, 159, 67, 0.88);
+      color: #ffc58a;
+    }
+
+    .station-row.is-best .price-pill.is-best-pill {
+      background: var(--emerald);
+      border-color: var(--electric);
+      color: #06130d;
+    }
+
+    .source-pill {
+      text-decoration: none;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 6px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #e4e8ff;
+      background: rgba(255, 255, 255, 0.07);
+      white-space: nowrap;
+    }
+
+    .source-pill.is-official {
+      border-color: rgba(120, 250, 174, 0.5);
+      color: var(--electric);
+    }
+
+    .btn-map-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      background: rgba(0, 240, 255, 0.1);
+      color: var(--cyan);
+      text-decoration: none;
+      flex: 0 0 28px;
+    }
+
+    .all-prices-wrap {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    /* Forms & Subviews */
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 560px) {
+      .field-grid { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    input, select, textarea { padding: 9px 11px; }
+
+    .corridor-list, .refuel-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .corridor-item, .refuel-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+    }
+
+    .detail-box, .garage-box { display: none; }
+    .detail-box.open, .garage-box.open { display: block; }
+
+    .detail-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin: 8px 0 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .spark-wrap {
+      background: rgba(10, 9, 19, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+
+    .spark-svg { width: 100%; height: 102px; display: block; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 3, 10, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: #141326;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .diag-box {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #17162b;
+      color: var(--text);
+      border: 1px solid rgba(120, 250, 174, 0.5);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 120;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button type="button" class="brand-btn" id="brandRefreshBtn" title="Obnovit přehled">
+        <svg class="drop-svg" id="dropSvg" viewBox="0 0 24 24" aria-hidden="true">
+          <defs>
+            <clipPath id="dropClip">
+              <path d="M12 2.2C12 2.2 5 10.1 5 14.8C5 18.8 8.1 21.8 12 21.8C15.9 21.8 19 18.8 19 14.8C19 10.1 12 2.2 12 2.2Z" />
+            </clipPath>
+          </defs>
+          <path d="M12 2.2C12 2.2 5 10.1 5 14.8C5 18.8 8.1 21.8 12 21.8C15.9 21.8 19 18.8 19 14.8C19 10.1 12 2.2 12 2.2Z" fill="rgba(120,250,174,0.16)" stroke="#78faae" stroke-width="1.6" />
+          <g clip-path="url(#dropClip)">
+            <rect id="dropFillRect" x="0" y="6" width="24" height="18" fill="#10b981" />
+          </g>
+        </svg>
+        <span>Paliva MB</span>
+      </button>
+      <span class="ver-badge">v2.10.5</span>
+      <button type="button" class="btn" id="openGarageBtn" title="Otevřít podstránku Garáž a rozjezd">
+        <span>Garáž &amp; rozjezd</span>
+        <span class="muted" id="headerGarageBadge" style="font-size:10.5px;">MB · 50l</span>
+      </button>
+
+      <div class="search-wrap">
+        <input id="crStationSearch" class="search-input" type="search" placeholder="Hledat stanici (MB, Brno, Praha, Plzeň)..." autocomplete="off" />
+        <div id="crSearchResults" class="search-results" role="listbox"></div>
+      </div>
+
+      <div class="menu-wrap">
+        <button type="button" class="btn" id="manageMenuBtn" aria-expanded="false">Správa ▾</button>
+        <div class="menu-panel" id="manageMenuPanel">
+          <button type="button" class="btn primary" id="exportJsonBtn">Exportovat zálohu (JSON)</button>
+          <button type="button" class="btn" id="importJsonBtn">Importovat JSON se souhrnem…</button>
+          <input type="file" id="importFileInput" accept="application/json,.json" hidden />
+          <button type="button" class="btn" id="rollbackBtn" disabled>Vrátit poslední import (1 krok)</button>
+          <button type="button" class="btn danger" id="resetDbBtn">Resetovat DB na výchozí</button>
+          <div class="menu-sep"></div>
+          <button type="button" class="btn" id="toggleDiagBtn">Diagnostika DB ▾</button>
+          <div class="diag-box" id="diagBox" hidden></div>
+          <div class="muted"><strong>v2.10.5:</strong> Bez LPG, rádius po celé ČR, podstránka <code>#garage</code>, Wiki našeptávač, anti-zoom 16px, odolný <code>dbLayer</code>, ▲ zdražení N95 a SVG grafy.</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Subpage: Garáž & rozjezd (#garage) -->
+    <section class="card garage-box" id="garageView">
+      <div class="card-head">
+        <button type="button" class="btn" id="backFromGarageBtn">← Zpět na přehled</button>
+        <span class="ver-badge">Podstránka · #garage</span>
+      </div>
+      <div class="bento-grid">
+        <section class="card col-7" style="background:var(--panel-2);">
+          <div class="card-head"><h2 class="card-title">Garáž (65+ vozidel · Wiki katalog)</h2></div>
+          <div class="wiki-wrap">
+            <label>Vyhledat model auta (Wiki / kód motoru / alias)
+              <input type="search" id="vehicleSearchInput" placeholder="Např. Octavia, cactus 2016, puretech, TDI..." autocomplete="off" />
+            </label>
+            <div id="vehicleWikiPopover" class="wiki-popover" role="listbox"></div>
+          </div>
+          <div class="field-grid">
+            <label>Vozidlo
+              <select id="vehicleSelect"></select>
+            </label>
+            <label>Palivo
+              <select id="vehicleFuelSelect">
+                <option value="n95">Natural 95</option>
+                <option value="diesel">Diesel</option>
+              </select>
+            </label>
+            <label style="grid-column:1 / -1;">Název vlastního vozidla (volitelné)
+              <input type="text" id="vehicleNameInput" placeholder="Např. Citroën C4 Cactus 1.2 PureTech 82 (2016)" autocomplete="off" />
+            </label>
+            <label>Spotřeba (l/100 km)
+              <input type="number" id="vehicleConsInput" min="2.5" max="20" step="0.1" />
+            </label>
+            <label>Nádrž (l)
+              <input type="number" id="vehicleTankInput" min="25" max="120" step="1" />
+            </label>
+          </div>
+          <div class="chip-row" style="margin-top:10px;align-items:center;justify-content:space-between;">
+            <button type="button" class="btn primary" id="saveVehicleBtn">Uložit vozidlo</button>
+            <span class="muted" id="vehicleSavedStatus">Uloženo: —</span>
+          </div>
+
+          <div class="card-head" style="margin-top:14px;"><h3 class="card-title">Rychlý zápis tankování</h3></div>
+          <div class="field-grid">
+            <label>Litry (l)
+              <input type="number" id="refuelLitersInput" min="1" max="150" step="0.1" placeholder="např. 42.5" />
+            </label>
+            <label>Celková částka (Kč)
+              <input type="number" id="refuelPriceInput" min="50" max="15000" step="1" placeholder="např. 1560" />
+            </label>
+            <label style="grid-column:1 / -1;">Tachometr (km)
+              <input type="number" id="refuelOdoInput" min="0" max="1500000" step="1" placeholder="např. 142850" />
+            </label>
+          </div>
+          <div class="chip-row" style="margin-top:8px;">
+            <button type="button" class="btn primary" id="addRefuelBtn">Zapsat tankování</button>
+          </div>
+          <div class="refuel-list" id="refuelList"></div>
+        </section>
+
+        <div class="col-5" style="display:flex;flex-direction:column;gap:12px;">
+          <section class="card" style="background:var(--panel-2);">
+            <div class="card-head">
+              <h2 class="card-title">Rozjezd z &amp; režim</h2>
+              <div class="chip-row" id="launchModeChips">
+                <button type="button" class="chip active" data-lmode="enroute">Cestou</button>
+                <button type="button" class="chip" data-lmode="target">Cílově</button>
+              </div>
+            </div>
+            <div class="chip-row" id="originChips">
+              <button type="button" class="chip" data-origin="gps">GPS</button>
+              <button type="button" class="chip active" data-origin="mb">MB</button>
+              <button type="button" class="chip" data-origin="sukorady">Sukorady</button>
+              <button type="button" class="chip" data-origin="custom">Vlastní</button>
+            </div>
+            <div class="field-grid" id="customOriginFields" hidden>
+              <label>Zem. šířka (lat)
+                <input type="number" id="customLat" step="0.0001" />
+              </label>
+              <label>Zem. délka (lng)
+                <input type="number" id="customLng" step="0.0001" />
+              </label>
+            </div>
+            <div class="muted" id="gpsStatusLine" style="margin-top:8px;">Poloha: Mladá Boleslav (výchozí)</div>
+
+            <div class="card-head" style="margin-top:12px;margin-bottom:6px;">
+              <span class="card-title">Rádius okolí</span>
+            </div>
+            <div class="chip-row" id="garageRadiusChips">
+              <button type="button" class="chip" data-radius="5">5 km</button>
+              <button type="button" class="chip active" data-radius="10">10 km</button>
+              <button type="button" class="chip" data-radius="25">25 km</button>
+              <button type="button" class="chip" data-radius="50">50 km</button>
+              <button type="button" class="chip" data-radius="0">Celá ČR</button>
+            </div>
+
+            <div class="card-head" style="margin-top:12px;margin-bottom:6px;">
+              <span class="card-title">Předvolby zajížďky</span>
+            </div>
+            <div class="chip-row" id="garageDetourPresets">
+              <button type="button" class="chip" data-detour="0">0 km</button>
+              <button type="button" class="chip" data-detour="5">5 km</button>
+              <button type="button" class="chip" data-detour="10">10 km</button>
+              <button type="button" class="chip" data-detour="20">20 km</button>
+            </div>
+          </section>
+
+          <section class="card" style="background:var(--panel-2);">
+            <div class="card-head"><h2 class="card-title">Travel koridory</h2></div>
+            <div class="corridor-list" id="corridorList"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- Detail View (#station=<id>) -->
+    <section class="card detail-box" id="detailView">
+      <div class="card-head">
+        <button type="button" class="btn" id="backToListBtn">← Zpět na přehled</button>
+        <div class="chip-row">
+          <button type="button" class="btn" id="detailRadiusBtn" title="Sledovat stanice v okolí této benzínky">◎ Sledovat okolí</button>
+          <button type="button" class="btn" id="detailFavBtn">★ Oblíbená</button>
+          <a class="btn primary" id="detailMapsBtn" target="_blank" rel="noopener noreferrer">Google Maps ↗</a>
+        </div>
+      </div>
+      <h2 id="detailName" style="margin:6px 0 0;font-size:20px;">Stanice</h2>
+      <div class="detail-meta" id="detailMeta"></div>
+
+      <div class="kpi-grid" style="margin-bottom:12px;">
+        <div class="kpi">
+          <div class="kpi-label">Natural 95</div>
+          <div class="kpi-val" id="detailN95">—</div>
+          <div class="kpi-sub" id="detailN95Delta">—</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Diesel</div>
+          <div class="kpi-val" id="detailDiesel" style="color:#82f8ff;">—</div>
+          <div class="kpi-sub" id="detailSource">—</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Vzdálenost (rozjezd)</div>
+          <div class="kpi-val" id="detailDist" style="color:var(--text);">—</div>
+          <div class="kpi-sub" id="detailOriginLabel">—</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Čistá úspora (zajížďka)</div>
+          <div class="kpi-val" id="detailSavings">—</div>
+          <div class="kpi-sub" id="detailSavingsSub">—</div>
+        </div>
+      </div>
+
+      <div class="spark-wrap">
+        <div class="card-head" style="margin-bottom:6px;">
+          <span class="card-title">Vývoj ceny (SVG)</span>
+          <div class="chip-row" id="sparkRangeChips">
+            <button type="button" class="chip active" data-range="7">7 dní</button>
+            <button type="button" class="chip" data-range="30">30 dní</button>
+            <button type="button" class="chip" data-range="all">Vše</button>
+          </div>
+        </div>
+        <svg class="spark-svg" id="detailSparkSvg" viewBox="0 0 600 102" preserveAspectRatio="none"></svg>
+      </div>
+
+      <div class="card" style="background:var(--panel-2);">
+        <div class="card-head"><h3 class="card-title">Kalkulačka zajížďky &amp; ruční aktualizace</h3></div>
+        <div class="chip-row" id="detourPresets">
+          <button type="button" class="chip" data-detour="0">0 km</button>
+          <button type="button" class="chip" data-detour="5">5 km</button>
+          <button type="button" class="chip" data-detour="10">10 km</button>
+          <button type="button" class="chip" data-detour="20">20 km</button>
+        </div>
+        <div class="field-grid">
+          <label>Zajížďka navíc (km)
+            <input type="number" id="detourKmInput" min="0" max="200" step="0.5" />
+          </label>
+          <label>Nová cena N95 (Kč/l)
+            <input type="number" id="manualN95Input" min="20" max="60" step="0.1" />
+          </label>
+        </div>
+        <div class="chip-row" style="margin-top:8px;">
+          <button type="button" class="btn primary" id="saveManualPriceBtn">Uložit cenu do historie</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Bento Grid -->
+    <div class="bento-grid" id="mainGrid">
+      <section class="card col-12">
+        <div class="card-head">
+          <h1 class="card-title" style="font-size:16px;">Přehled aktuálního paliva</h1>
+          <div class="chip-row" id="fuelChips">
+            <button type="button" class="chip active" data-fuel="n95">Natural 95</button>
+            <button type="button" class="chip" data-fuel="diesel">Diesel</button>
+            <button type="button" class="chip" data-fuel="ALL">Obě</button>
+          </div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">Nejlevnější</div>
+            <div class="kpi-val" id="kpiMin">—</div>
+            <div class="kpi-sub" id="kpiMinStation">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Průměr oblasti</div>
+            <div class="kpi-val" id="kpiAvg" style="color:#82f8ff;">—</div>
+            <div class="kpi-sub" id="kpiCount">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Rozdíl na nádrži</div>
+            <div class="kpi-val" id="kpiTankDiff" style="color:var(--text);">—</div>
+            <div class="kpi-sub" id="kpiTankSub">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Zdražení N95 (▲)</div>
+            <div class="kpi-val" id="kpiHikes" style="color:var(--amber);">0</div>
+            <div class="kpi-sub">oproti předchozí ceně</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card col-12">
+        <div class="card-head">
+          <h2 class="card-title">Přehled stanic</h2>
+          <div class="chip-row" id="radiusChips">
+            <button type="button" class="btn primary" id="locateMeBtn" style="padding:5px 10px;font-size:12px;" title="Zjistit moji aktuální polohu přes GPS">📍 Moje poloha</button>
+            <button type="button" class="chip" data-radius="5">5 km</button>
+            <button type="button" class="chip active" data-radius="10">10 km</button>
+            <button type="button" class="chip" data-radius="25">25 km</button>
+            <button type="button" class="chip" data-radius="50">50 km</button>
+            <button type="button" class="chip" data-radius="0">Celá ČR</button>
+            <button type="button" class="chip" id="favOnlyChip">★ Oblíbené</button>
+          </div>
+        </div>
+        <div class="chip-row" id="anchorBanner" style="margin-bottom:8px;display:none;">
+          <span class="ver-badge" id="anchorBadgeText">Okolí: —</span>
+          <button type="button" class="btn" id="clearAnchorBtn" style="padding:4px 8px;font-size:11.5px;">× Zrušit</button>
+        </div>
+        <div class="station-list" id="stationList"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- JSON Import Confirmation Modal -->
+  <div class="modal-backdrop" id="importModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 class="card-title" style="font-size:16px;">Souhrn importu JSON</h3>
+      <div class="diag-box" id="importDiffSummary">Čekám na soubor…</div>
+      <div class="chip-row" style="justify-content:flex-end;">
+        <button type="button" class="btn" id="cancelImportBtn">Zrušit</button>
+        <button type="button" class="btn primary" id="confirmImportBtn">Potvrdit import</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DB Reset Confirmation Modal -->
+  <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 class="card-title" style="font-size:16px;">Resetovat databázi?</h3>
+      <div class="diag-box">Vlastní ceny, historie tankování i oblíbené stanice budou vráceny na výchozí stav v2.10.5.</div>
+      <div class="chip-row" style="justify-content:flex-end;">
+        <button type="button" class="btn" id="cancelResetBtn">Zrušit</button>
+        <button type="button" class="btn danger" id="confirmResetBtn">Resetovat DB</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "ceny_paliv_mb_state_v2_10_5_stable";
+      const ROLLBACK_KEY = "ceny_paliv_mb_rollback_v2_10_5";
+      const LEGACY_KEYS = [
+        "ceny_paliv_mb_state_v2_10_4_garage_subpage",
+        "ceny_paliv_mb_state_v2_10_3_fixed",
+        "ceny_paliv_mb_state_v2_10_2_station_names",
+        "ceny_paliv_mb_state_v2_10_1_db_fix",
+        "ceny_paliv_mb_state_v2_10_no_lpg",
+        "ceny_paliv_mb_state_v2_9_9_db_fixed",
+        "ceny_paliv_mb_state_v2_9_8_launch_mode",
+        "ceny_paliv_mb_state_v2_9_7_db_layer",
+        "ceny_paliv_mb_state_v2_9_6_detour_import",
+        "ceny_paliv_mb_state_v2_9_5",
+        "ceny_paliv_mb_state_v2_9_4_led",
+        "ceny_paliv_mb_state_v2_9_3_sources",
+        "ceny_paliv_mb_state_v2_8"
+      ];
+      const SCHEMA_VERSION = "2.10.5";
+
+      const ORIGINS = {
+        mb: { label: "Mladá Boleslav (centrum)", lat: 50.4113, lng: 14.9032 },
+        sukorady: { label: "Sukorady (D10 / ONO)", lat: 50.3694, lng: 14.8721 },
+        gps: { label: "Aktuální GPS", lat: 50.4113, lng: 14.9032 },
+        custom: { label: "Vlastní bod", lat: 50.4113, lng: 14.9032 }
+      };
+
+      const SOURCE_LINKS = {
+        ono: { shortLabel: "ONO", label: "Tank ONO — oficiální ceník", url: "https://www.tank-ono.cz/cz/index.php?page=cenik", type: "official" },
+        mbenzin: { shortLabel: "mB", label: "mBenzin.cz — přehled cen", url: "https://www.mbenzin.cz/", type: "community" },
+        mapy: { shortLabel: "↗", label: "Mapy.com — detail stanice", url: "https://mapy.com/", type: "community" }
+      };
+
+      const CORRIDORS = [
+        { id: "mb-praha", label: "MB → Praha (D10)", km: 56 },
+        { id: "mb-liberec", label: "MB → Liberec (I/35)", km: 52 },
+        { id: "mb-ceska-lipa", label: "MB → Česká Lípa (I/38)", km: 47 }
+      ];
+
+      const VEHICLE_CATALOG = [
+        ["Škoda Octavia 1.5 TSI", "n95", 5.8, 50, "EA211 octavia iii mk3"],
+        ["Škoda Octavia 2.0 TDI", "diesel", 4.9, 50, "EA288 octavia iii mk3"],
+        ["Škoda Octavia Combi 1.5 eTSI", "n95", 5.6, 50, "mhev octavia iv mk4"],
+        ["Škoda Octavia RS 2.0 TSI", "n95", 7.4, 55, "EA888 vrs"],
+        ["Škoda Fabia 1.0 TSI", "n95", 5.2, 40, "EA211 fabia iii iv"],
+        ["Škoda Fabia 1.0 MPI", "n95", 5.5, 40, "EA211 mpi"],
+        ["Škoda Scala 1.0 TSI", "n95", 5.5, 50, "EA211"],
+        ["Škoda Scala 1.5 TSI", "n95", 5.9, 50, "EA211"],
+        ["Škoda Kamiq 1.0 TSI", "n95", 5.8, 50, "suv ea211"],
+        ["Škoda Karoq 1.5 TSI", "n95", 6.5, 55, "suv ea211"],
+        ["Škoda Karoq 2.0 TDI", "diesel", 5.4, 55, "suv ea288"],
+        ["Škoda Kodiaq 2.0 TDI", "diesel", 6.1, 60, "suv ea288 4x4"],
+        ["Škoda Kodiaq 1.5 TSI", "n95", 7.2, 60, "suv ea211"],
+        ["Škoda Superb 2.0 TDI", "diesel", 5.2, 66, "ea288 superb iii iv"],
+        ["Škoda Superb 2.0 TSI", "n95", 7.1, 66, "ea888 superb iii iv"],
+        ["Škoda Rapid 1.2 TSI", "n95", 5.4, 55, "ea211 spaceback"],
+        ["Škoda Yeti 1.2 TSI", "n95", 6.4, 55, "ea211"],
+        ["Škoda Yeti 2.0 TDI", "diesel", 5.6, 55, "ea189 ea288"],
+        ["VW Golf 1.5 TSI", "n95", 5.7, 50, "volkswagen mk7 mk8 ea211"],
+        ["VW Golf 2.0 TDI", "diesel", 4.8, 50, "volkswagen mk7 mk8 ea288"],
+        ["VW Golf Variant 1.5 eTSI", "n95", 5.6, 50, "volkswagen kombi"],
+        ["VW Passat 2.0 TDI", "diesel", 5.1, 66, "volkswagen b8 ea288"],
+        ["VW Passat Variant 1.5 TSI", "n95", 6.2, 66, "volkswagen b8 b9"],
+        ["VW Polo 1.0 TSI", "n95", 5.2, 40, "volkswagen ea211"],
+        ["VW Tiguan 1.5 TSI", "n95", 6.8, 58, "volkswagen suv"],
+        ["VW Tiguan 2.0 TDI", "diesel", 5.7, 58, "volkswagen suv ea288"],
+        ["VW T-Roc 1.5 TSI", "n95", 6.1, 50, "volkswagen suv"],
+        ["VW Touran 2.0 TDI", "diesel", 5.5, 58, "volkswagen mpv"],
+        ["Hyundai i30 1.5 DPI", "n95", 6.0, 50, "atmosfera"],
+        ["Hyundai i30 1.5 T-GDI", "n95", 5.9, 50, "turbo"],
+        ["Hyundai Tucson 1.6 T-GDI", "n95", 7.1, 54, "suv"],
+        ["Hyundai Tucson 1.6 CRDi", "diesel", 5.8, 54, "suv"],
+        ["Hyundai i20 1.2 MPI", "n95", 5.4, 40, "hatchback"],
+        ["Hyundai Kona 1.6 T-GDI", "n95", 6.6, 50, "suv"],
+        ["Kia Ceed 1.5 T-GDI", "n95", 5.9, 50, "ceed"],
+        ["Kia Sportage 1.6 T-GDI", "n95", 7.0, 54, "suv"],
+        ["Kia Sportage 1.6 CRDi", "diesel", 5.7, 54, "suv"],
+        ["Kia Picanto 1.0", "n95", 4.9, 35, "city"],
+        ["Toyota Corolla 1.8 Hybrid", "n95", 4.7, 43, "hev hybrid"],
+        ["Toyota Corolla 1.2 Turbo", "n95", 6.1, 50, "turbo"],
+        ["Toyota RAV4 2.5 Hybrid", "n95", 5.8, 55, "suv hev"],
+        ["Toyota Yaris 1.5 Hybrid", "n95", 4.2, 36, "hev"],
+        ["Toyota C-HR 1.8 Hybrid", "n95", 4.8, 43, "suv hev"],
+        ["Dacia Duster 1.3 TCe", "n95", 6.6, 50, "suv 4x4"],
+        ["Dacia Sandero 1.0 TCe", "n95", 5.4, 50, "stepway"],
+        ["Ford Focus 1.0 EcoBoost", "n95", 5.6, 52, "mhev"],
+        ["Ford Kuga 2.5 Hybrid", "n95", 5.7, 54, "suv fhev"],
+        ["Ford Transit Custom 2.0 EcoBlue", "diesel", 7.6, 70, "van dodavka"],
+        ["Mazda 3 2.0 e-Skyactiv-G", "n95", 5.6, 51, "skyactiv"],
+        ["Mazda CX-5 2.0 Skyactiv-G", "n95", 6.9, 56, "suv"],
+        ["Audi A4 2.0 TDI", "diesel", 5.0, 54, "b9 ea288"],
+        ["Audi A3 35 TFSI", "n95", 5.7, 50, "8y ea211"],
+        ["Audi Q5 40 TDI", "diesel", 6.1, 65, "suv quattro"],
+        ["BMW 320d", "diesel", 5.1, 59, "b47d20 f30 g20"],
+        ["BMW X1 sDrive18i", "n95", 6.4, 51, "suv"],
+        ["Mercedes-Benz C 220d", "diesel", 5.2, 66, "om654"],
+        ["Peugeot 308 1.2 PureTech", "n95", 5.6, 52, "psa"],
+        ["Peugeot 3008 1.5 BlueHDi", "diesel", 5.3, 53, "psa suv"],
+        ["Citroën C4 Cactus 1.2 PureTech 82 (2016)", "n95", 4.6, 50, "citroen c4 cactus 2016 eb2f psa"],
+        ["Citroën C4 Cactus 1.2 PureTech 110 (2016)", "n95", 4.7, 50, "citroen c4 cactus 2016 eb2dt turbo psa"],
+        ["Renault Clio 1.0 TCe", "n95", 5.3, 39, "tce"],
+        ["Renault Megane 1.3 TCe", "n95", 5.8, 50, "tce"],
+        ["Seat Leon 1.5 eTSI", "n95", 5.6, 50, "ea211"],
+        ["Seat Ateca 1.5 TSI", "n95", 6.4, 50, "suv ea211"],
+        ["Opel Astra 1.2 Turbo", "n95", 5.5, 52, "psa"],
+        ["Opel Mokka 1.2 Turbo", "n95", 5.8, 44, "psa suv"],
+        ["Volvo XC60 B4 Diesel", "diesel", 6.2, 71, "suv awd"],
+        ["Volvo V60 B4", "n95", 6.5, 60, "kombi"]
+      ];
+
+      const VEHICLE_ALIASES = {
+        "octavia iii": "Škoda Octavia 1.5 TSI",
+        "octavia 3": "Škoda Octavia 1.5 TSI",
+        "cactus": [
+          "Citroën C4 Cactus 1.2 PureTech 82 (2016)",
+          "Citroën C4 Cactus 1.2 PureTech 110 (2016)"
+        ],
+        "citroen c4 cactus": [
+          "Citroën C4 Cactus 1.2 PureTech 82 (2016)",
+          "Citroën C4 Cactus 1.2 PureTech 110 (2016)"
+        ],
+        "c4 cactus": [
+          "Citroën C4 Cactus 1.2 PureTech 82 (2016)",
+          "Citroën C4 Cactus 1.2 PureTech 110 (2016)"
+        ],
+        "c4 cactus 2016": [
+          "Citroën C4 Cactus 1.2 PureTech 82 (2016)",
+          "Citroën C4 Cactus 1.2 PureTech 110 (2016)"
+        ],
+        "cactus 2016": [
+          "Citroën C4 Cactus 1.2 PureTech 82 (2016)",
+          "Citroën C4 Cactus 1.2 PureTech 110 (2016)"
+        ],
+        "puretech": [
+          "Citroën C4 Cactus 1.2 PureTech 82 (2016)",
+          "Citroën C4 Cactus 1.2 PureTech 110 (2016)"
+        ],
+        "puretech 2016": [
+          "Citroën C4 Cactus 1.2 PureTech 82 (2016)",
+          "Citroën C4 Cactus 1.2 PureTech 110 (2016)"
+        ],
+        "c4": [
+          "Citroën C4 Cactus 1.2 PureTech 82 (2016)",
+          "Citroën C4 Cactus 1.2 PureTech 110 (2016)"
+        ],
+        "psa": "Peugeot 308 1.2 PureTech",
+        "tdi": "Škoda Octavia 2.0 TDI",
+        "hybrid": "Toyota Corolla 1.8 Hybrid",
+        "b47": "BMW 320d"
+      };
+
+      function normText(s) {
+        return String(s || "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase()
+          .trim();
+      }
+
+      function isoHoursAgo(h) {
+        return new Date(Date.now() - h * 3600000).toISOString();
+      }
+
+      const DEFAULT_STATIONS = [
+        {
+          id: "ono-sukorady", name: "Tank ONO Sukorady", city: "Sukorady (MB)", region: "mb",
+          lat: 50.3694, lng: 14.8721, n95: 35.9, prevN95: 36.2, diesel: 36.5,
+          sourceKey: "ono", updatedAt: isoHoursAgo(3),
+          history: [
+            { t: isoHoursAgo(168), n95: 36.8, diesel: 37.2 },
+            { t: isoHoursAgo(48), n95: 36.2, diesel: 36.7 },
+            { t: isoHoursAgo(3), n95: 35.9, diesel: 36.5 }
+          ]
+        },
+        {
+          id: "eurooil-mb-prazska", name: "EuroOil Pražská", city: "Mladá Boleslav", region: "mb",
+          lat: 50.3972, lng: 14.8965, n95: 37.8, prevN95: 37.1, diesel: 37.9,
+          sourceKey: "mbenzin", updatedAt: isoHoursAgo(11),
+          history: [
+            { t: isoHoursAgo(192), n95: 37.0, diesel: 37.8 },
+            { t: isoHoursAgo(120), n95: 37.1, diesel: 38.0 },
+            { t: isoHoursAgo(11), n95: 37.8, diesel: 37.9 }
+          ]
+        },
+        {
+          id: "orlen-mb-jicin", name: "Orlen Jičínská", city: "Mladá Boleslav", region: "mb",
+          lat: 50.4258, lng: 14.9275, n95: 38.4, prevN95: 38.0, diesel: 38.6,
+          sourceKey: "mbenzin", updatedAt: isoHoursAgo(30),
+          history: [
+            { t: isoHoursAgo(240), n95: 37.9, diesel: 38.5 },
+            { t: isoHoursAgo(30), n95: 38.4, diesel: 38.6 }
+          ]
+        },
+        {
+          id: "mol-kosmonosy", name: "MOL Kosmonosy (D10)", city: "Kosmonosy", region: "mb",
+          lat: 50.4401, lng: 14.9462, n95: 38.2, prevN95: 38.2, diesel: 38.4,
+          sourceKey: "mapy", updatedAt: isoHoursAgo(84),
+          history: [
+            { t: isoHoursAgo(300), n95: 38.1, diesel: 38.3 },
+            { t: isoHoursAgo(84), n95: 38.2, diesel: 38.4 }
+          ]
+        },
+        {
+          id: "ono-turnov", name: "Tank ONO Turnov", city: "Turnov", region: "okoli",
+          lat: 50.5872, lng: 15.1516, n95: 35.9, prevN95: 35.9, diesel: 36.4,
+          sourceKey: "ono", updatedAt: isoHoursAgo(5),
+          history: [
+            { t: isoHoursAgo(140), n95: 36.1, diesel: 36.6 },
+            { t: isoHoursAgo(5), n95: 35.9, diesel: 36.4 }
+          ]
+        },
+        {
+          id: "eurooil-ceska-lipa", name: "EuroOil Česká Lípa", city: "Česká Lípa", region: "okoli",
+          lat: 50.6812, lng: 14.5441, n95: 37.5, prevN95: 37.2, diesel: 37.6,
+          sourceKey: "mapy", updatedAt: isoHoursAgo(42),
+          history: [
+            { t: isoHoursAgo(200), n95: 37.2, diesel: 37.5 },
+            { t: isoHoursAgo(42), n95: 37.5, diesel: 37.6 }
+          ]
+        },
+        {
+          id: "mol-liberec", name: "MOL Liberec", city: "Liberec", region: "okoli",
+          lat: 50.7544, lng: 15.0582, n95: 38.1, prevN95: 38.1, diesel: 38.2,
+          sourceKey: "mbenzin", updatedAt: isoHoursAgo(14),
+          history: [
+            { t: isoHoursAgo(150), n95: 38.0, diesel: 38.1 },
+            { t: isoHoursAgo(14), n95: 38.1, diesel: 38.2 }
+          ]
+        },
+        {
+          id: "ono-praha-sterboholy", name: "Tank ONO Štěrboholy", city: "Praha", region: "okoli",
+          lat: 50.0725, lng: 14.5458, n95: 36.2, prevN95: 36.2, diesel: 36.7,
+          sourceKey: "ono", updatedAt: isoHoursAgo(2),
+          history: [
+            { t: isoHoursAgo(120), n95: 36.5, diesel: 36.9 },
+            { t: isoHoursAgo(2), n95: 36.2, diesel: 36.7 }
+          ]
+        },
+        {
+          id: "ono-brno-modrice", name: "Tank ONO Brno-Modřice", city: "Brno", region: "okoli",
+          lat: 49.1241, lng: 16.6152, n95: 35.9, prevN95: 35.9, diesel: 36.5,
+          sourceKey: "ono", updatedAt: isoHoursAgo(4),
+          history: [
+            { t: isoHoursAgo(168), n95: 36.3, diesel: 36.8 },
+            { t: isoHoursAgo(4), n95: 35.9, diesel: 36.5 }
+          ]
+        },
+        {
+          id: "eurooil-brno-videnska", name: "EuroOil Vídeňská", city: "Brno", region: "okoli",
+          lat: 49.1668, lng: 16.5974, n95: 37.6, prevN95: 37.2, diesel: 37.8,
+          sourceKey: "mbenzin", updatedAt: isoHoursAgo(9),
+          history: [
+            { t: isoHoursAgo(144), n95: 37.2, diesel: 37.7 },
+            { t: isoHoursAgo(9), n95: 37.6, diesel: 37.8 }
+          ]
+        },
+        {
+          id: "ono-plzen-domazlicka", name: "Tank ONO Plzeň-Domažlická", city: "Plzeň", region: "okoli",
+          lat: 49.7384, lng: 13.3442, n95: 35.9, prevN95: 36.1, diesel: 36.4,
+          sourceKey: "ono", updatedAt: isoHoursAgo(6),
+          history: [
+            { t: isoHoursAgo(120), n95: 36.1, diesel: 36.6 },
+            { t: isoHoursAgo(6), n95: 35.9, diesel: 36.4 }
+          ]
+        },
+        {
+          id: "mol-ostrava-rudna", name: "MOL Ostrava Rudná", city: "Ostrava", region: "okoli",
+          lat: 49.8058, lng: 18.2392, n95: 37.9, prevN95: 37.9, diesel: 38.0,
+          sourceKey: "mbenzin", updatedAt: isoHoursAgo(16),
+          history: [
+            { t: isoHoursAgo(192), n95: 37.7, diesel: 37.9 },
+            { t: isoHoursAgo(16), n95: 37.9, diesel: 38.0 }
+          ]
+        },
+        {
+          id: "orlen-hradec-kralove", name: "Orlen Hradec Králové", city: "Hradec Králové", region: "okoli",
+          lat: 50.2104, lng: 15.8328, n95: 37.7, prevN95: 37.4, diesel: 37.9,
+          sourceKey: "mapy", updatedAt: isoHoursAgo(20),
+          history: [
+            { t: isoHoursAgo(168), n95: 37.4, diesel: 37.8 },
+            { t: isoHoursAgo(20), n95: 37.7, diesel: 37.9 }
+          ]
+        },
+        {
+          id: "ono-olomouc", name: "Tank ONO Olomouc", city: "Olomouc", region: "okoli",
+          lat: 49.5938, lng: 17.2509, n95: 35.9, prevN95: 35.9, diesel: 36.5,
+          sourceKey: "ono", updatedAt: isoHoursAgo(7),
+          history: [
+            { t: isoHoursAgo(144), n95: 36.0, diesel: 36.6 },
+            { t: isoHoursAgo(7), n95: 35.9, diesel: 36.5 }
+          ]
+        },
+        {
+          id: "eurooil-ceske-budejovice", name: "EuroOil České Budějovice", city: "České Budějovice", region: "okoli",
+          lat: 48.9745, lng: 14.4743, n95: 37.5, prevN95: 37.5, diesel: 37.7,
+          sourceKey: "mapy", updatedAt: isoHoursAgo(28),
+          history: [
+            { t: isoHoursAgo(168), n95: 37.3, diesel: 37.6 },
+            { t: isoHoursAgo(28), n95: 37.5, diesel: 37.7 }
+          ]
+        },
+        {
+          id: "ono-usti-nad-labem", name: "Tank ONO Ústí nad Labem", city: "Ústí nad Labem", region: "okoli",
+          lat: 50.6611, lng: 14.0531, n95: 35.9, prevN95: 35.9, diesel: 36.5,
+          sourceKey: "ono", updatedAt: isoHoursAgo(8),
+          history: [
+            { t: isoHoursAgo(120), n95: 36.2, diesel: 36.7 },
+            { t: isoHoursAgo(8), n95: 35.9, diesel: 36.5 }
+          ]
+        }
+      ];
+
+      function createDefaultState() {
+        return {
+          schemaVersion: SCHEMA_VERSION,
+          fuelMode: "n95",
+          regionFilter: "all",
+          radiusKm: 10,
+          anchorStationId: null,
+          originKey: "mb",
+          launchMode: "enroute",
+          customOrigin: { lat: 50.4113, lng: 14.9032 },
+          detourKm: 5,
+          sparkRange: "7",
+          favorites: ["ono-sukorady"],
+          refuels: [],
+          vehicle: {
+            name: "Škoda Octavia 1.5 TSI",
+            fuel: "n95",
+            consumption: 5.8,
+            tank: 50
+          },
+          stations: DEFAULT_STATIONS.map(s => ({ ...s, history: s.history.slice() })),
+          migratedFrom: null
+        };
+      }
+
+      const dbLayer = (function () {
+        const mem = new Map();
+        let storageOk = true;
+        let mode = "localStorage";
+
+        function probeStorage() {
+          try {
+            const k = "__db_probe_v2_10_5__";
+            window.localStorage.setItem(k, "1");
+            window.localStorage.removeItem(k);
+            storageOk = true;
+            mode = "localStorage";
+          } catch (_) {
+            storageOk = false;
+            mode = "memory-fallback";
+          }
+        }
+        probeStorage();
+
+        function readRaw(key) {
+          if (storageOk) {
+            try { return window.localStorage.getItem(key); } catch (_) { storageOk = false; mode = "memory-fallback"; }
+          }
+          return mem.has(key) ? mem.get(key) : null;
+        }
+
+        function writeRaw(key, val) {
+          if (storageOk) {
+            try { window.localStorage.setItem(key, val); return true; } catch (_) { storageOk = false; mode = "memory-fallback"; }
+          }
+          mem.set(key, val);
+          return true;
+        }
+
+        function removeRaw(key) {
+          if (storageOk) {
+            try { window.localStorage.removeItem(key); } catch (_) {}
+          }
+          mem.delete(key);
+        }
+
+        function sanitizeState(raw) {
+          const def = createDefaultState();
+          if (!raw || typeof raw !== "object") return def;
+
+          const stations = Array.isArray(raw.stations) && raw.stations.length
+            ? raw.stations.map((s, idx) => {
+                const base = DEFAULT_STATIONS[idx % DEFAULT_STATIONS.length];
+                const n95 = Number.isFinite(Number(s.n95)) ? Number(s.n95) : base.n95;
+                const diesel = Number.isFinite(Number(s.diesel)) ? Number(s.diesel) : base.diesel;
+                const prevN95 = Number.isFinite(Number(s.prevN95)) ? Number(s.prevN95) : n95;
+                const hist = Array.isArray(s.history) && s.history.length
+                  ? s.history.filter(h => h && Number.isFinite(Number(h.n95)) && Number.isFinite(Number(h.diesel)))
+                  : [{ t: s.updatedAt || new Date().toISOString(), n95, diesel }];
+                return {
+                  id: String(s.id || base.id + "-" + idx),
+                  name: String(s.name || base.name),
+                  city: String(s.city || base.city),
+                  region: s.region === "okoli" ? "okoli" : "mb",
+                  lat: Number.isFinite(Number(s.lat)) ? Number(s.lat) : base.lat,
+                  lng: Number.isFinite(Number(s.lng)) ? Number(s.lng) : base.lng,
+                  n95,
+                  prevN95,
+                  diesel,
+                  sourceKey: SOURCE_LINKS[s.sourceKey] ? s.sourceKey : base.sourceKey,
+                  updatedAt: s.updatedAt || new Date().toISOString(),
+                  history: hist
+                };
+              })
+            : def.stations;
+
+          const fuelMode = (raw.fuelMode === "diesel" || raw.fuelMode === "ALL") ? raw.fuelMode : "n95";
+          const regionFilter = ["all", "mb", "okoli", "fav"].includes(raw.regionFilter) ? raw.regionFilter : "all";
+          const allowedRadii = [0, 5, 10, 25, 50];
+          const parsedRadius = Number(raw.radiusKm);
+          const radiusKm = allowedRadii.includes(parsedRadius) ? parsedRadius : 10;
+          const anchorStationId = (raw.anchorStationId && stations.some(s => s.id === String(raw.anchorStationId)))
+            ? String(raw.anchorStationId)
+            : null;
+          const originKey = ORIGINS[raw.originKey] ? raw.originKey : "mb";
+          const launchMode = raw.launchMode === "target" ? "target" : "enroute";
+          const sparkRange = ["7", "30", "all"].includes(String(raw.sparkRange)) ? String(raw.sparkRange) : "7";
+          const veh = raw.vehicle && typeof raw.vehicle === "object" ? raw.vehicle : def.vehicle;
+
+          return {
+            schemaVersion: SCHEMA_VERSION,
+            fuelMode,
+            regionFilter,
+            radiusKm,
+            anchorStationId,
+            originKey,
+            launchMode,
+            customOrigin: {
+              lat: Number.isFinite(Number(raw.customOrigin && raw.customOrigin.lat)) ? Number(raw.customOrigin.lat) : 50.4113,
+              lng: Number.isFinite(Number(raw.customOrigin && raw.customOrigin.lng)) ? Number(raw.customOrigin.lng) : 14.9032
+            },
+            detourKm: Number.isFinite(Number(raw.detourKm)) ? Math.max(0, Math.min(200, Number(raw.detourKm))) : 5,
+            sparkRange,
+            favorites: Array.isArray(raw.favorites) ? raw.favorites.map(String) : def.favorites,
+            refuels: Array.isArray(raw.refuels) ? raw.refuels.slice(0, 25).map(r => ({
+              id: String(r.id || Date.now()),
+              liters: Number(r.liters) || 0,
+              price: Number(r.price) || 0,
+              odo: Number(r.odo) || 0,
+              date: String(r.date || new Date().toLocaleDateString("cs-CZ"))
+            })) : [],
+            vehicle: {
+              name: String(veh.name || def.vehicle.name),
+              fuel: veh.fuel === "diesel" ? "diesel" : "n95",
+              consumption: Number.isFinite(Number(veh.consumption)) ? Math.max(2.5, Math.min(20, Number(veh.consumption))) : 5.8,
+              tank: Number.isFinite(Number(veh.tank)) ? Math.max(25, Math.min(120, Number(veh.tank))) : 50
+            },
+            stations,
+            migratedFrom: raw.migratedFrom || null
+          };
+        }
+
+        function save(nextState) {
+          const clean = sanitizeState(nextState);
+          writeRaw(STORAGE_KEY, JSON.stringify(clean));
+          return clean;
+        }
+
+        function load() {
+          try {
+            const rawPrimary = readRaw(STORAGE_KEY);
+            if (rawPrimary) {
+              return sanitizeState(JSON.parse(rawPrimary));
+            }
+            for (const legacyKey of LEGACY_KEYS) {
+              const rawLegacy = readRaw(legacyKey);
+              if (rawLegacy) {
+                const migrated = sanitizeState(JSON.parse(rawLegacy));
+                migrated.migratedFrom = legacyKey;
+                return save(migrated);
+              }
+            }
+          } catch (_) {}
+          return save(createDefaultState());
+        }
+
+        function saveRollbackSnapshot(currentState) {
+          try { writeRaw(ROLLBACK_KEY, JSON.stringify(sanitizeState(currentState))); } catch (_) {}
+        }
+
+        function hasRollback() {
+          return Boolean(readRaw(ROLLBACK_KEY));
+        }
+
+        function restoreRollback() {
+          try {
+            const raw = readRaw(ROLLBACK_KEY);
+            if (!raw) return null;
+            const restored = sanitizeState(JSON.parse(raw));
+            removeRaw(ROLLBACK_KEY);
+            return save(restored);
+          } catch (_) {
+            return null;
+          }
+        }
+
+        function reset() {
+          removeRaw(STORAGE_KEY);
+          return save(createDefaultState());
+        }
+
+        function diagnostics() {
+          return { mode, storageKey: STORAGE_KEY, hasRollback: hasRollback(), legacyKeys: LEGACY_KEYS.length };
+        }
+
+        return { load, save, sanitizeState, saveRollbackSnapshot, hasRollback, restoreRollback, reset, diagnostics };
+      })();
+
+      let state = dbLayer.load();
+      let pendingImportState = null;
+
+      function setText(id, val) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatCzk(val) {
+        return Number(val).toFixed(2).replace(".", ",") + " Kč";
+      }
+
+      function distanceKm(lat1, lng1, lat2, lng2) {
+        const R = 6371;
+        const toRad = d => (d * Math.PI) / 180;
+        const dLat = toRad(lat2 - lat1);
+        const dLng = toRad(lng2 - lng1);
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+        return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function getOriginCoords() {
+        if (state.anchorStationId) {
+          const anchor = state.stations.find(s => s.id === state.anchorStationId);
+          if (anchor) {
+            return { lat: anchor.lat, lng: anchor.lng, label: anchor.name, isStation: true, station: anchor };
+          }
+        }
+        if (state.originKey === "gps") {
+          return {
+            lat: state.customOrigin.lat,
+            lng: state.customOrigin.lng,
+            label: `Aktuální GPS (${Number(state.customOrigin.lat).toFixed(3)}, ${Number(state.customOrigin.lng).toFixed(3)})`,
+            isStation: false
+          };
+        }
+        if (state.originKey === "custom") {
+          return { lat: state.customOrigin.lat, lng: state.customOrigin.lng, label: "Vlastní bod", isStation: false };
+        }
+        const o = ORIGINS[state.originKey] || ORIGINS.mb;
+        return { lat: o.lat, lng: o.lng, label: o.label, isStation: false };
+      }
+
+      let lastGpsError = "";
+
+      function requestGpsLocation() {
+        const isSecure = window.isSecureContext || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+        if (!navigator.geolocation) {
+          lastGpsError = "Prohlížeč nepodporuje GPS geolokaci.";
+          showToast(lastGpsError);
+          renderGarageAndCorridors();
+          return;
+        }
+        if (!isSecure) {
+          lastGpsError = "GPS vyžaduje zabezpečené připojení (HTTPS).";
+          showToast(lastGpsError);
+          renderGarageAndCorridors();
+          return;
+        }
+
+        lastGpsError = "";
+        showToast("Zjišťuji GPS polohu…");
+
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            const lat = Number(pos.coords.latitude.toFixed(5));
+            const lng = Number(pos.coords.longitude.toFixed(5));
+            state.originKey = "gps";
+            state.anchorStationId = null;
+            state.customOrigin = { lat, lng };
+            state = dbLayer.save(state);
+            lastGpsError = "";
+            render();
+            showToast(`GPS nastaveno: ${lat.toFixed(4)}, ${lng.toFixed(4)}`);
+          },
+          err => {
+            let msg = "Nepodařilo se zjistit GPS polohu.";
+            if (err && err.code === 1) {
+              msg = "Přístup k poloze zamítnut — povolte GPS v prohlížeči.";
+            } else if (err && err.code === 2) {
+              msg = "Poloha je momentálně nedostupná (zkuste venku nebo zapněte Wi-Fi).";
+            } else if (err && err.code === 3) {
+              msg = "Vypršel čas pro zjištění polohy (timeout 10 s).";
+            }
+            lastGpsError = msg;
+            showToast(msg);
+            renderGarageAndCorridors();
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+        );
+      }
+
+      function getFilteredStations() {
+        const origin = getOriginCoords();
+        let filtered = state.stations.slice();
+        if (state.regionFilter === "fav") {
+          filtered = filtered.filter(s => state.favorites.includes(s.id));
+        }
+        if (state.radiusKm > 0) {
+          filtered = filtered.filter(s => distanceKm(origin.lat, origin.lng, s.lat, s.lng) <= state.radiusKm);
+        }
+        return filtered;
+      }
+
+      function getFreshnessLed(station) {
+        const ts = Date.parse(station.updatedAt || "");
+        if (Number.isNaN(ts)) return { cls: "is-stale", label: "Stáří neznámé" };
+        const hours = (Date.now() - ts) / 36e5;
+        if (hours <= 24) return { cls: "", label: `Ověřeno před ${Math.max(1, Math.round(hours))} h` };
+        if (hours <= 72) return { cls: "is-mid", label: `Ověřeno před ${Math.round(hours / 24)} dny` };
+        return { cls: "is-stale", label: `Starší údaj (${new Date(ts).toLocaleDateString("cs-CZ")})` };
+      }
+
+      function getN95Hike(station) {
+        const delta = Number(station.n95) - Number(station.prevN95 ?? station.n95);
+        return { isHike: delta > 0.02, delta };
+      }
+
+      function getMapsUrl(station) {
+        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(station.lat + "," + station.lng)}`;
+      }
+
+      function getSelectedStationFromHash() {
+        const m = String(window.location.hash || "").match(/^#station=(.+)$/);
+        if (!m) return null;
+        return state.stations.find(s => s.id === decodeURIComponent(m[1])) || null;
+      }
+
+      function isGarageHash() {
+        return String(window.location.hash || "") === "#garage";
+      }
+
+      function openStationDetail(id) {
+        window.location.hash = "#station=" + encodeURIComponent(id);
+        renderViews();
+      }
+
+      function openGarageView() {
+        window.location.hash = "#garage";
+        renderViews();
+      }
+
+      function closeSubView() {
+        if (window.location.hash) {
+          window.location.hash = "";
+        }
+        renderViews();
+      }
+
+      function computeNetSavings(station, fuelKey, detourKm) {
+        const prices = state.stations.map(s => s[fuelKey]);
+        const avg = prices.reduce((a, b) => a + b, 0) / Math.max(1, prices.length);
+        const grossSaved = (avg - station[fuelKey]) * state.vehicle.tank;
+        const extraFuelCost = (detourKm / 100) * state.vehicle.consumption * station[fuelKey];
+        return { net: grossSaved - extraFuelCost, avg };
+      }
+
+      function applyVehicleEntry(entry) {
+        if (!entry) return;
+        state.vehicle = { name: entry[0], fuel: entry[1], consumption: entry[2], tank: entry[3] };
+        state = dbLayer.save(state);
+        const searchEl = document.getElementById("vehicleSearchInput");
+        if (searchEl) searchEl.value = entry[0];
+        const nameEl = document.getElementById("vehicleNameInput");
+        if (nameEl) nameEl.value = entry[0];
+        const selEl = document.getElementById("vehicleSelect");
+        if (selEl) selEl.value = entry[0];
+        const fuelEl = document.getElementById("vehicleFuelSelect");
+        if (fuelEl) fuelEl.value = entry[1];
+        const consEl = document.getElementById("vehicleConsInput");
+        if (consEl) consEl.value = String(entry[2]);
+        const tankEl = document.getElementById("vehicleTankInput");
+        if (tankEl) tankEl.value = String(entry[3]);
+        document.getElementById("vehicleWikiPopover")?.classList.remove("open");
+        render();
+        showToast("Vozidlo uloženo: " + entry[0]);
+      }
+
+      function saveActiveVehicleFromInputs() {
+        const nameEl = document.getElementById("vehicleNameInput");
+        const selEl = document.getElementById("vehicleSelect");
+        const searchEl = document.getElementById("vehicleSearchInput");
+        const fuelEl = document.getElementById("vehicleFuelSelect");
+        const consEl = document.getElementById("vehicleConsInput");
+        const tankEl = document.getElementById("vehicleTankInput");
+
+        const rawName = (nameEl?.value || "").trim()
+          || (selEl?.value || "").trim()
+          || (searchEl?.value || "").trim()
+          || state.vehicle.name
+          || "Vlastní vozidlo";
+
+        const fuel = fuelEl?.value === "diesel" ? "diesel" : "n95";
+        const parsedCons = Number(String(consEl?.value || "").replace(",", "."));
+        const parsedTank = Number(String(tankEl?.value || "").replace(",", "."));
+        const consumption = Number.isFinite(parsedCons) && parsedCons >= 2.5 && parsedCons <= 20
+          ? Number(parsedCons.toFixed(1))
+          : state.vehicle.consumption;
+        const tank = Number.isFinite(parsedTank) && parsedTank >= 25 && parsedTank <= 120
+          ? Math.round(parsedTank)
+          : state.vehicle.tank;
+
+        state.vehicle = { name: rawName, fuel, consumption, tank };
+        state = dbLayer.save(state);
+        if (nameEl) nameEl.value = rawName;
+        render();
+        showToast("Vozidlo uloženo: " + rawName);
+      }
+
+      function getWikiMatches(query) {
+        const q = normText(query);
+        if (!q) return [];
+        const aliasTarget = VEHICLE_ALIASES[q];
+        const aliasNames = Array.isArray(aliasTarget)
+          ? aliasTarget
+          : (aliasTarget ? [aliasTarget] : []);
+        return VEHICLE_CATALOG.filter(v => {
+          const hay = normText(v[0] + " " + v[1] + " " + (v[4] || ""));
+          return hay.includes(q) || aliasNames.includes(v[0]);
+        }).slice(0, 12);
+      }
+
+      function renderVehicleWikiPopover(activeIdx = 0) {
+        const input = document.getElementById("vehicleSearchInput");
+        const pop = document.getElementById("vehicleWikiPopover");
+        if (!input || !pop) return;
+
+        const q = normText(input.value);
+        if (!q) {
+          pop.classList.remove("open");
+          return;
+        }
+
+        const matches = getWikiMatches(q);
+        if (!matches.length) {
+          pop.innerHTML = `<div class="wiki-item muted">Žádný model v katalogu</div>`;
+          pop.classList.add("open");
+          return;
+        }
+
+        const clamped = Math.max(0, Math.min(activeIdx, matches.length - 1));
+        pop.innerHTML = matches.map((v, i) => `
+          <button type="button" class="wiki-item ${i === clamped ? "active" : ""}" data-wiki-idx="${i}">
+            <span><strong>${escapeHtml(v[0])}</strong></span>
+            <span class="muted">${v[1].toUpperCase()} · ${v[2]} l/100 · ${v[3]} l</span>
+          </button>
+        `).join("");
+        pop.dataset.activeIdx = String(clamped);
+        pop.classList.add("open");
+
+        pop.querySelectorAll("[data-wiki-idx]").forEach(btn => {
+          const selectHandler = e => {
+            e.preventDefault();
+            applyVehicleEntry(matches[Number(btn.dataset.wikiIdx)]);
+          };
+          btn.addEventListener("pointerdown", selectHandler);
+          btn.addEventListener("click", selectHandler);
+        });
+      }
+
+      function renderKpis() {
+        const fuelKey = state.fuelMode === "ALL" ? state.vehicle.fuel : state.fuelMode;
+        const activeStations = getFilteredStations();
+        const prices = activeStations.map(s => s[fuelKey]);
+        const min = prices.length ? Math.min(...prices) : 0;
+        const max = prices.length ? Math.max(...prices) : 0;
+        const avg = prices.length ? prices.reduce((a, b) => a + b, 0) / prices.length : 0;
+        const bestStation = activeStations.find(s => s[fuelKey] === min) || null;
+        const tankDiff = (max - min) * state.vehicle.tank;
+        const hikes = activeStations.filter(s => getN95Hike(s).isHike).length;
+        const radiusLabel = state.radiusKm > 0 ? `${state.radiusKm} km` : "Celá ČR";
+
+        setText("kpiMin", prices.length ? formatCzk(min) : "—");
+        setText("kpiMinStation", bestStation ? bestStation.name : "V tomto rádiusu nic");
+        setText("kpiAvg", prices.length ? formatCzk(avg) : "—");
+        setText("kpiCount", `${activeStations.length} stanic · ${radiusLabel}`);
+        setText("kpiTankDiff", prices.length ? formatCzk(tankDiff) : "—");
+        setText("kpiTankSub", `nádrž ${state.vehicle.tank} l`);
+        setText("kpiHikes", String(hikes));
+
+        document.querySelectorAll("#fuelChips .chip").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.fuel === state.fuelMode);
+        });
+        document.querySelectorAll("#radiusChips .chip[data-radius]").forEach(btn => {
+          btn.classList.toggle("active", Number(btn.dataset.radius) === Number(state.radiusKm));
+        });
+        document.querySelectorAll("#garageRadiusChips .chip[data-radius]").forEach(btn => {
+          btn.classList.toggle("active", Number(btn.dataset.radius) === Number(state.radiusKm));
+        });
+        document.getElementById("favOnlyChip")?.classList.toggle("active", state.regionFilter === "fav");
+        const locateBtn = document.getElementById("locateMeBtn");
+        if (locateBtn) locateBtn.classList.toggle("active", state.originKey === "gps" && !state.anchorStationId);
+
+        const anchorBanner = document.getElementById("anchorBanner");
+        const origin = getOriginCoords();
+        if (anchorBanner) {
+          if (origin.isStation) {
+            anchorBanner.style.display = "flex";
+            setText("anchorBadgeText", `Okolí: ${origin.label} · ${radiusLabel}`);
+          } else {
+            anchorBanner.style.display = "none";
+          }
+        }
+      }
+
+      function renderStationList() {
+        const listEl = document.getElementById("stationList");
+        if (!listEl) return;
+        const origin = getOriginCoords();
+        const fuelKey = state.fuelMode === "ALL" ? state.vehicle.fuel : state.fuelMode;
+
+        const filtered = getFilteredStations();
+        if (!filtered.length) {
+          listEl.innerHTML = `<div class="muted" style="padding:12px;text-align:center;">V rádiusu ${state.radiusKm} km od <strong>${escapeHtml(origin.label)}</strong> není žádná stanice. Zvětši rádius nebo přepni na <strong>Celá ČR</strong>.</div>`;
+          return;
+        }
+
+        const minPrice = Math.min(...filtered.map(s => s[fuelKey]));
+
+        filtered.sort((a, b) => {
+          const favA = state.favorites.includes(a.id) ? 0 : 1;
+          const favB = state.favorites.includes(b.id) ? 0 : 1;
+          if (favA !== favB) return favA - favB;
+          if (state.launchMode === "enroute") {
+            const scoreA = a[fuelKey] + distanceKm(origin.lat, origin.lng, a.lat, a.lng) * 0.04;
+            const scoreB = b[fuelKey] + distanceKm(origin.lat, origin.lng, b.lat, b.lng) * 0.04;
+            return scoreA - scoreB;
+          }
+          return a[fuelKey] - b[fuelKey];
+        });
+
+        const mapIcon = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>`;
+
+        listEl.innerHTML = filtered.map(s => {
+          const led = getFreshnessLed(s);
+          const hike = getN95Hike(s);
+          const src = SOURCE_LINKS[s.sourceKey] || SOURCE_LINKS.mapy;
+          const dist = distanceKm(origin.lat, origin.lng, s.lat, s.lng).toFixed(1);
+          const isBest = s[fuelKey] === minPrice;
+          const isFav = state.favorites.includes(s.id);
+          const rowHike = fuelKey === "n95" && hike.isHike;
+
+          let metaHtml = "";
+          let allHtml = "";
+          if (state.fuelMode === "ALL") {
+            metaHtml = `
+              <a class="source-pill ${src.type === "official" ? "is-official" : ""}" href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(src.label)}">${src.shortLabel}</a>
+              <a class="btn-map-icon" href="${getMapsUrl(s)}" target="_blank" rel="noopener noreferrer" aria-label="Google Maps">${mapIcon}</a>
+            `;
+            allHtml = `
+              <div class="all-prices-wrap">
+                <span class="price-pill ${hike.isHike ? "is-hike" : ""}">N95 ${formatCzk(s.n95)}${hike.isHike ? " ▲" : ""}</span>
+                <span class="price-pill is-diesel">D ${formatCzk(s.diesel)}</span>
+              </div>
+            `;
+          } else {
+            const dCls = fuelKey === "diesel" ? "is-diesel" : "";
+            const hCls = rowHike ? "is-hike" : "";
+            metaHtml = `
+              <span class="price-pill ${dCls} ${isBest ? "is-best-pill" : ""} ${hCls}">${formatCzk(s[fuelKey])}${rowHike ? " ▲" : ""}</span>
+              <a class="source-pill ${src.type === "official" ? "is-official" : ""}" href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(src.label)}">${src.shortLabel}</a>
+              <a class="btn-map-icon" href="${getMapsUrl(s)}" target="_blank" rel="noopener noreferrer" aria-label="Google Maps">${mapIcon}</a>
+            `;
+          }
+
+          return `
+            <div class="station-row ${isBest ? "is-best" : ""} ${isFav ? "is-fav" : ""} ${rowHike ? "is-n95-hike" : ""}">
+              <button type="button" class="station-main" data-open-station="${escapeHtml(s.id)}">
+                <span class="station-title-line">
+                  <span class="fresh-led ${led.cls}" title="${escapeHtml(led.label)}" aria-label="${escapeHtml(led.label)}"></span>
+                  <span class="station-name">${escapeHtml(s.name)}</span>
+                </span>
+                <span class="station-city">${escapeHtml(s.city)} · ${dist} km</span>
+              </button>
+              <div class="station-meta">${metaHtml}</div>
+              ${allHtml}
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderSparkline(station) {
+        const svg = document.getElementById("detailSparkSvg");
+        if (!svg) return;
+        const fuelKey = state.vehicle.fuel === "diesel" ? "diesel" : "n95";
+        const now = Date.now();
+        const maxDays = state.sparkRange === "7" ? 7 : state.sparkRange === "30" ? 30 : Infinity;
+        const pts = (station.history || []).filter(h => {
+          const ts = Date.parse(h.t || "");
+          if (Number.isNaN(ts)) return true;
+          return (now - ts) / 86400000 <= maxDays;
+        });
+        if (pts.length < 2) {
+          svg.innerHTML = `<text x="300" y="55" text-anchor="middle" fill="#9fa6c7" font-size="13">Nedostatek dat pro graf</text>`;
+          return;
+        }
+        const vals = pts.map(p => Number(p[fuelKey] ?? station[fuelKey]));
+        const minV = Math.min(...vals) - 0.15;
+        const maxV = Math.max(...vals) + 0.15;
+        const span = Math.max(0.2, maxV - minV);
+        const coords = vals.map((v, i) => {
+          const x = 24 + (i / (vals.length - 1)) * 552;
+          const y = 84 - ((v - minV) / span) * 64;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        });
+        const stroke = fuelKey === "diesel" ? "#00f0ff" : "#78faae";
+        svg.innerHTML = `
+          <polyline fill="none" stroke="${stroke}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${coords.join(" ")}" />
+          <text x="24" y="14" fill="#9fa6c7" font-size="11">${maxV.toFixed(2)} Kč</text>
+          <text x="24" y="98" fill="#9fa6c7" font-size="11">${minV.toFixed(2)} Kč</text>
+        `;
+      }
+
+      function renderGarageAndCorridors() {
+        const sel = document.getElementById("vehicleSelect");
+        const q = normText(document.getElementById("vehicleSearchInput")?.value || "");
+        if (sel) {
+          const matches = q ? getWikiMatches(q) : VEHICLE_CATALOG;
+          const list = matches.length ? matches.slice() : VEHICLE_CATALOG.slice();
+          const hasCurrent = list.some(v => v[0] === state.vehicle.name);
+          const customOption = hasCurrent
+            ? ""
+            : `<option value="${escapeHtml(state.vehicle.name)}" selected>${escapeHtml(state.vehicle.name)} (vlastní)</option>`;
+          sel.innerHTML = customOption + list.map(v => `<option value="${escapeHtml(v[0])}" ${v[0] === state.vehicle.name ? "selected" : ""}>${escapeHtml(v[0])}</option>`).join("");
+        }
+
+        const nameIn = document.getElementById("vehicleNameInput");
+        if (nameIn && document.activeElement !== nameIn) nameIn.value = state.vehicle.name;
+        const fuelSel = document.getElementById("vehicleFuelSelect");
+        if (fuelSel) fuelSel.value = state.vehicle.fuel;
+        const consIn = document.getElementById("vehicleConsInput");
+        if (consIn) consIn.value = String(state.vehicle.consumption);
+        const tankIn = document.getElementById("vehicleTankInput");
+        if (tankIn) tankIn.value = String(state.vehicle.tank);
+        const fuelLabel = state.vehicle.fuel === "diesel" ? "Diesel" : "N95";
+        setText("vehicleSavedStatus", `Uloženo: ${state.vehicle.name} · ${fuelLabel} · ${state.vehicle.consumption} l/100 · ${state.vehicle.tank} l`);
+
+        const customFields = document.getElementById("customOriginFields");
+        if (customFields) customFields.hidden = state.originKey !== "custom";
+        const latIn = document.getElementById("customLat");
+        const lngIn = document.getElementById("customLng");
+        if (latIn) latIn.value = String(state.customOrigin.lat);
+        if (lngIn) lngIn.value = String(state.customOrigin.lng);
+
+        const gpsStatus = document.getElementById("gpsStatusLine");
+        if (gpsStatus) {
+          if (lastGpsError) {
+            gpsStatus.textContent = `GPS chyba: ${lastGpsError}`;
+            gpsStatus.style.color = "var(--rose)";
+          } else if (state.originKey === "gps") {
+            gpsStatus.textContent = `GPS aktivní: ${Number(state.customOrigin.lat).toFixed(4)}, ${Number(state.customOrigin.lng).toFixed(4)}`;
+            gpsStatus.style.color = "var(--electric)";
+          } else {
+            const origin = getOriginCoords();
+            gpsStatus.textContent = `Poloha: ${origin.label}`;
+            gpsStatus.style.color = "var(--muted)";
+          }
+        }
+
+        document.querySelectorAll("#originChips .chip").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.origin === state.originKey);
+        });
+        document.querySelectorAll("#launchModeChips .chip").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.lmode === state.launchMode);
+        });
+        document.querySelectorAll("#garageRadiusChips .chip[data-radius]").forEach(btn => {
+          btn.classList.toggle("active", Number(btn.dataset.radius) === Number(state.radiusKm));
+        });
+        document.querySelectorAll("#garageDetourPresets .chip").forEach(btn => {
+          btn.classList.toggle("active", Number(btn.dataset.detour) === Number(state.detourKm));
+        });
+
+        const refuelEl = document.getElementById("refuelList");
+        if (refuelEl) {
+          refuelEl.innerHTML = (state.refuels || []).length
+            ? state.refuels.slice(0, 8).map(r => `<div class="refuel-item"><span><strong>${r.liters.toFixed(1)} l</strong> · ${r.odo || "—"} km</span><span class="muted">${r.price} Kč · ${escapeHtml(r.date)}</span></div>`).join("")
+            : `<div class="muted">Zatím žádné zapsané tankování.</div>`;
+        }
+
+        const originTag = state.anchorStationId ? "OKOLÍ" : state.originKey.toUpperCase();
+        setText("headerGarageBadge", `${originTag} · ${state.vehicle.tank}l`);
+
+        const corrEl = document.getElementById("corridorList");
+        if (corrEl) {
+          const fuelKey = state.vehicle.fuel === "diesel" ? "diesel" : "n95";
+          const cheapest = state.stations.slice().sort((a, b) => a[fuelKey] - b[fuelKey])[0];
+          const priceRef = cheapest ? cheapest[fuelKey] : 37;
+          corrEl.innerHTML = CORRIDORS.map(c => {
+            const est = ((c.km / 100) * state.vehicle.consumption * priceRef).toFixed(0);
+            return `<div class="corridor-item"><span><strong>${escapeHtml(c.label)}</strong> · ${c.km} km</span><span style="color:var(--electric);font-weight:800;">~${est} Kč</span></div>`;
+          }).join("");
+        }
+
+        const rbBtn = document.getElementById("rollbackBtn");
+        if (rbBtn) rbBtn.disabled = !dbLayer.hasRollback();
+
+        const diagBox = document.getElementById("diagBox");
+        if (diagBox) {
+          const d = dbLayer.diagnostics();
+          diagBox.innerHTML = `Režim: <strong>${d.mode}</strong><br>Klíč: <code>${d.storageKey}</code><br>Rollback: ${d.hasRollback ? "připraven" : "prázdný"}<br>Migrace klíčů: ${d.legacyKeys}`;
+        }
+      }
+
+      function renderViews() {
+        const detailEl = document.getElementById("detailView");
+        const garageEl = document.getElementById("garageView");
+        const mainGrid = document.getElementById("mainGrid");
+        const station = getSelectedStationFromHash();
+        const inGarage = !station && isGarageHash();
+        if (!detailEl || !garageEl || !mainGrid) return;
+
+        if (station) {
+          detailEl.classList.add("open");
+          garageEl.classList.remove("open");
+          mainGrid.style.display = "none";
+
+          const origin = getOriginCoords();
+          const dist = distanceKm(origin.lat, origin.lng, station.lat, station.lng);
+          const fuelKey = state.vehicle.fuel === "diesel" ? "diesel" : "n95";
+          const hike = getN95Hike(station);
+          const src = SOURCE_LINKS[station.sourceKey] || SOURCE_LINKS.mapy;
+          const savings = computeNetSavings(station, fuelKey, state.detourKm);
+          const led = getFreshnessLed(station);
+
+          setText("detailName", station.name);
+          const metaEl = document.getElementById("detailMeta");
+          if (metaEl) {
+            metaEl.innerHTML = `<span class="fresh-led ${led.cls}"></span><span>${escapeHtml(station.city)}</span><span>·</span><span>${escapeHtml(led.label)}</span>`;
+          }
+          setText("detailN95", formatCzk(station.n95));
+          setText("detailN95Delta", hike.isHike ? `▲ +${hike.delta.toFixed(2)} Kč oproti předchozí` : "Bez zdražení");
+          setText("detailDiesel", formatCzk(station.diesel));
+          setText("detailSource", src.label);
+          setText("detailDist", dist.toFixed(1) + " km");
+          setText("detailOriginLabel", origin.label);
+          const savEl = document.getElementById("detailSavings");
+          if (savEl) {
+            savEl.textContent = (savings.net >= 0 ? "+" : "") + formatCzk(savings.net);
+            savEl.style.color = savings.net >= 0 ? "var(--electric)" : "var(--rose)";
+          }
+          setText("detailSavingsSub", `zajížďka ${state.detourKm} km (${state.vehicle.name})`);
+
+          const mapsBtn = document.getElementById("detailMapsBtn");
+          if (mapsBtn) mapsBtn.href = getMapsUrl(station);
+          const favBtn = document.getElementById("detailFavBtn");
+          if (favBtn) favBtn.classList.toggle("active", state.favorites.includes(station.id));
+          const radBtn = document.getElementById("detailRadiusBtn");
+          if (radBtn) radBtn.classList.toggle("active", state.anchorStationId === station.id);
+
+          const detourIn = document.getElementById("detourKmInput");
+          if (detourIn) detourIn.value = String(state.detourKm);
+          const manualIn = document.getElementById("manualN95Input");
+          if (manualIn) manualIn.value = String(station.n95);
+
+          document.querySelectorAll("#detourPresets .chip").forEach(btn => {
+            btn.classList.toggle("active", Number(btn.dataset.detour) === Number(state.detourKm));
+          });
+          document.querySelectorAll("#sparkRangeChips .chip").forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.range === state.sparkRange);
+          });
+          renderSparkline(station);
+        } else if (inGarage) {
+          detailEl.classList.remove("open");
+          garageEl.classList.add("open");
+          mainGrid.style.display = "none";
+          renderGarageAndCorridors();
+        } else {
+          detailEl.classList.remove("open");
+          garageEl.classList.remove("open");
+          mainGrid.style.display = "";
+        }
+      }
+
+      function render() {
+        renderKpis();
+        renderGarageAndCorridors();
+        renderStationList();
+        renderViews();
+      }
+
+      function triggerDropCycle() {
+        const drop = document.getElementById("dropSvg");
+        const rect = document.getElementById("dropFillRect");
+        if (drop) {
+          drop.classList.remove("drop-flash");
+          void drop.offsetWidth;
+          drop.classList.add("drop-flash");
+        }
+        if (rect) {
+          rect.setAttribute("y", "2");
+          setTimeout(() => rect.setAttribute("y", "6"), 500);
+        }
+        render();
+        showToast("Přehled obnoven");
+      }
+
+      function bindEvents() {
+        document.getElementById("brandRefreshBtn")?.addEventListener("click", triggerDropCycle);
+        document.getElementById("openGarageBtn")?.addEventListener("click", openGarageView);
+        document.getElementById("backFromGarageBtn")?.addEventListener("click", closeSubView);
+        document.getElementById("backToListBtn")?.addEventListener("click", closeSubView);
+        window.addEventListener("hashchange", renderViews);
+
+        const searchInput = document.getElementById("crStationSearch");
+        const searchResults = document.getElementById("crSearchResults");
+        searchInput?.addEventListener("input", () => {
+          const q = normText(searchInput.value);
+          if (!q || !searchResults) {
+            searchResults?.classList.remove("open");
+            return;
+          }
+          const matches = state.stations.filter(s =>
+            normText(s.name).includes(q) || normText(s.city).includes(q)
+          );
+          searchResults.innerHTML = matches.length
+            ? matches.map(s => `<button type="button" class="search-item" data-open-station="${escapeHtml(s.id)}"><span><strong>${escapeHtml(s.name)}</strong> <span class="muted">${escapeHtml(s.city)}</span></span><span style="color:var(--electric);font-weight:800;">${formatCzk(s.n95)}</span></button>`).join("")
+            : `<div class="search-item muted">Žádná stanice nenalezena</div>`;
+          searchResults.classList.add("open");
+        });
+
+        const vSearch = document.getElementById("vehicleSearchInput");
+        const vPop = document.getElementById("vehicleWikiPopover");
+        vSearch?.addEventListener("input", () => {
+          renderGarageAndCorridors();
+          renderVehicleWikiPopover(0);
+        });
+        vSearch?.addEventListener("focus", () => {
+          if (vSearch.value.trim()) renderVehicleWikiPopover(0);
+        });
+        vSearch?.addEventListener("keydown", e => {
+          if (!vPop?.classList.contains("open")) return;
+          const items = Array.from(vPop.querySelectorAll("[data-wiki-idx]"));
+          if (!items.length) return;
+          const idx = Number(vPop.dataset.activeIdx || 0);
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            renderVehicleWikiPopover((idx + 1) % items.length);
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            renderVehicleWikiPopover((idx - 1 + items.length) % items.length);
+          } else if (e.key === "Enter") {
+            e.preventDefault();
+            const matches = getWikiMatches(vSearch.value);
+            if (matches[idx]) applyVehicleEntry(matches[idx]);
+          } else if (e.key === "Escape") {
+            vPop.classList.remove("open");
+          }
+        });
+
+        document.addEventListener("pointerdown", e => {
+          if (!e.target.closest(".wiki-wrap")) vPop?.classList.remove("open");
+        });
+
+        document.addEventListener("click", e => {
+          if (!e.target.closest(".search-wrap")) searchResults?.classList.remove("open");
+          if (!e.target.closest(".menu-wrap")) {
+            document.getElementById("manageMenuPanel")?.classList.remove("open");
+            document.getElementById("manageMenuBtn")?.setAttribute("aria-expanded", "false");
+          }
+          const openBtn = e.target.closest("[data-open-station]");
+          if (openBtn) {
+            searchResults?.classList.remove("open");
+            openStationDetail(openBtn.dataset.openStation);
+          }
+        });
+
+        const menuBtn = document.getElementById("manageMenuBtn");
+        const menuPanel = document.getElementById("manageMenuPanel");
+        menuBtn?.addEventListener("click", () => {
+          const isOpen = menuPanel?.classList.toggle("open");
+          menuBtn.setAttribute("aria-expanded", String(Boolean(isOpen)));
+        });
+
+        document.getElementById("toggleDiagBtn")?.addEventListener("click", () => {
+          const box = document.getElementById("diagBox");
+          if (box) box.hidden = !box.hidden;
+        });
+
+        document.getElementById("exportJsonBtn")?.addEventListener("click", () => {
+          try {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "ceny-paliv-mb-v2-10-5.json";
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Záloha JSON exportována");
+          } catch (_) { showToast("Export se nezdařil"); }
+        });
+
+        const fileInput = document.getElementById("importFileInput");
+        document.getElementById("importJsonBtn")?.addEventListener("click", () => fileInput?.click());
+        fileInput?.addEventListener("change", () => {
+          const file = fileInput.files && fileInput.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const candidate = dbLayer.sanitizeState(JSON.parse(String(reader.result || "{}")));
+              pendingImportState = candidate;
+              const stationDiff = candidate.stations.filter((s, i) => {
+                const cur = state.stations[i];
+                return !cur || cur.n95 !== s.n95 || cur.diesel !== s.diesel;
+              }).length;
+              const vehChanged = candidate.vehicle.name !== state.vehicle.name || candidate.vehicle.consumption !== state.vehicle.consumption;
+              const diffEl = document.getElementById("importDiffSummary");
+              if (diffEl) {
+                diffEl.innerHTML = `Stanic celkem: <strong>${candidate.stations.length}</strong> (změněné ceny: <strong>${stationDiff}</strong>)<br>Vozidlo: <strong>${escapeHtml(candidate.vehicle.name)}</strong> (${vehChanged ? "změna" : "beze změny"})`;
+              }
+              document.getElementById("importModal")?.classList.add("open");
+            } catch (_) {
+              showToast("Neplatný JSON soubor");
+            }
+          };
+          reader.readAsText(file);
+          fileInput.value = "";
+        });
+
+        document.getElementById("cancelImportBtn")?.addEventListener("click", () => {
+          pendingImportState = null;
+          document.getElementById("importModal")?.classList.remove("open");
+        });
+
+        document.getElementById("confirmImportBtn")?.addEventListener("click", () => {
+          if (!pendingImportState) return;
+          dbLayer.saveRollbackSnapshot(state);
+          state = dbLayer.save(pendingImportState);
+          pendingImportState = null;
+          document.getElementById("importModal")?.classList.remove("open");
+          render();
+          showToast("Import dokončen (rollback připraven)");
+        });
+
+        document.getElementById("rollbackBtn")?.addEventListener("click", () => {
+          const restored = dbLayer.restoreRollback();
+          if (restored) {
+            state = restored;
+            render();
+            showToast("Obnoven předchozí stav");
+          }
+        });
+
+        document.getElementById("resetDbBtn")?.addEventListener("click", () => {
+          document.getElementById("resetModal")?.classList.add("open");
+        });
+        document.getElementById("cancelResetBtn")?.addEventListener("click", () => {
+          document.getElementById("resetModal")?.classList.remove("open");
+        });
+        document.getElementById("confirmResetBtn")?.addEventListener("click", () => {
+          state = dbLayer.reset();
+          document.getElementById("resetModal")?.classList.remove("open");
+          render();
+          showToast("DB resetována na výchozí");
+        });
+
+        document.getElementById("fuelChips")?.addEventListener("click", e => {
+          const b = e.target.closest("[data-fuel]");
+          if (!b) return;
+          state.fuelMode = b.dataset.fuel;
+          state = dbLayer.save(state);
+          render();
+        });
+
+        function handleRadiusClick(e) {
+          const b = e.target.closest("[data-radius]");
+          if (!b) return;
+          state.radiusKm = Number(b.dataset.radius);
+          state = dbLayer.save(state);
+          render();
+        }
+        document.getElementById("radiusChips")?.addEventListener("click", handleRadiusClick);
+        document.getElementById("garageRadiusChips")?.addEventListener("click", handleRadiusClick);
+        document.getElementById("locateMeBtn")?.addEventListener("click", requestGpsLocation);
+
+        document.getElementById("favOnlyChip")?.addEventListener("click", () => {
+          state.regionFilter = state.regionFilter === "fav" ? "all" : "fav";
+          state = dbLayer.save(state);
+          render();
+        });
+
+        document.getElementById("clearAnchorBtn")?.addEventListener("click", () => {
+          state.anchorStationId = null;
+          state = dbLayer.save(state);
+          render();
+          showToast("Okolí vráceno na výchozí bod");
+        });
+
+        document.getElementById("launchModeChips")?.addEventListener("click", e => {
+          const b = e.target.closest("[data-lmode]");
+          if (!b) return;
+          state.launchMode = b.dataset.lmode === "target" ? "target" : "enroute";
+          state = dbLayer.save(state);
+          render();
+        });
+
+        document.getElementById("originChips")?.addEventListener("click", e => {
+          const b = e.target.closest("[data-origin]");
+          if (!b) return;
+          const nextOrigin = b.dataset.origin;
+          if (nextOrigin === "gps") {
+            requestGpsLocation();
+            return;
+          }
+          state.originKey = nextOrigin;
+          state.anchorStationId = null;
+          lastGpsError = "";
+          state = dbLayer.save(state);
+          render();
+        });
+
+        document.getElementById("customLat")?.addEventListener("change", e => {
+          const v = Number(e.target.value);
+          if (Number.isFinite(v)) { state.customOrigin.lat = v; state = dbLayer.save(state); render(); }
+        });
+        document.getElementById("customLng")?.addEventListener("change", e => {
+          const v = Number(e.target.value);
+          if (Number.isFinite(v)) { state.customOrigin.lng = v; state = dbLayer.save(state); render(); }
+        });
+
+        document.getElementById("garageDetourPresets")?.addEventListener("click", e => {
+          const b = e.target.closest("[data-detour]");
+          if (!b) return;
+          state.detourKm = Number(b.dataset.detour) || 0;
+          state = dbLayer.save(state);
+          render();
+        });
+
+        document.getElementById("saveVehicleBtn")?.addEventListener("click", saveActiveVehicleFromInputs);
+        document.getElementById("vehicleSelect")?.addEventListener("change", e => {
+          const found = VEHICLE_CATALOG.find(v => v[0] === e.target.value);
+          if (found) {
+            applyVehicleEntry(found);
+          } else if (e.target.value) {
+            state.vehicle.name = e.target.value;
+            state = dbLayer.save(state);
+            render();
+            showToast("Vozidlo uloženo: " + e.target.value);
+          }
+        });
+        document.getElementById("vehicleFuelSelect")?.addEventListener("change", e => {
+          state.vehicle.fuel = e.target.value === "diesel" ? "diesel" : "n95";
+          state = dbLayer.save(state);
+          render();
+        });
+        document.getElementById("vehicleConsInput")?.addEventListener("change", e => {
+          const v = Number(String(e.target.value || "").replace(",", "."));
+          if (Number.isFinite(v)) { state.vehicle.consumption = Math.max(2.5, Math.min(20, Number(v.toFixed(1)))); state = dbLayer.save(state); render(); }
+        });
+        document.getElementById("vehicleTankInput")?.addEventListener("change", e => {
+          const v = Number(String(e.target.value || "").replace(",", "."));
+          if (Number.isFinite(v)) { state.vehicle.tank = Math.max(25, Math.min(120, Math.round(v))); state = dbLayer.save(state); render(); }
+        });
+
+        document.getElementById("addRefuelBtn")?.addEventListener("click", () => {
+          const litEl = document.getElementById("refuelLitersInput");
+          const prcEl = document.getElementById("refuelPriceInput");
+          const odoEl = document.getElementById("refuelOdoInput");
+          const liters = Number(litEl?.value);
+          const price = Number(prcEl?.value);
+          const odo = Number(odoEl?.value) || 0;
+          if (!Number.isFinite(liters) || liters <= 0 || !Number.isFinite(price) || price <= 0) {
+            showToast("Zadejte litry a částku");
+            return;
+          }
+          state.refuels = [{ id: String(Date.now()), liters, price, odo, date: new Date().toLocaleDateString("cs-CZ") }].concat(state.refuels || []).slice(0, 25);
+          state = dbLayer.save(state);
+          if (litEl) litEl.value = "";
+          if (prcEl) prcEl.value = "";
+          if (odoEl) odoEl.value = "";
+          renderGarageAndCorridors();
+          showToast("Tankování zapsáno");
+        });
+
+        document.getElementById("detailRadiusBtn")?.addEventListener("click", () => {
+          const s = getSelectedStationFromHash();
+          if (!s) return;
+          state.anchorStationId = s.id;
+          if (state.radiusKm === 0) state.radiusKm = 10;
+          state = dbLayer.save(state);
+          closeSubView();
+          render();
+          showToast(`Sleduji okolí: ${s.name} (${state.radiusKm} km)`);
+        });
+
+        document.getElementById("detailFavBtn")?.addEventListener("click", () => {
+          const s = getSelectedStationFromHash();
+          if (!s) return;
+          const idx = state.favorites.indexOf(s.id);
+          if (idx >= 0) state.favorites.splice(idx, 1);
+          else state.favorites.push(s.id);
+          state = dbLayer.save(state);
+          render();
+        });
+
+        document.getElementById("detourPresets")?.addEventListener("click", e => {
+          const b = e.target.closest("[data-detour]");
+          if (!b) return;
+          state.detourKm = Number(b.dataset.detour) || 0;
+          state = dbLayer.save(state);
+          renderViews();
+        });
+
+        document.getElementById("detourKmInput")?.addEventListener("change", e => {
+          state.detourKm = Math.max(0, Math.min(200, Number(e.target.value) || 0));
+          state = dbLayer.save(state);
+          renderViews();
+        });
+
+        document.getElementById("sparkRangeChips")?.addEventListener("click", e => {
+          const b = e.target.closest("[data-range]");
+          if (!b) return;
+          state.sparkRange = b.dataset.range;
+          state = dbLayer.save(state);
+          renderViews();
+        });
+
+        document.getElementById("saveManualPriceBtn")?.addEventListener("click", () => {
+          const s = getSelectedStationFromHash();
+          if (!s) return;
+          const nextN95 = Number(document.getElementById("manualN95Input")?.value);
+          if (!Number.isFinite(nextN95) || nextN95 < 20 || nextN95 > 60) {
+            showToast("Zadejte platnou cenu (20–60 Kč)");
+            return;
+          }
+          s.prevN95 = s.n95;
+          s.n95 = nextN95;
+          s.updatedAt = new Date().toISOString();
+          s.history = (s.history || []).concat([{ t: s.updatedAt, n95: s.n95, diesel: s.diesel }]).slice(-30);
+          state = dbLayer.save(state);
+          render();
+          showToast("Cena uložena do historie");
+        });
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        try {
+          bindEvents();
+          render();
+          if (state.migratedFrom) {
+            showToast(`DB migrována z ${state.migratedFrom}`);
+          }
+        } catch (err) {
+          console.error("Init error:", err);
+          showToast("Chyba inicializace, použit bezpečný režim");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
