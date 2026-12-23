@@ -249,7 +249,6 @@
       <div class="flex items-center justify-between gap-2 mb-2 px-0.5">
         <div id="stores-count-label" class="text-[11px] text-slate-400 font-semibold"></div>
         <div class="flex items-center gap-1.5">
-          <input id="time-slider" type="range" min="0" max="1435" step="5" class="w-20 sm:w-24 accent-pink-400 cursor-pointer" title="Posunout čas" />
           <button id="live-time-badge" type="button" class="badge badge-meta text-[9px] cursor-pointer" title="Klepnutím synchronizovat s aktuálním časem">🕒 --:--</button>
           <select id="store-sort" class="btn py-1 px-2 text-[10px] bg-black/40">
             <option value="gps">Nejbližší</option>
@@ -261,8 +260,10 @@
       </div>
 
       <div class="flex items-center justify-between gap-2 mb-2 px-0.5">
-        <button id="btn-toggle-all" type="button" class="badge badge-meta text-[9px] cursor-pointer" title="Rozbalit nebo sbalit všechna zobrazená města">▾ Rozbalit</button>
-        <button id="btn-reset-gps" type="button" class="badge badge-meta text-[9px] cursor-pointer" title="Obnovit skutečnou GPS polohu">📡 Obnovit GPS</button>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-toggle-all" type="button" class="badge badge-meta text-[9px] cursor-pointer" title="Rozbalit nebo sbalit všechna zobrazená města">▾ Rozbalit</button>
+          <button id="btn-reset-gps" type="button" class="badge badge-meta text-[9px] cursor-pointer" title="Obnovit skutečnou GPS polohu">📡 GPS</button>
+        </div>
       </div>
 
       <div id="stores-list" class="space-y-2"></div>
@@ -334,17 +335,9 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <div class="text-[11px] font-bold text-slate-100">Automatické ukládání</div>
-              <div id="last-backup-label" class="text-[10px] text-slate-400">Poslední záloha: zatím žádná</div>
+              <div id="last-backup-label" class="text-[10px] text-slate-400">Ukládá se do paměti prohlížeče</div>
             </div>
             <button id="btn-toggle-autosave" type="button" class="chip text-[10px] px-2.5 py-1 active">ZAP</button>
-          </div>
-          <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/10">
-            <span class="text-[10px] text-slate-300">Auto-export souboru (.json):</span>
-            <select id="auto-backup-interval" class="btn py-1 px-2 text-[10px] bg-black/40">
-              <option value="off">Vypnuto</option>
-              <option value="daily">1× denně</option>
-              <option value="weekly">1× týdně</option>
-            </select>
           </div>
         </div>
         <button id="btn-reset-default" type="button" class="btn w-full py-2 text-rose-300 border-rose-400/30">Obnovit výchozí obchody</button>
@@ -377,7 +370,7 @@
       "hw_hunting_cr_state"
     ];
     const APP_VERSION = "v47";
-    const CHANGELOG_TEXT = "Verze v47: automatické ukládání (ZAP/VYP), Uložit teď + stažení .json zálohy a volitelný auto-export (denně/týdně), sjednocené Nejbližší řazení, opravené načítání DB/KPI a bezpečné zachování Wishlistu, hvězdiček (★) i poznámek při aktualizaci. Tip: před obnovením výchozích obchodů si udělej Export JSON.";
+    const CHANGELOG_TEXT = "Verze v47: odstraněn posuvník času i automatické stahování .json souborů, sloučeno GPS do řádku s Rozbalit, ponecháno automatické ukládání do paměti, Uložit teď + Export/Import JSON a bezpečné zachování Wishlistu, hvězdiček (★) i poznámek.";
     const LAST_SEEN_VERSION_KEY = "hw_hunting_cr_last_seen_version";
     const BACKUP_META_KEY = "hw_hunting_cr_backup_meta";
 
@@ -740,7 +733,6 @@
         favorites: Array.isArray(parsed?.favorites) ? [...new Set(parsed.favorites)] : [],
         wishlist: Array.isArray(parsed?.wishlist) ? mergeWishlistSafe(parsed.wishlist, []) : [],
         autoSaveEnabled: parsed?.autoSaveEnabled !== undefined ? !!parsed.autoSaveEnabled : true,
-        autoBackupInterval: parsed?.autoBackupInterval || "off",
         onlyOpen: !!parsed?.onlyOpen,
         onlyFavs: !!parsed?.onlyFavs,
         selectedChain: parsed?.selectedChain || "ALL",
@@ -790,7 +782,6 @@
           setTimeout(() => { led.style.background = "#10b981"; }, 350);
         }
         updateBackupUI();
-        maybeRunAutoBackupFile();
       } catch (e) {}
     }
 
@@ -850,20 +841,13 @@
       const autoEnabled = state.autoSaveEnabled !== false;
       const toggleBtn = document.getElementById("btn-toggle-autosave");
       const badge = document.getElementById("backup-status-badge");
-      const intervalSel = document.getElementById("auto-backup-interval");
       const label = document.getElementById("last-backup-label");
       if (toggleBtn) {
         toggleBtn.textContent = autoEnabled ? "ZAP" : "VYP";
         toggleBtn.classList.toggle("active", autoEnabled);
       }
       if (badge) {
-        const iv = state.autoBackupInterval || "off";
-        badge.textContent = autoEnabled
-          ? (iv === "off" ? "Auto: ZAP" : `Auto: ZAP · ${iv === "daily" ? "denně" : "týdně"}`)
-          : "Auto: VYP";
-      }
-      if (intervalSel && intervalSel.value !== (state.autoBackupInterval || "off")) {
-        intervalSel.value = state.autoBackupInterval || "off";
+        badge.textContent = autoEnabled ? "Auto: ZAP" : "Auto: VYP";
       }
       if (label) {
         const meta = getBackupMeta();
@@ -871,7 +855,7 @@
           const dt = new Date(meta.lastExportAt);
           label.textContent = `Poslední .json: ${dt.toLocaleString("cs-CZ")}`;
         } else {
-          label.textContent = "Poslední .json: zatím žádná";
+          label.textContent = "Ukládá se do paměti prohlížeče";
         }
       }
     }
@@ -1275,62 +1259,53 @@
       if (!badge) return;
       const cur = getCurrentMinutes();
       badge.textContent = `🕒 ${formatMinutes(cur)}`;
-      const slider = document.getElementById("time-slider");
-      if (slider && customMinutes === null) {
-        slider.value = Math.floor(cur / 5) * 5;
-      }
-
-      const statuses = state.stores.map(s => getOpenStatus(s));
-      const anyOpenNormal = statuses.some(st => st.open && !st.closingSoon);
-      const anyClosingSoon = statuses.some(st => st.open && st.closingSoon);
-      const anyOpeningSoon = statuses.some(st => !st.open && st.openingSoon);
-
-      badge.classList.remove("neon-open", "neon-closing", "neon-opening", "neon-closed");
-      if (anyOpenNormal) badge.classList.add("neon-open");
-      else if (anyClosingSoon) badge.classList.add("neon-closing");
-      else if (anyOpeningSoon) badge.classList.add("neon-opening");
-      else badge.classList.add("neon-closed");
-
       updateKPIs();
     }
 
     function openDieCarzModal() {
       openModal(`
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-sm font-black text-pink-300">Die Carz – Katalog</h3>
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-sm font-black text-pink-300">Die Carz katalog</h3>
           <button class="btn py-1 px-2" onclick="closeModal()">✕</button>
         </div>
-        <div class="space-y-2">
-          <a href="https://apps.apple.com/search?term=Die%20Carz" target="_blank" rel="noopener" class="btn w-full py-2">🍎 App Store (iOS)</a>
-          <a href="https://play.google.com/store/search?q=Die%20Carz&c=apps" target="_blank" rel="noopener" class="btn w-full py-2">🤖 Google Play (Android)</a>
-          <a href="https://diecarz.com" target="_blank" rel="noopener" class="btn btn-pink w-full py-2">🌐 Otevřít web diecarz.com</a>
+        <p class="text-xs text-slate-300 mb-3">Rychlé odkazy na přehled aktuálních Hot Wheels case a STH/TH modelů.</p>
+        <div class="space-y-1.5">
+          <a href="https://www.diecarz.com/" target="_blank" rel="noopener" class="btn btn-pink w-full py-2">Otevřít Die Carz ↗</a>
+          <a href="https://hwtreasure.com/" target="_blank" rel="noopener" class="btn w-full py-2">HW Treasure (TH / STH) ↗</a>
         </div>
       `);
     }
 
     async function copyToClipboard(text) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(text);
-        return true;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (e) {}
+      const ta = document.getElementById("exp-area");
+      if (ta) {
+        ta.focus();
+        ta.select();
+        try {
+          return document.execCommand("copy");
+        } catch (e) {}
       }
-      const el = document.getElementById("exp-area");
-      if (!el) return false;
-      el.select();
-      el.setSelectionRange(0, el.value.length);
       return false;
     }
 
     function init() {
       try {
         loadState();
-        updateBackupUI();
         updateKPIs();
+        updateBackupUI();
         renderCityChips();
         renderChainChips();
         renderStores();
-        initWishlistSuggestions();
         renderWishlist();
+        initWishlistSuggestions();
         updateLiveClock();
+        maybeRunAutoBackupFile();
         requestGpsOnce();
 
         const onlyFavsBtn = document.getElementById("btn-only-favs");
@@ -1338,7 +1313,7 @@
           onlyFavsBtn.classList.toggle("active", !!state.onlyFavs);
           onlyFavsBtn.onclick = () => {
             state.onlyFavs = !state.onlyFavs;
-            onlyFavsBtn.classList.toggle("active", state.onlyFavs);
+            onlyFavsBtn.classList.toggle("active", !!state.onlyFavs);
             saveState();
             renderStores();
           };
@@ -1349,7 +1324,7 @@
           onlyOpenBtn.classList.toggle("active", !!state.onlyOpen);
           onlyOpenBtn.onclick = () => {
             state.onlyOpen = !state.onlyOpen;
-            onlyOpenBtn.classList.toggle("active", state.onlyOpen);
+            onlyOpenBtn.classList.toggle("active", !!state.onlyOpen);
             saveState();
             renderStores();
           };
@@ -1360,12 +1335,33 @@
           toggleAllBtn.onclick = () => {
             const { byCity } = getFilteredByCity();
             const cities = Object.keys(byCity);
-            const shouldCollapse = toggleAllBtn.dataset.allExpanded === "1";
-            cities.forEach(c => {
-              state.expandedCities[c] = !shouldCollapse;
-            });
+            const shouldExpand = toggleAllBtn.dataset.allExpanded !== "1";
+            cities.forEach(c => { state.expandedCities[c] = shouldExpand; });
             saveState();
             renderStores();
+          };
+        }
+
+        const addWishBtn = document.getElementById("btn-add-wish");
+        if (addWishBtn) {
+          addWishBtn.onclick = () => {
+            const modelEl = document.getElementById("wish-model");
+            const tagEl = document.getElementById("wish-tag");
+            const liveBox = document.getElementById("wish-live-suggestions");
+            const model = (modelEl ? modelEl.value : "").trim();
+            const tag = (tagEl ? tagEl.value : "").trim();
+            if (!model) return showMessage("Chybí model", "Napiš název modelu nebo značky.");
+            state.wishlist = mergeWishlistSafe([
+              { id: "w_" + Date.now(), model, tag, found: false }
+            ], state.wishlist);
+            if (modelEl) modelEl.value = "";
+            if (tagEl) tagEl.value = "";
+            if (liveBox) {
+              liveBox.classList.add("hidden");
+              liveBox.innerHTML = "";
+            }
+            saveState();
+            renderWishlist();
           };
         }
 
@@ -1376,43 +1372,6 @@
             saveState();
             renderWishlist();
           };
-        }
-
-        const addWishBtn = document.getElementById("btn-add-wish");
-        if (addWishBtn) {
-          addWishBtn.onclick = () => {
-            const modelInput = document.getElementById("wish-model");
-            const tagInput = document.getElementById("wish-tag");
-            const liveBox = document.getElementById("wish-live-suggestions");
-            const model = (modelInput.value || "").trim();
-            if (!model) return;
-            if (!Array.isArray(state.wishlist)) state.wishlist = [];
-            state.wishlist.unshift({ id: "w_" + Date.now(), model, tag: (tagInput.value || "").trim(), found: false });
-            modelInput.value = "";
-            tagInput.value = "";
-            if (liveBox) {
-              liveBox.innerHTML = "";
-              liveBox.classList.add("hidden");
-            }
-            saveState();
-            renderWishlist();
-          };
-        }
-
-        setInterval(() => {
-          if (customMinutes === null) {
-            updateLiveClock();
-            renderStores();
-          }
-        }, 60000);
-
-        const timeSlider = document.getElementById("time-slider");
-        if (timeSlider) {
-          timeSlider.addEventListener("input", (e) => {
-            customMinutes = parseInt(e.target.value, 10);
-            updateLiveClock();
-            renderStores();
-          });
         }
 
         const timeBadge = document.getElementById("live-time-badge");
@@ -1477,8 +1436,7 @@
         if (saveNowBtn) {
           saveNowBtn.onclick = () => {
             saveState({ force: true });
-            downloadBackupFile("manual");
-            showMessage("Uloženo", "Data jsou uložená v paměti prohlížeče a záloha .json byla stažena.");
+            showMessage("Uloženo", "Data jsou bezpečně uložená v paměti prohlížeče.");
           };
         }
 
@@ -1492,15 +1450,6 @@
               favorites: Array.isArray(state.favorites) ? state.favorites : [],
               wishlist: Array.isArray(state.wishlist) ? state.wishlist : []
             }));
-            updateBackupUI();
-          };
-        }
-
-        const autoIntervalSel = document.getElementById("auto-backup-interval");
-        if (autoIntervalSel) {
-          autoIntervalSel.onchange = (e) => {
-            state.autoBackupInterval = e.target.value || "off";
-            saveState({ force: true });
             updateBackupUI();
           };
         }
