@@ -113,9 +113,9 @@
     }
     .hw-logo {
       position: relative;
-      width: 44px;
-      height: 36px;
-      border-radius: 10px;
+      width: 38px;
+      height: 31px;
+      border-radius: 9px;
       background: linear-gradient(135deg, #ff7ac6 0%, #c084fc 48%, #38bdf8 100%);
       box-shadow: 0 0 16px rgba(255, 122, 198, 0.45), inset 0 1px 0 rgba(255,255,255,0.45);
       display: flex;
@@ -135,25 +135,41 @@
       position: relative;
       font-weight: 900;
       font-style: italic;
-      font-size: 15px;
+      font-size: 13px;
       letter-spacing: -0.06em;
       color: #09060d;
       transform: skewX(-8deg);
     }
-    .nav-btn {
-      flex: 1;
-      padding: 8px 4px;
-      font-size: 11px;
-      font-weight: 700;
-      color: #94a3b8;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: all 0.15s ease;
+    .input {
+      width: 100%;
+      font-size: 15px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(0, 0, 0, 0.35);
+      color: #f8fafc;
+      outline: none;
     }
     .nav-btn.active {
       color: #fff;
       background: rgba(255, 122, 198, 0.18);
       border: 1px solid rgba(255, 122, 198, 0.4);
+    }
+    .nav-btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 4px;
+      border-radius: 9px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #cbd5e1;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
     .fav-btn {
       font-size: 13px;
@@ -181,10 +197,10 @@
   </style>
 </head>
 <body>
-  <div id="app" class="max-w-xl mx-auto px-2.5 pt-2.5 pb-20">
+  <div id="app" class="max-w-xl mx-auto px-2.5 pt-2.5 pb-16">
     <!-- Hlavička -->
-    <header class="glass px-3 py-2.5 mb-2.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
+    <header class="glass px-2.5 py-2 mb-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
         <div class="hw-logo" aria-label="HW Logo">
           <svg viewBox="0 0 44 36" fill="none">
             <path d="M-4 28L18 6M6 34L32 8M22 34L48 8" stroke="#09060d" stroke-width="3" stroke-linecap="round"/>
@@ -192,18 +208,18 @@
           <span>HW</span>
         </div>
         <div class="min-w-0">
-          <div class="text-xs font-black tracking-tight text-white truncate">Hot Wheels</div>
-          <div class="text-[10px] text-pink-200/80 font-semibold truncate">Obchody Edition</div>
+          <div class="text-[11px] font-black tracking-tight text-white truncate">Hot Wheels</div>
+          <div class="text-[9px] text-pink-200/80 font-semibold truncate">Obchody Edition</div>
         </div>
       </div>
 
-      <div class="ml-auto flex flex-col items-end gap-1 text-right shrink-0">
-        <div class="flex items-center justify-end gap-1.5">
+      <div class="ml-auto flex flex-col items-end gap-0.5 text-right shrink-0">
+        <div class="flex items-center justify-end gap-1">
           <span id="save-led" class="led" title="Uloženo v paměti"></span>
-          <span class="text-[11px] font-black tracking-tight text-white whitespace-nowrap">HW Hunting ČR</span>
-          <button id="btn-changelog" class="badge badge-dc px-1.5 py-0.5 text-[9px] cursor-pointer">v46</button>
+          <span class="text-[10px] font-black tracking-tight text-white whitespace-nowrap">HW Hunting ČR</span>
+          <button id="btn-changelog" class="badge badge-dc px-1.5 py-0.5 text-[8px] cursor-pointer">v46</button>
         </div>
-        <button id="btn-add-store" class="btn btn-pink w-[78px] px-1.5 py-1.5 text-[10px] leading-none">+ Obchod</button>
+        <button id="btn-add-store" class="btn btn-pink w-[72px] px-1.5 py-1 text-[9px] leading-none">+ Obchod</button>
       </div>
     </header>
 
@@ -228,12 +244,13 @@
 
     <!-- ZÁLOŽKA: OBCHODY -->
     <section id="tab-stores">
-      <div class="flex gap-1.5 mb-2">
+      <div class="flex gap-1.5 mb-1.5">
         <div class="relative flex-1 min-w-0">
-          <input id="store-search" class="input pr-8" placeholder="Hledat město, obchod nebo adresu..." />
-          <button id="btn-clear-search" type="button" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-sm px-1 cursor-pointer" title="Vymazat hledání">✕</button>
+          <input id="store-search" class="input pr-7" placeholder="Hledat město, obchod nebo adresu..." />
+          <button id="btn-clear-search" type="button" class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs px-1 cursor-pointer" title="Vymazat hledání">✕</button>
         </div>
-        <button id="btn-only-open" type="button" class="chip shrink-0 px-3" title="Zobrazit jen aktuálně otevřené obchody">🟢 Jen otevřené</button>
+        <button id="btn-only-favs" type="button" class="chip shrink-0 px-2 py-1 text-[10px]" title="Zobrazit jen oblíbené obchody">★</button>
+        <button id="btn-only-open" type="button" class="chip shrink-0 px-2.5 py-1 text-[10px]" title="Zobrazit jen aktuálně otevřené obchody">🟢 Jen otevřené</button>
       </div>
 
       <div id="city-chips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1.5"></div>
@@ -264,9 +281,12 @@
     <!-- ZÁLOŽKA: WISHLIST -->
     <section id="tab-wishlist" class="hidden space-y-2.5">
       <div class="glass p-3 space-y-2">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <h3 class="text-xs font-black text-pink-300">🎯 Wishlist modelů</h3>
-          <span id="wishlist-count" class="badge badge-meta text-[9px]">0</span>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-clear-found-wish" type="button" class="hidden badge badge-meta text-[9px] cursor-pointer hover:text-rose-300 hover:border-rose-400/40" title="Smazat všechny nalezené modely">Smazat nalezené</button>
+            <span id="wishlist-count" class="badge badge-meta text-[9px]">0</span>
+          </div>
         </div>
         <div class="flex gap-1.5">
           <input id="wish-model" autocomplete="off" class="input text-xs" placeholder="Začni psát značku / model (např. Porsche, Skyline)..." />
@@ -311,7 +331,7 @@
     <section id="tab-backup" class="hidden space-y-2.5">
       <div class="glass p-3 space-y-2">
         <h3 class="text-xs font-black text-pink-300">💾 Záloha dat</h3>
-        <p class="text-[11px] text-slate-400">Všechny tvoje obchody, poznámky, oblíbené hvězdičky i wishlist se ukládají automaticky do paměti tohoto prohlížeče.</p>
+        <p class="text-[11px] text-slate-400">Všechny tvoje obchody, poznámky, oblíbené hvězdičky i wishlist se ukládají automaticky do paměti tohoto prohlížeče a při aktualizacích se nepřepisují.</p>
         <div class="grid grid-cols-2 gap-2">
           <button id="btn-export-json" class="btn py-2">Export JSON</button>
           <button id="btn-import-json" class="btn py-2">Import JSON</button>
@@ -323,7 +343,7 @@
 
   <!-- Spodní navigace -->
   <nav class="fixed bottom-0 left-0 right-0 z-30 border-t border-white/10 bg-[#09060d]/90 backdrop-blur-md">
-    <div class="max-w-xl mx-auto flex gap-1.5 px-2.5 py-2">
+    <div class="max-w-xl mx-auto flex gap-1 px-2 py-1">
       <button class="nav-btn active" data-tab="stores">🏪 Obchody</button>
       <button class="nav-btn" data-tab="wishlist">🎯 Wishlist</button>
       <button class="nav-btn" data-tab="guide">📖 Taháček</button>
@@ -338,8 +358,14 @@
 
   <script>
     const STORAGE_KEY = "hw_hunting_cr_v46";
+    const LEGACY_STORAGE_KEYS = [
+      "hw_hunting_cr_v45",
+      "hw_hunting_cr_v44",
+      "hw_hunting_cr_v43",
+      "hw_hunting_cr_state"
+    ];
     const APP_VERSION = "v46";
-    const CHANGELOG_TEXT = "Vyčištěné vyhledávání (✕), záloha JSON včetně wishlistu a hvězdiček (★), živý stav Otevřeno v KPI, Rozbalit/Sbalit vše, 📍 Trasa u každého města, řazení Nejbližší (GPS → MB) a našeptávač ve Wishlistu.";
+    const CHANGELOG_TEXT = "Aktualizace bezpečně zachovává tvůj Wishlist, oblíbené (★) i poznámky. Novinky: vyčištěné vyhledávání (✕), filtr oblíbených (★), záloha JSON včetně wishlistu a hvězdiček, Smazat nalezené ve Wishlistu, živý stav Otevřeno v KPI, Rozbalit/Sbalit vše, 📍 Trasa a našeptávač. Tip: před obnovením výchozích obchodů si udělej Export JSON.";
     const LAST_SEEN_VERSION_KEY = "hw_hunting_cr_last_seen_version";
 
     const DEFAULT_STORES = [
@@ -496,6 +522,7 @@
       favorites: [],
       wishlist: [],
       onlyOpen: false,
+      onlyFavs: false,
       selectedChain: "ALL",
       expandedCities: { "Mladá Boleslav": true },
       selectedCity: "ALL",
@@ -637,23 +664,95 @@
       return { open: false, closingSoon: false, openingSoon: false, text: "Zavřeno" };
     }
 
+    function mergeStoresPreservingUserData(savedStores) {
+      const byId = new Map();
+      DEFAULT_STORES.forEach(def => byId.set(def.id, { ...def }));
+      if (Array.isArray(savedStores)) {
+        savedStores.forEach(st => {
+          if (!st || !st.id) return;
+          const prev = byId.get(st.id);
+          byId.set(st.id, {
+            ...(prev || {}),
+            ...st,
+            note: (st.note !== undefined && st.note !== "") ? st.note : (prev?.note || ""),
+            hours: (st.hours !== undefined && st.hours !== "") ? st.hours : (prev?.hours || "")
+          });
+        });
+      }
+      return Array.from(byId.values());
+    }
+
+    function mergeWishlistSafe(a, b) {
+      const out = [];
+      const seen = new Set();
+      [...(Array.isArray(a) ? a : []), ...(Array.isArray(b) ? b : [])].forEach(item => {
+        if (!item || !item.model) return;
+        const key = item.id || `${item.model.toLowerCase()}|${(item.tag || "").toLowerCase()}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        out.push({
+          id: item.id || ("w_" + Math.random().toString(36).slice(2, 8)),
+          model: item.model,
+          tag: item.tag || "",
+          found: !!item.found
+        });
+      });
+      return out;
+    }
+
     function loadState() {
+      let primary = null;
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (parsed && Array.isArray(parsed.stores) && parsed.stores.length) {
-            state = { ...state, ...parsed };
-            return;
-          }
-        }
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) primary = JSON.parse(raw);
       } catch (e) {}
+
+      const legacySnapshots = [];
+      for (const k of LEGACY_STORAGE_KEYS) {
+        try {
+          const raw = localStorage.getItem(k);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") legacySnapshots.push(parsed);
+          }
+        } catch (e) {}
+      }
+
+      const base = primary || legacySnapshots[0] || null;
+      if (base && Array.isArray(base.stores) && base.stores.length) {
+        state = {
+          ...state,
+          ...base,
+          stores: mergeStoresPreservingUserData(base.stores),
+          favorites: Array.from(new Set([
+            ...(Array.isArray(base.favorites) ? base.favorites : []),
+            ...legacySnapshots.flatMap(s => Array.isArray(s.favorites) ? s.favorites : [])
+          ])),
+          wishlist: mergeWishlistSafe(
+            base.wishlist,
+            legacySnapshots.flatMap(s => Array.isArray(s.wishlist) ? s.wishlist : [])
+          ),
+          expandedCities: {
+            "Mladá Boleslav": true,
+            ...(base.expandedCities && typeof base.expandedCities === "object" ? base.expandedCities : {})
+          }
+        };
+        if (!primary) saveState();
+        return;
+      }
+
       state.stores = DEFAULT_STORES.map(s => ({ ...s }));
     }
 
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const safePayload = {
+          ...state,
+          stores: mergeStoresPreservingUserData(state.stores),
+          favorites: Array.isArray(state.favorites) ? state.favorites : [],
+          wishlist: Array.isArray(state.wishlist) ? state.wishlist : []
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(safePayload));
         const led = document.getElementById("save-led");
         if (led) {
           led.style.background = "#38bdf8";
@@ -885,6 +984,7 @@
         if (state.selectedCity === "FOREIGN" && !isForeignCity(s.city)) return false;
         if (state.selectedCity !== "ALL" && state.selectedCity !== "FOREIGN" && s.city !== state.selectedCity) return false;
         if (state.selectedChain && state.selectedChain !== "ALL" && detectChain(s.name) !== state.selectedChain) return false;
+        if (state.onlyFavs && !isFavorite(s.id)) return false;
         if (state.onlyOpen && !getOpenStatus(s).open) return false;
         if (!q) return true;
         return [s.name, s.city, s.address, s.note].join(" ").toLowerCase().includes(q);
@@ -1040,9 +1140,13 @@
     function renderWishlist() {
       const list = document.getElementById("wishlist-list");
       const countEl = document.getElementById("wishlist-count");
+      const clearFoundBtn = document.getElementById("btn-clear-found-wish");
       if (!list || !countEl) return;
       const items = Array.isArray(state.wishlist) ? state.wishlist : [];
       countEl.textContent = items.length;
+      if (clearFoundBtn) {
+        clearFoundBtn.classList.toggle("hidden", !items.some(w => w.found));
+      }
       if (!items.length) {
         list.innerHTML = `<div class="glass p-4 text-center text-xs text-slate-400">Zatím tu nemáš žádné hledané modely.</div>`;
         return;
@@ -1122,6 +1226,17 @@
         updateLiveClock();
         requestGpsOnce();
 
+        const onlyFavsBtn = document.getElementById("btn-only-favs");
+        if (onlyFavsBtn) {
+          onlyFavsBtn.classList.toggle("active", !!state.onlyFavs);
+          onlyFavsBtn.onclick = () => {
+            state.onlyFavs = !state.onlyFavs;
+            onlyFavsBtn.classList.toggle("active", state.onlyFavs);
+            saveState();
+            renderStores();
+          };
+        }
+
         const onlyOpenBtn = document.getElementById("btn-only-open");
         if (onlyOpenBtn) {
           onlyOpenBtn.classList.toggle("active", !!state.onlyOpen);
@@ -1144,6 +1259,15 @@
             });
             saveState();
             renderStores();
+          };
+        }
+
+        const clearFoundWishBtn = document.getElementById("btn-clear-found-wish");
+        if (clearFoundWishBtn) {
+          clearFoundWishBtn.onclick = () => {
+            state.wishlist = (state.wishlist || []).filter(w => !w.found);
+            saveState();
+            renderWishlist();
           };
         }
 
@@ -1278,11 +1402,11 @@
             try {
               const parsed = JSON.parse(document.getElementById("imp-area").value);
               if (Array.isArray(parsed)) {
-                state.stores = parsed;
+                state.stores = mergeStoresPreservingUserData(parsed);
               } else if (parsed && Array.isArray(parsed.stores)) {
-                state.stores = parsed.stores;
+                state.stores = mergeStoresPreservingUserData(parsed.stores);
                 if (Array.isArray(parsed.favorites)) state.favorites = parsed.favorites;
-                if (Array.isArray(parsed.wishlist)) state.wishlist = parsed.wishlist;
+                if (Array.isArray(parsed.wishlist)) state.wishlist = mergeWishlistSafe(parsed.wishlist, []);
               } else {
                 throw new Error();
               }
@@ -1294,7 +1418,7 @@
         };
 
         document.getElementById("btn-reset-default").onclick = () => {
-          showMessage("Obnovit výchozí", "Chceš obnovit všech 62 výchozích obchodů?", () => {
+          showMessage("Obnovit výchozí", "Chceš obnovit všech 62 výchozích obchodů? Wishlist a oblíbené hvězdičky zůstanou, jen poznámky u obchodů se přepíšou.", () => {
             state.stores = DEFAULT_STORES.map(s => ({ ...s }));
             saveState(); updateKPIs(); renderCityChips(); renderStores();
           });
