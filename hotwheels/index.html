@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>HW Hunting ČR v46 – Obchody Edition</title>
+  <title>HW Hunting ČR v47 – Obchody Edition</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <style>
@@ -93,9 +93,9 @@
     }
     .input {
       width: 100%;
-      font-size: 16px;
-      padding: 9px 12px;
-      border-radius: 10px;
+      font-size: 15px;
+      padding: 6px 10px;
+      border-radius: 9px;
       border: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(0, 0, 0, 0.35);
       color: #f8fafc;
@@ -139,16 +139,6 @@
       letter-spacing: -0.06em;
       color: #09060d;
       transform: skewX(-8deg);
-    }
-    .input {
-      width: 100%;
-      font-size: 15px;
-      padding: 6px 10px;
-      border-radius: 9px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(0, 0, 0, 0.35);
-      color: #f8fafc;
-      outline: none;
     }
     .nav-btn.active {
       color: #fff;
@@ -217,7 +207,7 @@
         <div class="flex items-center justify-end gap-1">
           <span id="save-led" class="led" title="Uloženo v paměti"></span>
           <span class="text-[10px] font-black tracking-tight text-white whitespace-nowrap">HW Hunting ČR</span>
-          <button id="btn-changelog" class="badge badge-dc px-1.5 py-0.5 text-[8px] cursor-pointer">v46</button>
+          <button id="btn-changelog" class="badge badge-dc px-1.5 py-0.5 text-[8px] cursor-pointer">v47</button>
         </div>
         <button id="btn-add-store" class="btn btn-pink w-[72px] px-1.5 py-1 text-[9px] leading-none">+ Obchod</button>
       </div>
@@ -330,13 +320,34 @@
     <!-- ZÁLOŽKA: ZÁLOHA -->
     <section id="tab-backup" class="hidden space-y-2.5">
       <div class="glass p-3 space-y-2">
-        <h3 class="text-xs font-black text-pink-300">💾 Záloha dat</h3>
-        <p class="text-[11px] text-slate-400">Všechny tvoje obchody, poznámky, oblíbené hvězdičky i wishlist se ukládají automaticky do paměti tohoto prohlížeče a při aktualizacích se nepřepisují.</p>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="btn-export-json" class="btn py-2">Export JSON</button>
-          <button id="btn-import-json" class="btn py-2">Import JSON</button>
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-xs font-black text-pink-300">💾 Záloha dat</h3>
+          <span id="backup-status-badge" class="badge badge-meta text-[9px]">Auto: ZAP</span>
         </div>
-        <button id="btn-reset-default" class="btn w-full py-2 text-rose-300 border-rose-400/30">Obnovit výchozí obchody</button>
+        <p class="text-[11px] text-slate-400">Všechny tvoje obchody, poznámky, oblíbené hvězdičky i wishlist se ukládají automaticky do paměti tohoto prohlížeče a při aktualizacích se nepřepisují.</p>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button id="btn-save-now" type="button" class="btn btn-pink py-2">Uložit teď</button>
+          <button id="btn-export-json" type="button" class="btn py-2">Export JSON</button>
+          <button id="btn-import-json" type="button" class="btn py-2">Import JSON</button>
+        </div>
+        <div class="rounded-xl bg-black/25 border border-white/10 p-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-bold text-slate-100">Automatické ukládání</div>
+              <div id="last-backup-label" class="text-[10px] text-slate-400">Poslední záloha: zatím žádná</div>
+            </div>
+            <button id="btn-toggle-autosave" type="button" class="chip text-[10px] px-2.5 py-1 active">ZAP</button>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/10">
+            <span class="text-[10px] text-slate-300">Auto-export souboru (.json):</span>
+            <select id="auto-backup-interval" class="btn py-1 px-2 text-[10px] bg-black/40">
+              <option value="off">Vypnuto</option>
+              <option value="daily">1× denně</option>
+              <option value="weekly">1× týdně</option>
+            </select>
+          </div>
+        </div>
+        <button id="btn-reset-default" type="button" class="btn w-full py-2 text-rose-300 border-rose-400/30">Obnovit výchozí obchody</button>
       </div>
     </section>
   </div>
@@ -357,16 +368,18 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "hw_hunting_cr_v46";
+    const STORAGE_KEY = "hw_hunting_cr_v47";
     const LEGACY_STORAGE_KEYS = [
+      "hw_hunting_cr_v46",
       "hw_hunting_cr_v45",
       "hw_hunting_cr_v44",
       "hw_hunting_cr_v43",
       "hw_hunting_cr_state"
     ];
-    const APP_VERSION = "v46";
-    const CHANGELOG_TEXT = "Aktualizace bezpečně zachovává tvůj Wishlist, oblíbené (★) i poznámky. Novinky: vyčištěné vyhledávání (✕), filtr oblíbených (★), záloha JSON včetně wishlistu a hvězdiček, Smazat nalezené ve Wishlistu, živý stav Otevřeno v KPI, Rozbalit/Sbalit vše, 📍 Trasa a našeptávač. Tip: před obnovením výchozích obchodů si udělej Export JSON.";
+    const APP_VERSION = "v47";
+    const CHANGELOG_TEXT = "Verze v47: automatické ukládání (ZAP/VYP), Uložit teď + stažení .json zálohy a volitelný auto-export (denně/týdně), sjednocené Nejbližší řazení, opravené načítání DB/KPI a bezpečné zachování Wishlistu, hvězdiček (★) i poznámek při aktualizaci. Tip: před obnovením výchozích obchodů si udělej Export JSON.";
     const LAST_SEEN_VERSION_KEY = "hw_hunting_cr_last_seen_version";
+    const BACKUP_META_KEY = "hw_hunting_cr_backup_meta";
 
     const DEFAULT_STORES = [
       { id: "s1", name: "TEDi – OC Bondy", city: "Mladá Boleslav", address: "tř. Václava Klementa 1459" },
@@ -521,6 +534,8 @@
       stores: [],
       favorites: [],
       wishlist: [],
+      autoSaveEnabled: true,
+      autoBackupInterval: "off",
       onlyOpen: false,
       onlyFavs: false,
       selectedChain: "ALL",
@@ -682,69 +697,85 @@
       return Array.from(byId.values());
     }
 
-    function mergeWishlistSafe(a, b) {
-      const out = [];
-      const seen = new Set();
-      [...(Array.isArray(a) ? a : []), ...(Array.isArray(b) ? b : [])].forEach(item => {
+    function mergeWishlistSafe(incoming, existing) {
+      const map = new Map();
+      (Array.isArray(existing) ? existing : []).forEach(item => {
+        if (item && item.model) map.set(item.model.toLowerCase(), { ...item });
+      });
+      (Array.isArray(incoming) ? incoming : []).forEach(item => {
         if (!item || !item.model) return;
-        const key = item.id || `${item.model.toLowerCase()}|${(item.tag || "").toLowerCase()}`;
-        if (seen.has(key)) return;
-        seen.add(key);
-        out.push({
-          id: item.id || ("w_" + Math.random().toString(36).slice(2, 8)),
+        const key = item.model.toLowerCase();
+        const prev = map.get(key);
+        map.set(key, {
+          id: prev?.id || item.id || ("w_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
           model: item.model,
-          tag: item.tag || "",
-          found: !!item.found
+          tag: item.tag || prev?.tag || "",
+          found: Boolean(item.found || prev?.found)
         });
       });
-      return out;
+      return Array.from(map.values());
     }
 
     function loadState() {
-      let primary = null;
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) primary = JSON.parse(raw);
-      } catch (e) {}
-
-      const legacySnapshots = [];
-      for (const k of LEGACY_STORAGE_KEYS) {
+      let parsed = null;
+      const keysToCheck = [STORAGE_KEY, ...LEGACY_STORAGE_KEYS];
+      for (const k of keysToCheck) {
         try {
           const raw = localStorage.getItem(k);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && typeof parsed === "object") legacySnapshots.push(parsed);
+          if (!raw) continue;
+          const candidate = JSON.parse(raw);
+          if (candidate && typeof candidate === "object") {
+            parsed = candidate;
+            break;
           }
         } catch (e) {}
       }
 
-      const base = primary || legacySnapshots[0] || null;
-      if (base && Array.isArray(base.stores) && base.stores.length) {
-        state = {
-          ...state,
-          ...base,
-          stores: mergeStoresPreservingUserData(base.stores),
-          favorites: Array.from(new Set([
-            ...(Array.isArray(base.favorites) ? base.favorites : []),
-            ...legacySnapshots.flatMap(s => Array.isArray(s.favorites) ? s.favorites : [])
-          ])),
-          wishlist: mergeWishlistSafe(
-            base.wishlist,
-            legacySnapshots.flatMap(s => Array.isArray(s.wishlist) ? s.wishlist : [])
-          ),
-          expandedCities: {
-            "Mladá Boleslav": true,
-            ...(base.expandedCities && typeof base.expandedCities === "object" ? base.expandedCities : {})
-          }
-        };
-        if (!primary) saveState();
-        return;
-      }
+      const initialStores = parsed && Array.isArray(parsed.stores)
+        ? mergeStoresPreservingUserData(parsed.stores)
+        : DEFAULT_STORES.map(s => ({ ...s }));
 
-      state.stores = DEFAULT_STORES.map(s => ({ ...s }));
+      state = {
+        stores: initialStores,
+        favorites: Array.isArray(parsed?.favorites) ? [...new Set(parsed.favorites)] : [],
+        wishlist: Array.isArray(parsed?.wishlist) ? mergeWishlistSafe(parsed.wishlist, []) : [],
+        autoSaveEnabled: parsed?.autoSaveEnabled !== undefined ? !!parsed.autoSaveEnabled : true,
+        autoBackupInterval: parsed?.autoBackupInterval || "off",
+        onlyOpen: !!parsed?.onlyOpen,
+        onlyFavs: !!parsed?.onlyFavs,
+        selectedChain: parsed?.selectedChain || "ALL",
+        expandedCities: (parsed?.expandedCities && typeof parsed.expandedCities === "object")
+          ? parsed.expandedCities
+          : { "Mladá Boleslav": true },
+        selectedCity: parsed?.selectedCity || "ALL",
+        storeSort: parsed?.storeSort || "gps",
+        foreignExpanded: !!parsed?.foreignExpanded
+      };
+
+      if (state.storeSort === "distance") state.storeSort = "gps";
     }
 
-    function saveState() {
+    function updateKPIs() {
+      const total = state.stores.length;
+      const openCount = state.stores.filter(s => getOpenStatus(s).open).length;
+      const storesEl = document.getElementById("kpi-stores");
+      const openEl = document.getElementById("kpi-open");
+      if (storesEl) storesEl.textContent = String(total);
+      if (openEl) {
+        openEl.textContent = `${openCount} / ${total}`;
+        openEl.classList.remove("neon-open", "neon-closing", "neon-closed");
+        if (openCount === 0) openEl.classList.add("neon-closed");
+        else if (openCount < Math.max(3, Math.floor(total * 0.2))) openEl.classList.add("neon-closing");
+        else openEl.classList.add("neon-open");
+      }
+    }
+
+    function saveState(options = {}) {
+      const force = !!options.force;
+      if (!force && state.autoSaveEnabled === false) {
+        updateBackupUI();
+        return;
+      }
       try {
         const safePayload = {
           ...state,
@@ -758,26 +789,89 @@
           led.style.background = "#38bdf8";
           setTimeout(() => { led.style.background = "#10b981"; }, 350);
         }
+        updateBackupUI();
+        maybeRunAutoBackupFile();
       } catch (e) {}
     }
 
-    function updateKPIs() {
-      const total = state.stores.length;
-      document.getElementById("kpi-stores").textContent = total;
-      const openEl = document.getElementById("kpi-open");
-      if (openEl) {
-        const statuses = state.stores.map(s => getOpenStatus(s));
-        const openCount = statuses.filter(st => st.open).length;
-        const anyClosingSoon = statuses.some(st => st.open && st.closingSoon);
-        const anyOpeningSoon = statuses.some(st => !st.open && st.openingSoon);
-        openEl.textContent = `${openCount} / ${total}`;
-        openEl.classList.remove("neon-open", "neon-closing", "neon-opening", "neon-closed");
-        if (openCount > 0) {
-          openEl.classList.add(anyClosingSoon && openCount === statuses.filter(st => st.open && st.closingSoon).length ? "neon-closing" : "neon-open");
-        } else if (anyOpeningSoon) {
-          openEl.classList.add("neon-opening");
+    function getBackupMeta() {
+      try {
+        return JSON.parse(localStorage.getItem(BACKUP_META_KEY) || "{}") || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function setBackupMeta(patch) {
+      try {
+        const next = { ...getBackupMeta(), ...patch };
+        localStorage.setItem(BACKUP_META_KEY, JSON.stringify(next));
+      } catch (e) {}
+    }
+
+    function buildBackupPayload() {
+      return JSON.stringify({
+        version: APP_VERSION,
+        exportedAt: new Date().toISOString(),
+        stores: state.stores,
+        favorites: state.favorites || [],
+        wishlist: state.wishlist || []
+      }, null, 2);
+    }
+
+    function downloadBackupFile(reason = "manual") {
+      const text = buildBackupPayload();
+      const blob = new Blob([text], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const stamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `hw-hunting-${APP_VERSION}-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setBackupMeta({ lastExportAt: Date.now(), lastReason: reason });
+      updateBackupUI();
+    }
+
+    function maybeRunAutoBackupFile() {
+      const interval = state.autoBackupInterval || "off";
+      if (interval === "off") return;
+      const meta = getBackupMeta();
+      const last = Number(meta.lastExportAt || 0);
+      const periodMs = interval === "daily" ? 24 * 60 * 60 * 1000 : 7 * 24 * 60 * 60 * 1000;
+      if (!last || (Date.now() - last) >= periodMs) {
+        downloadBackupFile("auto");
+      }
+    }
+
+    function updateBackupUI() {
+      const autoEnabled = state.autoSaveEnabled !== false;
+      const toggleBtn = document.getElementById("btn-toggle-autosave");
+      const badge = document.getElementById("backup-status-badge");
+      const intervalSel = document.getElementById("auto-backup-interval");
+      const label = document.getElementById("last-backup-label");
+      if (toggleBtn) {
+        toggleBtn.textContent = autoEnabled ? "ZAP" : "VYP";
+        toggleBtn.classList.toggle("active", autoEnabled);
+      }
+      if (badge) {
+        const iv = state.autoBackupInterval || "off";
+        badge.textContent = autoEnabled
+          ? (iv === "off" ? "Auto: ZAP" : `Auto: ZAP · ${iv === "daily" ? "denně" : "týdně"}`)
+          : "Auto: VYP";
+      }
+      if (intervalSel && intervalSel.value !== (state.autoBackupInterval || "off")) {
+        intervalSel.value = state.autoBackupInterval || "off";
+      }
+      if (label) {
+        const meta = getBackupMeta();
+        if (meta.lastExportAt) {
+          const dt = new Date(meta.lastExportAt);
+          label.textContent = `Poslední .json: ${dt.toLocaleString("cs-CZ")}`;
         } else {
-          openEl.classList.add("neon-closed");
+          label.textContent = "Poslední .json: zatím žádná";
         }
       }
     }
@@ -1030,7 +1124,7 @@
             ? " • GPS"
             : gpsStatus === "loading"
               ? " • GPS…"
-              : ` • MB`)
+              : " • MB")
         : "";
       document.getElementById("stores-count-label").textContent = `${filtered.length} obchodů • ${domestic.length + foreign.length} měst${gpsSuffix}`;
       const list = document.getElementById("stores-list");
@@ -1214,9 +1308,22 @@
       `);
     }
 
+    async function copyToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+      const el = document.getElementById("exp-area");
+      if (!el) return false;
+      el.select();
+      el.setSelectionRange(0, el.value.length);
+      return false;
+    }
+
     function init() {
       try {
         loadState();
+        updateBackupUI();
         updateKPIs();
         renderCityChips();
         renderChainChips();
@@ -1366,26 +1473,66 @@
           };
         }
 
-        document.getElementById("btn-export-json").onclick = () => {
-          const payload = {
-            stores: state.stores,
-            favorites: state.favorites || [],
-            wishlist: state.wishlist || []
+        const saveNowBtn = document.getElementById("btn-save-now");
+        if (saveNowBtn) {
+          saveNowBtn.onclick = () => {
+            saveState({ force: true });
+            downloadBackupFile("manual");
+            showMessage("Uloženo", "Data jsou uložená v paměti prohlížeče a záloha .json byla stažena.");
           };
-          const text = JSON.stringify(payload, null, 2);
+        }
+
+        const toggleAutoSaveBtn = document.getElementById("btn-toggle-autosave");
+        if (toggleAutoSaveBtn) {
+          toggleAutoSaveBtn.onclick = () => {
+            state.autoSaveEnabled = state.autoSaveEnabled === false ? true : false;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+              ...state,
+              stores: mergeStoresPreservingUserData(state.stores),
+              favorites: Array.isArray(state.favorites) ? state.favorites : [],
+              wishlist: Array.isArray(state.wishlist) ? state.wishlist : []
+            }));
+            updateBackupUI();
+          };
+        }
+
+        const autoIntervalSel = document.getElementById("auto-backup-interval");
+        if (autoIntervalSel) {
+          autoIntervalSel.onchange = (e) => {
+            state.autoBackupInterval = e.target.value || "off";
+            saveState({ force: true });
+            updateBackupUI();
+          };
+        }
+
+        document.getElementById("btn-export-json").onclick = () => {
+          const text = buildBackupPayload();
           openModal(`
             <div class="flex items-center justify-between mb-2">
               <h3 class="text-sm font-black text-pink-300">Export JSON</h3>
               <button class="btn py-1 px-2" onclick="closeModal()">✕</button>
             </div>
             <textarea id="exp-area" class="input h-44 text-[11px] font-mono">${escapeHtml(text)}</textarea>
-            <button id="exp-copy" class="btn btn-pink w-full py-2 mt-2">Zkopírovat</button>
+            <div class="grid grid-cols-2 gap-2 mt-2">
+              <button id="exp-copy" class="btn btn-pink py-2">Zkopírovat</button>
+              <button id="exp-download" class="btn py-2">Stáhnout .json</button>
+            </div>
           `);
-          document.getElementById("exp-copy").onclick = () => {
-            const el = document.getElementById("exp-area");
-            el.select();
-            document.execCommand("copy");
-            showMessage("Zkopírováno", "Kompletní záloha (obchody, hvězdičky i wishlist) je ve schránce.");
+          document.getElementById("exp-copy").onclick = async () => {
+            try {
+              const ok = await copyToClipboard(text);
+              showMessage(
+                ok ? "Zkopírováno" : "Vybráno",
+                ok
+                  ? "Kompletní záloha (obchody, hvězdičky i wishlist) je ve schránce."
+                  : "Automatické kopírování tu není povolené – text je označený, zkopíruj ho ručně."
+              );
+            } catch (e) {
+              showMessage("Chyba", "Nepodařilo se zkopírovat do schránky.");
+            }
+          };
+          document.getElementById("exp-download").onclick = () => {
+            downloadBackupFile("manual");
           };
         };
 
