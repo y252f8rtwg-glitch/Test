@@ -229,7 +229,10 @@
     <!-- ZÁLOŽKA: OBCHODY -->
     <section id="tab-stores">
       <div class="flex gap-1.5 mb-2">
-        <input id="store-search" class="input" placeholder="Hledat město, obchod nebo adresu..." />
+        <div class="relative flex-1 min-w-0">
+          <input id="store-search" class="input pr-8" placeholder="Hledat město, obchod nebo adresu..." />
+          <button id="btn-clear-search" type="button" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-sm px-1 cursor-pointer" title="Vymazat hledání">✕</button>
+        </div>
         <button id="btn-only-open" type="button" class="chip shrink-0 px-3" title="Zobrazit jen aktuálně otevřené obchody">🟢 Jen otevřené</button>
       </div>
 
@@ -242,8 +245,7 @@
           <input id="time-slider" type="range" min="0" max="1435" step="5" class="w-20 sm:w-24 accent-pink-400 cursor-pointer" title="Posunout čas" />
           <button id="live-time-badge" type="button" class="badge badge-meta text-[9px] cursor-pointer" title="Klepnutím synchronizovat s aktuálním časem">🕒 --:--</button>
           <select id="store-sort" class="btn py-1 px-2 text-[10px] bg-black/40">
-            <option value="gps">GPS</option>
-            <option value="distance">Od MB</option>
+            <option value="gps">Nejbližší</option>
             <option value="az">A–Z</option>
             <option value="za">Z–A</option>
             <option value="count">Nejvíce</option>
@@ -267,12 +269,10 @@
           <span id="wishlist-count" class="badge badge-meta text-[9px]">0</span>
         </div>
         <div class="flex gap-1.5">
-          <input id="wish-model" list="hw-model-suggestions" autocomplete="on" class="input text-xs" placeholder="Začni psát značku / model (např. Porsche, Skyline)..." />
-          <input id="wish-tag" list="hw-tag-suggestions" autocomplete="on" class="input text-xs w-28" placeholder="STH / TH / Case" />
+          <input id="wish-model" autocomplete="off" class="input text-xs" placeholder="Začni psát značku / model (např. Porsche, Skyline)..." />
+          <input id="wish-tag" autocomplete="off" class="input text-xs w-28" placeholder="STH / TH / Case" />
           <button id="btn-add-wish" type="button" class="btn btn-pink px-3 shrink-0">+</button>
         </div>
-        <datalist id="hw-model-suggestions"></datalist>
-        <datalist id="hw-tag-suggestions"></datalist>
         <div id="wish-quick-brand-chips" class="flex gap-1.5 overflow-x-auto no-scrollbar pt-0.5"></div>
         <div id="wish-live-suggestions" class="hidden space-y-1 pt-1"></div>
       </div>
@@ -310,8 +310,8 @@
     <!-- ZÁLOŽKA: ZÁLOHA -->
     <section id="tab-backup" class="hidden space-y-2.5">
       <div class="glass p-3 space-y-2">
-        <h3 class="text-xs font-black text-pink-300">💾 Záloha obchodů</h3>
-        <p class="text-[11px] text-slate-400">Všechny tvoje přidané obchody a poznámky se ukládají automaticky do paměti tohoto prohlížeče.</p>
+        <h3 class="text-xs font-black text-pink-300">💾 Záloha dat</h3>
+        <p class="text-[11px] text-slate-400">Všechny tvoje obchody, poznámky, oblíbené hvězdičky i wishlist se ukládají automaticky do paměti tohoto prohlížeče.</p>
         <div class="grid grid-cols-2 gap-2">
           <button id="btn-export-json" class="btn py-2">Export JSON</button>
           <button id="btn-import-json" class="btn py-2">Import JSON</button>
@@ -338,6 +338,9 @@
 
   <script>
     const STORAGE_KEY = "hw_hunting_cr_v46";
+    const APP_VERSION = "v46";
+    const CHANGELOG_TEXT = "Vyčištěné vyhledávání (✕), záloha JSON včetně wishlistu a hvězdiček (★), živý stav Otevřeno v KPI, Rozbalit/Sbalit vše, 📍 Trasa u každého města, řazení Nejbližší (GPS → MB) a našeptávač ve Wishlistu.";
+    const LAST_SEEN_VERSION_KEY = "hw_hunting_cr_last_seen_version";
 
     const DEFAULT_STORES = [
       { id: "s1", name: "TEDi – OC Bondy", city: "Mladá Boleslav", address: "tř. Václava Klementa 1459" },
@@ -450,10 +453,6 @@
       { model: "Dodge Charger Hellcat", brand: "Dodge", tag: "Muscle" },
       { model: "Dodge Viper GTS", brand: "Dodge", tag: "Muscle" },
       { model: "Subaru Impreza WRX STI", brand: "Subaru", tag: "JDM / Rally" }
-    ];
-
-    const HW_TAG_SUGGESTIONS = [
-      "STH", "TH", "Case A 2027", "Case P/Q 2026", "Mainline", "Premium", "Car Culture", "Boulevard", "Silver Series", "JDM", "Euro", "Exotic", "Muscle"
     ];
 
     const HW_QUICK_BRANDS = ["Porsche", "Nissan", "Honda", "Toyota", "Mazda", "BMW", "Mercedes-Benz", "Ferrari", "Lamborghini", "Ford"];
@@ -878,7 +877,10 @@
     }
 
     function getFilteredByCity() {
-      const q = (document.getElementById("store-search").value || "").trim().toLowerCase();
+      const searchEl = document.getElementById("store-search");
+      const q = (searchEl ? searchEl.value : "").trim().toLowerCase();
+      const clearBtn = document.getElementById("btn-clear-search");
+      if (clearBtn) clearBtn.classList.toggle("hidden", !q);
       const filtered = state.stores.filter(s => {
         if (state.selectedCity === "FOREIGN" && !isForeignCity(s.city)) return false;
         if (state.selectedCity !== "ALL" && state.selectedCity !== "FOREIGN" && s.city !== state.selectedCity) return false;
@@ -909,7 +911,7 @@
           if (da !== null) return -1;
           if (db !== null) return 1;
         }
-        if (sortMode === "distance" || sortMode === "gps") {
+        if (sortMode === "gps") {
           const ia = CITY_ORDER.indexOf(a), ib = CITY_ORDER.indexOf(b);
           if (ia !== -1 && ib !== -1) return ia - ib;
           if (ia !== -1) return -1;
@@ -925,10 +927,10 @@
 
       const gpsSuffix = sortMode === "gps"
         ? (gpsStatus === "ok"
-            ? " • GPS aktuální"
+            ? " • GPS"
             : gpsStatus === "loading"
               ? " • GPS…"
-              : ` • GPS fallback (${DEFAULT_FALLBACK_CITY})`)
+              : ` • MB`)
         : "";
       document.getElementById("stores-count-label").textContent = `${filtered.length} obchodů • ${domestic.length + foreign.length} měst${gpsSuffix}`;
       const list = document.getElementById("stores-list");
@@ -966,23 +968,11 @@
     }
 
     function initWishlistSuggestions() {
-      const modelDl = document.getElementById("hw-model-suggestions");
-      const tagDl = document.getElementById("hw-tag-suggestions");
       const brandWrap = document.getElementById("wish-quick-brand-chips");
       const modelInput = document.getElementById("wish-model");
       const tagInput = document.getElementById("wish-tag");
       const liveBox = document.getElementById("wish-live-suggestions");
 
-      if (modelDl) {
-        modelDl.innerHTML = HW_MODEL_CATALOG
-          .map(item => `<option value="${escapeHtml(item.model)}">${escapeHtml(item.brand)} · ${escapeHtml(item.tag)}</option>`)
-          .join("");
-      }
-      if (tagDl) {
-        tagDl.innerHTML = HW_TAG_SUGGESTIONS
-          .map(t => `<option value="${escapeHtml(t)}"></option>`)
-          .join("");
-      }
       if (brandWrap) {
         brandWrap.innerHTML = HW_QUICK_BRANDS.map(b =>
           `<button type="button" class="chip text-[10px] py-1 px-2.5 wish-brand-chip" data-brand="${escapeHtml(b)}">${escapeHtml(b)}</button>`
@@ -1210,11 +1200,29 @@
           if (e.target.id === "modal-backdrop") closeModal();
         });
         document.getElementById("btn-changelog").onclick = () => {
-          showMessage("Novinky v46", "Wishlist s našeptáváním značek a modelů, živý stav Otevřeno v KPI, Rozbalit/Sbalit vše, 📍 Trasa u každého města, GPS řazení + fallback Od MB a 62 obchodů.");
+          showMessage(`Novinky ${APP_VERSION}`, CHANGELOG_TEXT);
         };
+        try {
+          if (localStorage.getItem(LAST_SEEN_VERSION_KEY) !== APP_VERSION) {
+            localStorage.setItem(LAST_SEEN_VERSION_KEY, APP_VERSION);
+            showMessage(`Novinky ${APP_VERSION}`, CHANGELOG_TEXT);
+          }
+        } catch (e) {}
         document.getElementById("btn-add-store").onclick = () => openStoreModal();
         document.getElementById("btn-open-diecarz-kpi").onclick = openDieCarzModal;
-        document.getElementById("store-search").oninput = renderStores;
+        const searchEl = document.getElementById("store-search");
+        if (searchEl) searchEl.oninput = renderStores;
+        const clearSearchBtn = document.getElementById("btn-clear-search");
+        if (clearSearchBtn) {
+          clearSearchBtn.onclick = () => {
+            if (searchEl) {
+              searchEl.value = "";
+              searchEl.focus();
+            }
+            renderStores();
+          };
+        }
+        if (state.storeSort === "distance") state.storeSort = "gps";
         document.getElementById("store-sort").value = state.storeSort || "gps";
         document.getElementById("store-sort").onchange = (e) => {
           state.storeSort = e.target.value;
@@ -1234,21 +1242,13 @@
           };
         }
 
-        const countBadge = document.getElementById("stores-count-label");
-        if (countBadge) {
-          countBadge.classList.add("cursor-pointer", "hover:text-pink-300", "transition");
-          countBadge.title = "Klepnutím obnovit aktuální GPS polohu";
-          countBadge.onclick = () => {
-            state.storeSort = "gps";
-            const sortEl = document.getElementById("store-sort");
-            if (sortEl) sortEl.value = "gps";
-            saveState();
-            requestGpsOnce();
-          };
-        }
-
         document.getElementById("btn-export-json").onclick = () => {
-          const text = JSON.stringify(state.stores, null, 2);
+          const payload = {
+            stores: state.stores,
+            favorites: state.favorites || [],
+            wishlist: state.wishlist || []
+          };
+          const text = JSON.stringify(payload, null, 2);
           openModal(`
             <div class="flex items-center justify-between mb-2">
               <h3 class="text-sm font-black text-pink-300">Export JSON</h3>
@@ -1261,7 +1261,7 @@
             const el = document.getElementById("exp-area");
             el.select();
             document.execCommand("copy");
-            showMessage("Zkopírováno", "JSON záloha je ve schránce.");
+            showMessage("Zkopírováno", "Kompletní záloha (obchody, hvězdičky i wishlist) je ve schránce.");
           };
         };
 
@@ -1271,15 +1271,22 @@
               <h3 class="text-sm font-black text-pink-300">Import JSON</h3>
               <button class="btn py-1 px-2" onclick="closeModal()">✕</button>
             </div>
-            <textarea id="imp-area" class="input h-40 text-[11px] font-mono" placeholder="Sem vlož JSON..."></textarea>
-            <button id="imp-save" class="btn btn-pink w-full py-2 mt-2">Načíst obchody</button>
+            <textarea id="imp-area" class="input h-40 text-[11px] font-mono" placeholder="Sem vlož JSON zálohu..."></textarea>
+            <button id="imp-save" class="btn btn-pink w-full py-2 mt-2">Načíst zálohu</button>
           `);
           document.getElementById("imp-save").onclick = () => {
             try {
-              const arr = JSON.parse(document.getElementById("imp-area").value);
-              if (!Array.isArray(arr)) throw new Error();
-              state.stores = arr;
-              saveState(); updateKPIs(); renderCityChips(); renderStores(); closeModal();
+              const parsed = JSON.parse(document.getElementById("imp-area").value);
+              if (Array.isArray(parsed)) {
+                state.stores = parsed;
+              } else if (parsed && Array.isArray(parsed.stores)) {
+                state.stores = parsed.stores;
+                if (Array.isArray(parsed.favorites)) state.favorites = parsed.favorites;
+                if (Array.isArray(parsed.wishlist)) state.wishlist = parsed.wishlist;
+              } else {
+                throw new Error();
+              }
+              saveState(); updateKPIs(); renderCityChips(); renderStores(); renderWishlist(); closeModal();
             } catch (e) {
               showMessage("Chyba", "Neplatný JSON formát.");
             }
