@@ -338,6 +338,9 @@
 
   <script>
     const STORAGE_KEY = "hw_hunting_cr_v46";
+    const APP_VERSION = "v46";
+    const CHANGELOG_TEXT = "Vyčištěné vyhledávání (✕), záloha JSON včetně wishlistu a hvězdiček (★), živý stav Otevřeno v KPI, Rozbalit/Sbalit vše, 📍 Trasa u každého města, řazení Nejbližší (GPS → MB) a našeptávač ve Wishlistu.";
+    const LAST_SEEN_VERSION_KEY = "hw_hunting_cr_last_seen_version";
 
     const DEFAULT_STORES = [
       { id: "s1", name: "TEDi – OC Bondy", city: "Mladá Boleslav", address: "tř. Václava Klementa 1459" },
@@ -1197,8 +1200,14 @@
           if (e.target.id === "modal-backdrop") closeModal();
         });
         document.getElementById("btn-changelog").onclick = () => {
-          showMessage("Novinky v46", "Vyčištěné vyhledávání (✕), záloha JSON včetně wishlistu a hvězdiček (★), živý stav Otevřeno v KPI, Rozbalit/Sbalit vše, 📍 Trasa u každého města, řazení Nejbližší (GPS → MB) a našeptávač ve Wishlistu.");
+          showMessage(`Novinky ${APP_VERSION}`, CHANGELOG_TEXT);
         };
+        try {
+          if (localStorage.getItem(LAST_SEEN_VERSION_KEY) !== APP_VERSION) {
+            localStorage.setItem(LAST_SEEN_VERSION_KEY, APP_VERSION);
+            showMessage(`Novinky ${APP_VERSION}`, CHANGELOG_TEXT);
+          }
+        } catch (e) {}
         document.getElementById("btn-add-store").onclick = () => openStoreModal();
         document.getElementById("btn-open-diecarz-kpi").onclick = openDieCarzModal;
         const searchEl = document.getElementById("store-search");
