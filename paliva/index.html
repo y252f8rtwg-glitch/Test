@@ -39,7 +39,7 @@
       -webkit-text-size-adjust: 100%;
     }
 
-    button, a, .chip, .btn, .brand-btn, .station-main, .btn-map-icon, .source-pill, .wiki-item, .ver-badge-btn, input, select, textarea {
+    button, a, .chip, .btn, .brand-btn, .station-main, .btn-map-icon, .source-pill, .wiki-item, .ver-badge-btn, .fab-add-station, input, select, textarea {
       touch-action: manipulation;
     }
 
@@ -57,38 +57,84 @@
       border-color: var(--cyan);
     }
 
-    /* Sticky glassmorphic topbar */
+    /* Compact single-row desktop topbar */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 40;
       backdrop-filter: blur(14px);
-      background: rgba(8, 7, 17, 0.88);
+      background: rgba(8, 7, 17, 0.9);
       border-bottom: 1px solid var(--line);
     }
 
     .topbar-inner {
       max-width: 1120px;
       margin: 0 auto;
-      padding: 10px 14px;
+      padding: 6px 12px;
       display: flex;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 6px;
+      flex-wrap: nowrap;
+      min-height: 46px;
+    }
+
+    @media (max-width: 820px) {
+      .topbar-inner {
+        flex-wrap: wrap;
+        padding: 7px 10px;
+      }
+    }
+
+    .nav-tuck-link {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--electric);
+      text-decoration: none;
+      padding: 5px 7px;
+      border-radius: 8px;
+      border: 1px solid rgba(120, 250, 174, 0.34);
+      background: rgba(16, 185, 129, 0.11);
+      white-space: nowrap;
+      flex: 0 0 auto;
+      opacity: 0.94;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.14);
+      transition: opacity 0.18s, color 0.18s, border-color 0.18s, background 0.18s, box-shadow 0.18s, transform 0.18s;
+    }
+
+    .nav-tuck-link:hover {
+      opacity: 1;
+      color: var(--electric);
+      border-color: var(--electric);
+      background: rgba(16, 185, 129, 0.22);
+      box-shadow: 0 0 14px rgba(120, 250, 174, 0.34);
+      transform: translateX(-1px);
+    }
+
+    .nav-tuck-link svg {
+      width: 15px;
+      height: 15px;
+      display: block;
     }
 
     .brand-btn {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(120, 250, 174, 0.35);
       color: var(--text);
-      border-radius: 12px;
-      padding: 7px 10px;
+      border-radius: 10px;
+      padding: 5px 8px;
       cursor: pointer;
       font-weight: 800;
-      font-size: 13px;
+      font-size: 12.5px;
+      white-space: nowrap;
+      flex: 0 0 auto;
     }
 
     .brand-btn:hover { border-color: var(--electric); }
@@ -99,7 +145,7 @@
       color: var(--electric);
       background: rgba(120, 250, 174, 0.12);
       border: 1px solid rgba(120, 250, 174, 0.3);
-      padding: 4px 8px;
+      padding: 3px 8px;
       border-radius: 999px;
       white-space: nowrap;
     }
@@ -110,13 +156,14 @@
       color: var(--electric);
       background: rgba(120, 250, 174, 0.12);
       border: 1px solid rgba(120, 250, 174, 0.35);
-      padding: 4px 9px;
+      padding: 4px 8px;
       border-radius: 999px;
       white-space: nowrap;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      flex: 0 0 auto;
       transition: border-color 0.2s, background 0.2s;
     }
 
@@ -133,76 +180,34 @@
       box-shadow: 0 0 6px var(--cyan);
     }
 
-    .drop-svg { width: 22px; height: 22px; display: block; }
-    .drop-flash { animation: dropFlash 0.65s ease; }
-    @keyframes dropFlash {
-      0% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(120, 250, 174, 0)); }
-      45% { transform: scale(1.22); filter: drop-shadow(0 0 10px rgba(120, 250, 174, 0.95)); }
-      100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(120, 250, 174, 0)); }
-    }
+    .drop-svg { width: 19px; height: 19px; display: block; }
 
     .search-wrap {
       position: relative;
-      flex: 1 1 210px;
-      min-width: 160px;
+      flex: 1 1 160px;
+      min-width: 110px;
     }
 
-    .search-input { padding: 8px 12px; }
+    .search-input { padding: 6px 10px; }
 
-    .search-results {
+    .search-results, .wiki-popover {
       position: absolute;
-      top: calc(100% + 6px);
-      left: 0;
-      right: 0;
-      background: #121122;
-      border: 1px solid rgba(0, 240, 255, 0.35);
-      border-radius: 12px;
-      max-height: 290px;
-      overflow-y: auto;
-      z-index: 60;
-      display: none;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
-    }
-
-    .search-results.open { display: block; }
-
-    .search-item {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 12px;
-      background: transparent;
-      border: 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      color: var(--text);
-      text-align: left;
-      cursor: pointer;
-      font-size: 13px;
-    }
-
-    .search-item:hover { background: rgba(120, 250, 174, 0.1); }
-    .search-item:last-child { border-bottom: 0; }
-
-    /* Wiki autocomplete popover */
-    .wiki-wrap { position: relative; }
-    .wiki-popover {
-      position: absolute;
-      top: calc(100% + 4px);
+      top: calc(100% + 5px);
       left: 0;
       right: 0;
       background: #121124;
-      border: 1px solid rgba(0, 240, 255, 0.42);
+      border: 1px solid rgba(0, 240, 255, 0.4);
       border-radius: 12px;
-      max-height: 260px;
+      max-height: 270px;
       overflow-y: auto;
       z-index: 80;
       display: none;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.72);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.72);
     }
-    .wiki-popover.open { display: block; }
-    .wiki-item {
+
+    .search-results.open, .wiki-popover.open { display: block; }
+
+    .search-item, .wiki-item {
       width: 100%;
       display: flex;
       justify-content: space-between;
@@ -215,27 +220,31 @@
       color: var(--text);
       text-align: left;
       cursor: pointer;
-      font-size: 13px;
+      font-size: 12.5px;
     }
-    .wiki-item:hover, .wiki-item.active { background: rgba(120, 250, 174, 0.14); }
-    .wiki-item:last-child { border-bottom: 0; }
 
-    .menu-wrap { position: relative; }
+    .search-item:hover, .wiki-item:hover, .wiki-item.active { background: rgba(120, 250, 174, 0.13); }
+    .search-item:last-child, .wiki-item:last-child { border-bottom: 0; }
+
+    .wiki-wrap { position: relative; }
+
+    .menu-wrap { position: relative; flex: 0 0 auto; }
 
     .btn {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 8px 11px;
-      border-radius: 11px;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 10px;
       border: 1px solid var(--line);
       background: rgba(255, 255, 255, 0.06);
       color: var(--text);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       text-decoration: none;
       white-space: nowrap;
+      flex: 0 0 auto;
     }
 
     .btn:hover:not(:disabled) { border-color: rgba(255, 255, 255, 0.28); }
@@ -283,7 +292,7 @@
     .container {
       max-width: 1120px;
       margin: 0 auto;
-      padding: 14px;
+      padding: 14px 14px 86px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -318,6 +327,28 @@
       gap: 8px;
       flex-wrap: wrap;
       margin-bottom: 10px;
+    }
+
+    .overview-head-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-right: auto;
+    }
+
+    .overview-update-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--electric);
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(120, 250, 174, 0.28);
+      white-space: nowrap;
     }
 
     .card-title {
@@ -608,16 +639,8 @@
 
     .modal-backdrop.open { display: flex; }
 
-    .modal-card {
-      width: 100%;
-      max-width: 520px;
-      background: #141326;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    #addStationModal {
+      z-index: 110;
     }
 
     .changelog-list {
@@ -661,7 +684,7 @@
 
     .toast {
       position: fixed;
-      bottom: 16px;
+      bottom: 18px;
       left: 50%;
       transform: translateX(-50%) translateY(20px);
       background: #17162b;
@@ -678,12 +701,57 @@
     }
 
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Compact icon-only corner micro-FAB outside main flow */
+    .fab-add-station {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 85;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 12px;
+      border: 1px solid rgba(120, 250, 174, 0.45);
+      background: rgba(16, 15, 31, 0.86);
+      backdrop-filter: blur(12px);
+      color: var(--electric);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      pointer-events: auto;
+      opacity: 0.88;
+      box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.52),
+        0 0 12px rgba(16, 185, 129, 0.16);
+      transition: transform 0.18s ease, opacity 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .fab-add-station:hover {
+      opacity: 1;
+      transform: translateY(-1px) scale(1.04);
+      border-color: var(--electric);
+      background: rgba(16, 185, 129, 0.2);
+      box-shadow:
+        0 10px 24px rgba(0, 0, 0, 0.62),
+        0 0 16px rgba(120, 250, 174, 0.32);
+    }
+
+    .fab-add-station:active { transform: scale(0.95); }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="btn" href="../" title="Zpět na rozcestník">← Rozcestník</a>
+      <a class="nav-tuck-link" href="../" title="Zpět na rozcestník" aria-label="Zpět na rozcestník">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+      </a>
       <button type="button" class="brand-btn" id="brandRefreshBtn" title="Obnovit přehled">
         <svg class="drop-svg" id="dropSvg" viewBox="0 0 24 24" aria-hidden="true">
           <defs>
@@ -703,19 +771,20 @@
         <span>v2.10.6</span>
       </button>
       <button type="button" class="btn" id="openGarageBtn" title="Otevřít podstránku Garáž a rozjezd">
-        <span>Garáž &amp; rozjezd</span>
+        <span>Garáž</span>
         <span class="muted" id="headerGarageBadge" style="font-size:10.5px;">MB · 50l</span>
       </button>
 
       <div class="search-wrap">
-        <input id="crStationSearch" class="search-input" type="search" placeholder="Hledat stanici (MB, Brno, Praha, Plzeň)..." autocomplete="off" />
+        <input id="crStationSearch" class="search-input" type="search" placeholder="Hledat stanici (MB, Liberec, Lípa, Brno)..." autocomplete="off" />
         <div id="crSearchResults" class="search-results" role="listbox"></div>
       </div>
 
       <div class="menu-wrap">
         <button type="button" class="btn" id="manageMenuBtn" aria-expanded="false">Správa ▾</button>
         <div class="menu-panel" id="manageMenuPanel">
-          <div class="diag-box" id="menuDbCountBox">V databázi: <strong>32</strong> benzínek</div>
+          <div class="diag-box" id="menuDbCountBox">V databázi: <strong>56</strong> benzínek</div>
+          <button type="button" class="btn primary" id="openAddStationMenuBtn">+ Přidat benzinku</button>
           <button type="button" class="btn primary" id="openWhatsNewBtn">Zobrazit novinky v2.10.6</button>
           <button type="button" class="btn" id="exportJsonBtn">Exportovat zálohu (JSON)</button>
           <button type="button" class="btn" id="importJsonBtn">Importovat JSON se souhrnem…</button>
@@ -725,7 +794,7 @@
           <div class="menu-sep"></div>
           <button type="button" class="btn" id="toggleDiagBtn">Diagnostika DB ▾</button>
           <div class="diag-box" id="diagBox" hidden></div>
-          <div class="muted"><strong>v2.10.6:</strong> 32 stanic po ČR, výchozí filtr Celá ČR, otevírací doba v detailu, počítadlo v Správě, klikací Changelog a jednorázový popup.</div>
+          <div class="muted"><strong>v2.10.6:</strong> 56 stanic po ČR, otevírací doba v detailu, automatický profil při přidání benzínky, klikací Changelog a jednorázový popup v2.10.6.</div>
         </div>
       </div>
     </div>
@@ -748,7 +817,7 @@
             <div id="vehicleWikiPopover" class="wiki-popover" role="listbox"></div>
           </div>
           <div class="field-grid">
-            <label>Vozidlo z katalogu
+            <label>Vozidlo
               <select id="vehicleSelect"></select>
             </label>
             <label>Palivo
@@ -772,61 +841,68 @@
             <span class="muted" id="vehicleSavedStatus">Uloženo: —</span>
           </div>
 
-          <div class="menu-sep" style="margin:14px 0 10px;"></div>
-          <h3 class="card-title" style="font-size:13px;margin-bottom:6px;">Rychlý záznam tankování</h3>
+          <div class="card-head" style="margin-top:14px;"><h3 class="card-title">Rychlý zápis tankování</h3></div>
           <div class="field-grid">
-            <label>Stanice
-              <select id="refuelStationSelect"></select>
+            <label>Litry (l)
+              <input type="number" id="refuelLitersInput" min="1" max="150" step="0.1" placeholder="např. 42.5" />
             </label>
-            <label>Litry
-              <input type="number" id="refuelLitersInput" min="1" max="120" step="0.1" value="40" />
+            <label>Celková částka (Kč)
+              <input type="number" id="refuelPriceInput" min="50" max="15000" step="1" placeholder="např. 1560" />
             </label>
-            <label>Cena za litr (Kč)
-              <input type="number" id="refuelPriceInput" min="20" max="70" step="0.1" value="35.9" />
+            <label style="grid-column:1 / -1;">Tachometr (km)
+              <input type="number" id="refuelOdoInput" min="0" max="1500000" step="1" placeholder="např. 142850" />
             </label>
-            <div style="display:flex;align-items:flex-end;">
-              <button type="button" class="btn primary" id="addRefuelBtn" style="width:100%;justify-content:center;">+ Zapsat tankování</button>
-            </div>
+          </div>
+          <div class="chip-row" style="margin-top:8px;">
+            <button type="button" class="btn primary" id="addRefuelBtn">Zapsat tankování</button>
           </div>
           <div class="refuel-list" id="refuelList"></div>
         </section>
 
         <div class="col-5" style="display:flex;flex-direction:column;gap:12px;">
           <section class="card" style="background:var(--panel-2);">
-            <div class="card-head"><h2 class="card-title">Výchozí bod &amp; režim rozjezdu</h2></div>
-            <label>Výchozí bod (Origin)
-              <select id="originSelect">
-                <option value="mb">Mladá Boleslav (centrum)</option>
-                <option value="sukorady">Sukorady (D10 / ONO)</option>
-                <option value="gps">Aktuální GPS poloha</option>
-                <option value="custom">Vlastní souřadnice</option>
-              </select>
-            </label>
-            <div class="field-grid" id="customOriginWrap" style="display:none;">
-              <label>Zeměpisná šířka (lat)
-                <input type="number" id="customLatInput" step="0.0001" value="50.4113" />
-              </label>
-              <label>Zeměpisná délka (lng)
-                <input type="number" id="customLngInput" step="0.0001" value="14.9032" />
-              </label>
-            </div>
-            <div style="margin-top:10px;">
-              <div class="muted" style="margin-bottom:5px;">Režim řazení (rozjezd)</div>
+            <div class="card-head">
+              <h2 class="card-title">Rozjezd z &amp; režim</h2>
               <div class="chip-row" id="launchModeChips">
-                <button type="button" class="chip active" data-launch="enroute">Cestou</button>
-                <button type="button" class="chip" data-launch="target">Cílově</button>
+                <button type="button" class="chip active" data-lmode="enroute">Cestou</button>
+                <button type="button" class="chip" data-lmode="target">Cílově</button>
               </div>
             </div>
-          </section>
+            <div class="chip-row" id="originChips">
+              <button type="button" class="chip" data-origin="gps">GPS</button>
+              <button type="button" class="chip active" data-origin="mb">MB</button>
+              <button type="button" class="chip" data-origin="sukorady">Sukorady</button>
+              <button type="button" class="chip" data-origin="custom">Vlastní</button>
+            </div>
+            <div class="field-grid" id="customOriginFields" hidden>
+              <label>Zem. šířka (lat)
+                <input type="number" id="customLat" step="0.0001" />
+              </label>
+              <label>Zem. délka (lng)
+                <input type="number" id="customLng" step="0.0001" />
+              </label>
+            </div>
+            <div class="muted" id="gpsStatusLine" style="margin-top:8px;">Poloha: Mladá Boleslav (výchozí)</div>
 
-          <section class="card" style="background:var(--panel-2);">
-            <div class="card-head"><h2 class="card-title">Rádius okolí</h2></div>
+            <div class="card-head" style="margin-top:12px;margin-bottom:6px;">
+              <span class="card-title">Rádius okolí</span>
+            </div>
             <div class="chip-row" id="garageRadiusChips">
               <button type="button" class="chip" data-radius="5">5 km</button>
               <button type="button" class="chip" data-radius="10">10 km</button>
               <button type="button" class="chip" data-radius="25">25 km</button>
               <button type="button" class="chip" data-radius="50">50 km</button>
               <button type="button" class="chip active" data-radius="0">Celá ČR</button>
+            </div>
+
+            <div class="card-head" style="margin-top:12px;margin-bottom:6px;">
+              <span class="card-title">Předvolby zajížďky</span>
+            </div>
+            <div class="chip-row" id="garageDetourPresets">
+              <button type="button" class="chip" data-detour="0">0 km</button>
+              <button type="button" class="chip" data-detour="5">5 km</button>
+              <button type="button" class="chip" data-detour="10">10 km</button>
+              <button type="button" class="chip" data-detour="20">20 km</button>
             </div>
           </section>
 
@@ -886,33 +962,43 @@
         <svg class="spark-svg" id="detailSparkSvg" viewBox="0 0 600 102" preserveAspectRatio="none"></svg>
       </div>
 
-      <div class="field-grid">
-        <div class="card" style="background:var(--panel-2);">
-          <h3 class="card-title" style="margin-bottom:6px;">Kalkulačka zajížďky</h3>
-          <label>Zajížďka tam i zpět (km)
-            <input type="number" id="detourKmInput" min="0" max="200" step="1" value="5" />
-          </label>
-          <div class="muted" id="detourCalcResult" style="margin-top:8px;">—</div>
+      <div class="card" style="background:var(--panel-2);">
+        <div class="card-head"><h3 class="card-title">Kalkulačka zajížďky &amp; ruční aktualizace</h3></div>
+        <div class="chip-row" id="detourPresets">
+          <button type="button" class="chip" data-detour="0">0 km</button>
+          <button type="button" class="chip" data-detour="5">5 km</button>
+          <button type="button" class="chip" data-detour="10">10 km</button>
+          <button type="button" class="chip" data-detour="20">20 km</button>
         </div>
-        <div class="card" style="background:var(--panel-2);">
-          <h3 class="card-title" style="margin-bottom:6px;">Ruční aktualizace ceny N95</h3>
-          <label>Nová cena N95 (Kč/l)
-            <input type="number" id="manualN95Input" min="20" max="70" step="0.1" />
+        <div class="field-grid">
+          <label>Zajížďka navíc (km)
+            <input type="number" id="detourKmInput" min="0" max="200" step="0.5" />
           </label>
-          <button type="button" class="btn primary" id="saveManualN95Btn" style="margin-top:8px;">Uložit cenu N95</button>
+          <label>Nová cena N95 (Kč/l)
+            <input type="number" id="manualN95Input" min="20" max="60" step="0.1" />
+          </label>
+        </div>
+        <div class="chip-row" style="margin-top:8px;">
+          <button type="button" class="btn primary" id="saveManualPriceBtn">Uložit cenu do historie</button>
         </div>
       </div>
     </section>
 
-    <!-- Main overview -->
+    <!-- Main dashboard bento grid -->
     <div class="bento-grid" id="mainGrid">
       <section class="card col-12">
         <div class="card-head">
-          <h1 class="card-title" style="font-size:16px;">Přehled aktuálního paliva</h1>
-          <div class="chip-row" id="fuelChips">
-            <button type="button" class="chip active" data-fuel="n95">Natural 95</button>
-            <button type="button" class="chip" data-fuel="diesel">Diesel</button>
-            <button type="button" class="chip" data-fuel="ALL">Obě</button>
+          <div class="overview-head-left">
+            <h1 class="card-title" style="font-size:16px;">Palivo</h1>
+            <div class="chip-row" id="fuelChips">
+              <button type="button" class="chip active" data-fuel="n95">Natural 95</button>
+              <button type="button" class="chip" data-fuel="diesel">Diesel</button>
+              <button type="button" class="chip" data-fuel="ALL">Obě</button>
+            </div>
+            <span class="overview-update-pill" id="overviewFreshnessPill" title="Poslední aktualizace dat">
+              <span class="fresh-led" id="overviewFreshLed"></span>
+              <span id="overviewFreshText">Aktualizace: —</span>
+            </span>
           </div>
         </div>
         <div class="kpi-grid">
@@ -946,9 +1032,9 @@
             <button type="button" class="btn primary" id="locateMeBtn" style="padding:5px 10px;font-size:12px;" title="Zjistit moji aktuální polohu přes GPS">📍 Moje poloha</button>
             <button type="button" class="chip" data-radius="5">5 km</button>
             <button type="button" class="chip" data-radius="10">10 km</button>
-            <button type="button" class="chip" data-radius="25">25 km</button>
+            <button type="button" class="chip active" data-radius="25">25 km</button>
             <button type="button" class="chip" data-radius="50">50 km</button>
-            <button type="button" class="chip active" data-radius="0">Celá ČR</button>
+            <button type="button" class="chip" data-radius="0">Celá ČR</button>
             <button type="button" class="chip" id="favOnlyChip">★ Oblíbené</button>
           </div>
         </div>
@@ -961,7 +1047,64 @@
     </div>
   </main>
 
-  <!-- Changelog / What's New modal -->
+  <!-- Floating bottom-right FAB -->
+  <button type="button" class="fab-add-station" id="openAddStationFab" title="Přidat benzinku s automatickým načtením profilu z DB" aria-label="Přidat benzinku">
+    <span class="fab-plus-icon">+</span>
+  <!-- Floating bottom-right icon-only micro-FAB -->
+  <button type="button" class="fab-add-station" id="openAddStationFab" title="Přidat benzinku (auto-DB profil)" aria-label="Přidat benzinku">+</button>
+  <!-- Floating bottom-right icon-only micro-FAB -->
+  <button type="button" class="fab-add-station" id="addStationFab" title="Přidat benzinku (auto-DB profil)" aria-label="Přidat benzinku">+</button>
+  <div class="modal-backdrop" id="addStationModal" role="dialog" aria-modal="true" aria-labelledby="addStationTitle">
+    <div class="modal-card">
+      <div class="card-head" style="margin-bottom:0;">
+        <h3 class="card-title" id="addStationTitle" style="font-size:16px;">+ Přidat benzinku</h3>
+        <span class="ver-badge" id="addStationProfileBadge">Auto-DB profil</span>
+      </div>
+      <div class="wiki-wrap">
+        <label>Název benzínky (našeptávač načte otevírací dobu, zdroj i ceny)
+          <input type="text" id="newStationName" placeholder="Např. Benzina Mladá Boleslav, Makro Liberec, PRIM..." autocomplete="off" />
+        </label>
+        <div id="newStationPresets" class="wiki-popover" role="listbox"></div>
+      </div>
+      <div class="field-grid">
+        <label>Město / lokalita
+          <input type="text" id="newStationCity" placeholder="Např. Mladá Boleslav" autocomplete="off" />
+        </label>
+        <label>Zdroj ceny
+          <select id="newStationSource">
+            <option value="ono">Tank ONO (oficiální)</option>
+            <option value="benzina">Benzina / Orlen</option>
+            <option value="orlen">ORLEN</option>
+            <option value="mol">MOL</option>
+            <option value="eurooil">EuroOil</option>
+            <option value="prim">PRIM</option>
+            <option value="makro">Makro</option>
+            <option value="mbenzin">mBenzin.cz</option>
+            <option value="mapy">Mapy.com</option>
+          </select>
+        </label>
+        <label>Otevírací doba
+          <input type="text" id="newStationHours" placeholder="0-24 nebo 6:00-21:00" autocomplete="off" />
+        </label>
+        <label>GPS souřadnice (lat, lng)
+          <input type="text" id="newStationCoords" placeholder="50.4113, 14.9032" autocomplete="off" />
+        </label>
+        <label>Natural 95 (Kč/l)
+          <input type="number" id="newStationN95" min="20" max="60" step="0.1" />
+        </label>
+        <label>Diesel (Kč/l)
+          <input type="number" id="newStationDiesel" min="20" max="60" step="0.1" />
+        </label>
+      </div>
+      <div class="diag-box" id="newStationProfileInfo">Zadej značku nebo město — profil se doplní automaticky.</div>
+      <div class="chip-row" style="justify-content:flex-end;">
+        <button type="button" class="btn" id="cancelAddStationBtn">Zrušit</button>
+        <button type="button" class="btn primary" id="confirmAddStationBtn">Uložit a zařadit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Changelog & What's New Modal -->
   <div class="modal-backdrop" id="changelogModal" role="dialog" aria-modal="true" aria-labelledby="changelogTitle">
     <div class="modal-card">
       <div class="card-head" style="margin-bottom:0;">
@@ -975,11 +1118,11 @@
     </div>
   </div>
 
-  <!-- Import diff modal -->
-  <div class="modal-backdrop" id="importDiffModal" role="dialog" aria-modal="true" aria-labelledby="importDiffTitle">
+  <!-- Import Summary Modal -->
+  <div class="modal-backdrop" id="importModal" role="dialog" aria-modal="true">
     <div class="modal-card">
-      <h3 class="card-title" id="importDiffTitle" style="font-size:16px;">Souhrn importu JSON</h3>
-      <div class="diag-box" id="importDiffBody">—</div>
+      <h3 class="card-title" style="font-size:16px;">Souhrn importu JSON</h3>
+      <div class="diag-box" id="importDiffSummary">Čekám na soubor…</div>
       <div class="chip-row" style="justify-content:flex-end;">
         <button type="button" class="btn" id="cancelImportBtn">Zrušit</button>
         <button type="button" class="btn primary" id="confirmImportBtn">Potvrdit import</button>
@@ -987,11 +1130,11 @@
     </div>
   </div>
 
-  <!-- Reset confirmation modal -->
+  <!-- Reset DB Modal -->
   <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true">
     <div class="modal-card">
       <h3 class="card-title" style="font-size:16px;">Resetovat databázi?</h3>
-      <div class="diag-box">Vlastní ceny, historie tankování i oblíbené stanice budou vráceny na výchozí stav v2.10.6 (32 stanic po ČR).</div>
+      <div class="diag-box">Vlastní ceny, historie tankování i oblíbené stanice budou vráceny na výchozí stav v2.10.6 (56 stanic).</div>
       <div class="chip-row" style="justify-content:flex-end;">
         <button type="button" class="btn" id="cancelResetBtn">Zrušit</button>
         <button type="button" class="btn danger" id="confirmResetBtn">Resetovat DB</button>
@@ -1007,106 +1150,38 @@
 
       const STORAGE_KEY = "ceny_paliv_mb_state_v2_10_6_cz";
       const ROLLBACK_KEY = "ceny_paliv_mb_rollback_v2_10_6";
+      const RELEASE_POPUP_VERSION = "2.10.6";
+      const RELEASE_POPUP_SEEN_KEY = "ceny_paliv_mb_seen_popup_" + RELEASE_POPUP_VERSION;
+      const SCHEMA_VERSION = "2.10.6";
+
       const LEGACY_KEYS = [
         "ceny_paliv_mb_state_v2_10_5_stable",
         "ceny_paliv_mb_state_v2_10_4_garage_subpage",
-        "ceny_paliv_mb_state_v2_10_3_fixed"
+        "ceny_paliv_mb_state_v2_10_3_fixed",
+        "ceny_paliv_mb_state_v2_10_2_station_names",
+        "ceny_paliv_mb_state_v2_10_1_db_fix"
       ];
-      const SCHEMA_VERSION = "2.10.6";
-      const RELEASE_POPUP_VERSION = "2.10.6";
-      const RELEASE_POPUP_SEEN_KEY = "ceny_paliv_mb_seen_popup_2.10.6";
 
       const CHANGELOG = [
         {
           version: "2.10.6",
           date: "23. 12. 2026",
           items: [
-            "Rozšířená databáze na 32 čerpacích stanic napříč ČR (MB, Kosmonosy, Mnichovo Hradiště a krajská města).",
-            "Výchozí rádius nastaven na Celá ČR, aby byly všechny stanice vidět ihned po načtení.",
-            "Živý stav otevírací doby po kliknutí na stanici (zeleně Otevřeno s menším časem / Zavřeno s časem otevření).",
-            "Počítadlo benzínek přímo v menu Správa ▾ a v Diagnostice DB.",
-            "Klikací odznak verze s Changelogem, ruční tlačítko Zobrazit novinky v2.10.6 a jednorázový popup jen pro verzi 2.10.6."
+            "Rozšířená databáze na 56 čerpacích stanic (Benzina, MOL, ORLEN, EuroOil, PRIM, Tank ONO a Makro v Praze, Brně a Liberci).",
+            "Kompaktní horní lišta v jednom řádku, nenápadný odkaz ↩ a plovoucí tlačítko + Benzinka.",
+            "Přehled paliva a stav aktualizace zarovnané vlevo, výchozí filtr Celá ČR.",
+            "Modál + Přidat benzinku s automatickým načtením profilu (otevírací doba, zdroj, ceny, GPS).",
+            "Jednorázové vyskakovací okno Co je nového pouze pro verzi 2.10.6 + ruční otevření v Správě ▾."
           ]
         },
         {
           version: "2.10.5",
           date: "22. 12. 2026",
           items: [
-            "Podstránka Garáž & rozjezd (#garage) s Wiki našeptávačem (65+ vozidel).",
-            "Odstraněno LPG, přidán odolný dbLayer s import diff modalem a 1-krokovým rollbackem.",
-            "Anti-zoom ergonomie na mobilu (vstupy 16 px) a SVG grafy vývoje cen."
+            "Podstránka Garáž & rozjezd (#garage) s Wiki katalogem (65+ vozidel).",
+            "Odolný dbLayer s localStorage/memory fallbackem, importem se souhrnem a 1-krokovým rollbackem."
           ]
         }
-      ];
-
-      const VEHICLE_CATALOG = [
-        { name: "Škoda Octavia 1.5 TSI", fuel: "n95", cons: 5.8, tank: 50, tags: "octavia tsi benzin skoda" },
-        { name: "Škoda Octavia 2.0 TDI 110 kW", fuel: "diesel", cons: 4.7, tank: 50, tags: "octavia tdi nafta diesel skoda" },
-        { name: "Škoda Fabia 1.0 TSI", fuel: "n95", cons: 5.2, tank: 40, tags: "fabia tsi skoda" },
-        { name: "Škoda Scala 1.0 TSI", fuel: "n95", cons: 5.3, tank: 50, tags: "scala tsi skoda" },
-        { name: "Škoda Kamiq 1.0 TSI", fuel: "n95", cons: 5.6, tank: 50, tags: "kamiq tsi suv skoda" },
-        { name: "Škoda Karoq 1.5 TSI", fuel: "n95", cons: 6.4, tank: 50, tags: "karoq tsi suv skoda" },
-        { name: "Škoda Karoq 2.0 TDI", fuel: "diesel", cons: 5.4, tank: 55, tags: "karoq tdi suv skoda" },
-        { name: "Škoda Kodiaq 2.0 TDI 4x4", fuel: "diesel", cons: 6.3, tank: 60, tags: "kodiaq tdi suv skoda" },
-        { name: "Škoda Superb 2.0 TDI", fuel: "diesel", cons: 5.1, tank: 66, tags: "superb tdi skoda" },
-        { name: "Škoda Superb 2.0 TSI", fuel: "n95", cons: 7.4, tank: 66, tags: "superb tsi skoda" },
-        { name: "Škoda Rapid 1.2 TSI", fuel: "n95", cons: 5.6, tank: 55, tags: "rapid tsi skoda" },
-        { name: "Škoda Yeti 2.0 TDI", fuel: "diesel", cons: 5.9, tank: 55, tags: "yeti tdi skoda" },
-        { name: "Citroën C4 Cactus 1.2 PureTech 82 (2016)", fuel: "n95", cons: 5.4, tank: 50, tags: "citroen c4 cactus 2016 puretech 82 eb2" },
-        { name: "Citroën C4 Cactus 1.2 PureTech 110", fuel: "n95", cons: 5.6, tank: 50, tags: "citroen c4 cactus puretech 110 turbo" },
-        { name: "Citroën C3 1.2 PureTech 83", fuel: "n95", cons: 5.3, tank: 45, tags: "citroen c3 puretech" },
-        { name: "Citroën C4 1.2 PureTech 130", fuel: "n95", cons: 6.0, tank: 50, tags: "citroen c4 puretech" },
-        { name: "Citroën Berlingo 1.5 BlueHDi", fuel: "diesel", cons: 5.8, tank: 50, tags: "citroen berlingo bluehdi diesel" },
-        { name: "Peugeot 208 1.2 PureTech 100", fuel: "n95", cons: 5.4, tank: 44, tags: "peugeot 208 puretech" },
-        { name: "Peugeot 308 1.5 BlueHDi", fuel: "diesel", cons: 4.8, tank: 53, tags: "peugeot 308 bluehdi diesel" },
-        { name: "Peugeot 2008 1.2 PureTech 130", fuel: "n95", cons: 6.1, tank: 44, tags: "peugeot 2008 puretech suv" },
-        { name: "Peugeot 3008 1.5 BlueHDi", fuel: "diesel", cons: 5.5, tank: 53, tags: "peugeot 3008 bluehdi suv" },
-        { name: "Peugeot Rifter 1.5 BlueHDi", fuel: "diesel", cons: 5.9, tank: 50, tags: "peugeot rifter bluehdi" },
-        { name: "VW Golf VIII 1.5 TSI", fuel: "n95", cons: 5.7, tank: 50, tags: "vw volkswagen golf tsi" },
-        { name: "VW Golf VII 2.0 TDI", fuel: "diesel", cons: 4.8, tank: 50, tags: "vw volkswagen golf tdi" },
-        { name: "VW Passat B8 2.0 TDI", fuel: "diesel", cons: 5.0, tank: 66, tags: "vw volkswagen passat tdi" },
-        { name: "VW Tiguan 2.0 TDI", fuel: "diesel", cons: 6.1, tank: 58, tags: "vw volkswagen tiguan tdi suv" },
-        { name: "VW Polo 1.0 TSI", fuel: "n95", cons: 5.1, tank: 40, tags: "vw volkswagen polo tsi" },
-        { name: "VW Touran 2.0 TDI", fuel: "diesel", cons: 5.5, tank: 58, tags: "vw volkswagen touran tdi" },
-        { name: "VW Transporter T6.1 2.0 TDI", fuel: "diesel", cons: 7.4, tank: 70, tags: "vw transporter multivan tdi" },
-        { name: "Hyundai i30 1.5 DPI", fuel: "n95", cons: 6.1, tank: 50, tags: "hyundai i30 dpi benzin" },
-        { name: "Hyundai i30 1.5 T-GDI", fuel: "n95", cons: 6.0, tank: 50, tags: "hyundai i30 tgdi" },
-        { name: "Hyundai Tucson 1.6 T-GDI", fuel: "n95", cons: 7.2, tank: 54, tags: "hyundai tucson tgdi suv" },
-        { name: "Hyundai i20 1.2 MPI", fuel: "n95", cons: 5.3, tank: 40, tags: "hyundai i20 mpi" },
-        { name: "Kia Ceed 1.5 T-GDI", fuel: "n95", cons: 6.0, tank: 50, tags: "kia ceed tgdi" },
-        { name: "Kia Sportage 1.6 T-GDI", fuel: "n95", cons: 7.1, tank: 54, tags: "kia sportage suv" },
-        { name: "Kia Rio 1.2 DPI", fuel: "n95", cons: 5.2, tank: 45, tags: "kia rio dpi" },
-        { name: "Toyota Corolla 1.8 Hybrid", fuel: "n95", cons: 4.6, tank: 43, tags: "toyota corolla hybrid" },
-        { name: "Toyota RAV4 2.5 Hybrid", fuel: "n95", cons: 5.8, tank: 55, tags: "toyota rav4 hybrid suv" },
-        { name: "Toyota Yaris 1.5 Hybrid", fuel: "n95", cons: 4.1, tank: 36, tags: "toyota yaris hybrid" },
-        { name: "Toyota Auris 1.6 Valvematic", fuel: "n95", cons: 6.5, tank: 50, tags: "toyota auris" },
-        { name: "Ford Focus 1.0 EcoBoost", fuel: "n95", cons: 5.7, tank: 52, tags: "ford focus ecoboost" },
-        { name: "Ford Focus 2.0 EcoBlue", fuel: "diesel", cons: 5.0, tank: 52, tags: "ford focus ecoblue diesel" },
-        { name: "Ford Fiesta 1.0 EcoBoost", fuel: "n95", cons: 5.2, tank: 42, tags: "ford fiesta ecoboost" },
-        { name: "Ford Kuga 2.0 EcoBlue", fuel: "diesel", cons: 5.9, tank: 54, tags: "ford kuga suv diesel" },
-        { name: "Ford Mondeo 2.0 TDCi", fuel: "diesel", cons: 5.3, tank: 62, tags: "ford mondeo tdci diesel" },
-        { name: "Renault Clio 1.0 TCe", fuel: "n95", cons: 5.3, tank: 42, tags: "renault clio tce" },
-        { name: "Renault Megane 1.3 TCe", fuel: "n95", cons: 5.9, tank: 50, tags: "renault megane tce" },
-        { name: "Renault Captur 1.0 TCe", fuel: "n95", cons: 5.8, tank: 48, tags: "renault captur tce suv" },
-        { name: "Renault Arkana 1.3 TCe", fuel: "n95", cons: 6.2, tank: 50, tags: "renault arkana tce" },
-        { name: "Dacia Duster 1.3 TCe", fuel: "n95", cons: 6.5, tank: 50, tags: "dacia duster tce suv" },
-        { name: "Dacia Sandero 1.0 TCe", fuel: "n95", cons: 5.3, tank: 50, tags: "dacia sandero tce" },
-        { name: "Dacia Jogger 1.0 TCe", fuel: "n95", cons: 5.8, tank: 50, tags: "dacia jogger tce" },
-        { name: "Opel Astra K 1.4 Turbo", fuel: "n95", cons: 6.1, tank: 48, tags: "opel astra turbo" },
-        { name: "Opel Insignia 2.0 CDTI", fuel: "diesel", cons: 5.6, tank: 62, tags: "opel insignia cdti diesel" },
-        { name: "Opel Corsa 1.2 75k", fuel: "n95", cons: 5.3, tank: 40, tags: "opel corsa" },
-        { name: "Seat Leon 1.5 TSI", fuel: "n95", cons: 5.7, tank: 50, tags: "seat leon tsi" },
-        { name: "Seat Ateca 2.0 TDI", fuel: "diesel", cons: 5.6, tank: 55, tags: "seat ateca tdi suv" },
-        { name: "Mazda 3 2.0 Skyactiv-G", fuel: "n95", cons: 5.9, tank: 51, tags: "mazda 3 skyactiv" },
-        { name: "Mazda CX-5 2.0 Skyactiv-G", fuel: "n95", cons: 6.9, tank: 56, tags: "mazda cx5 skyactiv suv" },
-        { name: "BMW 320d G20", fuel: "diesel", cons: 5.1, tank: 59, tags: "bmw 320d diesel" },
-        { name: "BMW X3 xDrive20d", fuel: "diesel", cons: 6.3, tank: 68, tags: "bmw x3 diesel suv" },
-        { name: "Audi A4 2.0 TDI", fuel: "diesel", cons: 5.2, tank: 58, tags: "audi a4 tdi diesel" },
-        { name: "Audi Q5 2.0 TDI", fuel: "diesel", cons: 6.4, tank: 65, tags: "audi q5 tdi suv" },
-        { name: "Mercedes-Benz C 220d", fuel: "diesel", cons: 5.1, tank: 66, tags: "mercedes c220d diesel" },
-        { name: "Volvo XC60 D4", fuel: "diesel", cons: 6.2, tank: 71, tags: "volvo xc60 d4 suv" },
-        { name: "Honda Civic 1.5 VTEC Turbo", fuel: "n95", cons: 6.1, tank: 46, tags: "honda civic vtec" },
-        { name: "Suzuki Vitara 1.4 BoosterJet", fuel: "n95", cons: 5.9, tank: 47, tags: "suzuki vitara boosterjet suv" }
       ];
 
       const ORIGINS = {
@@ -1118,9 +1193,59 @@
 
       const SOURCE_LINKS = {
         ono: { shortLabel: "ONO", label: "Tank ONO — oficiální ceník", url: "https://www.tank-ono.cz/cz/index.php?page=cenik", type: "official" },
+        benzina: { shortLabel: "BEN", label: "Benzina / Orlen — ceník", url: "https://www.orlenbenzina.cz/", type: "official" },
+        orlen: { shortLabel: "ORL", label: "ORLEN — ceník", url: "https://www.orlenbenzina.cz/", type: "official" },
+        mol: { shortLabel: "MOL", label: "MOL Česká republika", url: "https://molcesko.cz/", type: "official" },
+        eurooil: { shortLabel: "EO", label: "EuroOil — ČEPRO", url: "https://www.eurooil.cz/", type: "official" },
+        prim: { shortLabel: "PRIM", label: "PRIM — čerpací stanice", url: "https://www.mbenzin.cz/", type: "community" },
+        makro: { shortLabel: "MAK", label: "Makro Cash & Carry", url: "https://www.makro.cz/", type: "official" },
         mbenzin: { shortLabel: "mB", label: "mBenzin.cz — přehled cen", url: "https://www.mbenzin.cz/", type: "community" },
         mapy: { shortLabel: "↗", label: "Mapy.com — detail stanice", url: "https://mapy.com/", type: "community" }
       };
+
+      const BRAND_PROFILES = [
+        { match: ["ono", "tank ono"], sourceKey: "ono", hours: "0-24", n95: 35.9, diesel: 36.5 },
+        { match: ["makro"], sourceKey: "makro", hours: "6:00-22:00", n95: 36.2, diesel: 36.7 },
+        { match: ["prim"], sourceKey: "prim", hours: "6:00-21:00", n95: 36.8, diesel: 37.1 },
+        { match: ["eurooil"], sourceKey: "eurooil", hours: "5:30-21:30", n95: 37.5, diesel: 37.7 },
+        { match: ["benzina"], sourceKey: "benzina", hours: "0-24", n95: 38.2, diesel: 38.4 },
+        { match: ["orlen"], sourceKey: "orlen", hours: "0-24", n95: 38.3, diesel: 38.5 },
+        { match: ["mol"], sourceKey: "mol", hours: "0-24", n95: 38.1, diesel: 38.3 }
+      ];
+
+      const CITY_COORDS = [
+        { match: ["mlada boleslav", "mb", "kosmonosy"], city: "Mladá Boleslav", lat: 50.4113, lng: 14.9032 },
+        { match: ["sukorady"], city: "Sukorady (MB)", lat: 50.3694, lng: 14.8721 },
+        { match: ["mnichovo hradiste"], city: "Mnichovo Hradiště", lat: 50.5218, lng: 14.9712 },
+        { match: ["bela"], city: "Bělá pod Bezdězem", lat: 50.5015, lng: 14.8024 },
+        { match: ["benatky"], city: "Benátky nad Jizerou", lat: 50.2905, lng: 14.8321 },
+        { match: ["liberec"], city: "Liberec", lat: 50.7544, lng: 15.0582 },
+        { match: ["jablonec"], city: "Jablonec nad Nisou", lat: 50.7243, lng: 15.1711 },
+        { match: ["turnov"], city: "Turnov", lat: 50.5872, lng: 15.1516 },
+        { match: ["ceska lipa", "lipa"], city: "Česká Lípa", lat: 50.6812, lng: 14.5441 },
+        { match: ["novy bor"], city: "Nový Bor", lat: 50.7586, lng: 14.5553 },
+        { match: ["praha", "prague", "sterboholy", "chodov", "stodulky", "cerny most"], city: "Praha", lat: 50.0755, lng: 14.4378 },
+        { match: ["brno", "modrice", "slatina"], city: "Brno", lat: 49.1951, lng: 16.6068 },
+        { match: ["plzen"], city: "Plzeň", lat: 49.7384, lng: 13.3736 },
+        { match: ["ostrava"], city: "Ostrava", lat: 49.8209, lng: 18.2625 },
+        { match: ["nymburk"], city: "Nymburk", lat: 50.1861, lng: 15.0417 },
+        { match: ["jicin"], city: "Jičín", lat: 50.4372, lng: 15.3516 },
+        { match: ["hradec kralove"], city: "Hradec Králové", lat: 50.2104, lng: 15.8328 },
+        { match: ["pardubice"], city: "Pardubice", lat: 50.0343, lng: 15.7812 },
+        { match: ["olomouc"], city: "Olomouc", lat: 49.5938, lng: 17.2509 }
+      ];
+
+      const STATION_PRESETS = [
+        { name: "Benzina Mladá Boleslav — Jičínská", city: "Mladá Boleslav", sourceKey: "benzina", hours: "0-24", n95: 38.3, diesel: 38.5, lat: 50.4295, lng: 14.9331 },
+        { name: "MOL Mladá Boleslav — tř. Václava Klementa", city: "Mladá Boleslav", sourceKey: "mol", hours: "0-24", n95: 38.1, diesel: 38.3, lat: 50.4152, lng: 14.9124 },
+        { name: "PRIM Mladá Boleslav — Řepov", city: "Mladá Boleslav", sourceKey: "prim", hours: "6:00-21:00", n95: 36.9, diesel: 37.2, lat: 50.3911, lng: 14.8655 },
+        { name: "Makro Praha — Černý Most", city: "Praha", sourceKey: "makro", hours: "6:00-22:00", n95: 36.3, diesel: 36.8, lat: 50.1078, lng: 14.5812 },
+        { name: "Makro Praha — Stodůlky", city: "Praha", sourceKey: "makro", hours: "6:00-22:00", n95: 36.2, diesel: 36.7, lat: 50.0372, lng: 14.3248 },
+        { name: "Makro Brno — Holubice / Slatina", city: "Brno", sourceKey: "makro", hours: "6:00-22:00", n95: 36.1, diesel: 36.6, lat: 49.1735, lng: 16.6975 },
+        { name: "Makro Liberec", city: "Liberec", sourceKey: "makro", hours: "6:00-22:00", n95: 36.3, diesel: 36.8, lat: 50.7421, lng: 15.0725 },
+        { name: "PRIM Česká Lípa", city: "Česká Lípa", sourceKey: "prim", hours: "6:00-20:30", n95: 36.8, diesel: 37.1, lat: 50.6745, lng: 14.5632 },
+        { name: "Benzina Turnov", city: "Turnov", sourceKey: "benzina", hours: "0-24", n95: 38.0, diesel: 38.2, lat: 50.5831, lng: 15.1432 }
+      ];
 
       const CORRIDORS = [
         { id: "mb-praha", label: "MB → Praha (D10)", km: 56 },
@@ -1128,43 +1253,106 @@
         { id: "mb-ceska-lipa", label: "MB → Česká Lípa (I/38)", km: 47 }
       ];
 
+      const VEHICLE_CATALOG = [
+        ["Škoda Octavia 1.5 TSI", "n95", 5.8, 50, "EA211 octavia iii mk3"],
+        ["Škoda Octavia 2.0 TDI", "diesel", 4.9, 50, "EA288 octavia iii mk3"],
+        ["Škoda Octavia Combi 1.5 eTSI", "n95", 5.6, 50, "mhev octavia iv mk4"],
+        ["Škoda Octavia RS 2.0 TSI", "n95", 7.4, 55, "EA888 vrs"],
+        ["Škoda Fabia 1.0 TSI", "n95", 5.2, 40, "EA211 fabia iii iv"],
+        ["Škoda Fabia 1.0 MPI", "n95", 5.5, 40, "EA211 mpi"],
+        ["Škoda Scala 1.0 TSI", "n95", 5.5, 50, "EA211"],
+        ["Škoda Scala 1.5 TSI", "n95", 5.9, 50, "EA211"],
+        ["Škoda Kamiq 1.0 TSI", "n95", 5.8, 50, "suv ea211"],
+        ["Škoda Karoq 1.5 TSI", "n95", 6.5, 55, "suv ea211"],
+        ["Škoda Karoq 2.0 TDI", "diesel", 5.4, 55, "suv ea288"],
+        ["Škoda Kodiaq 2.0 TDI", "diesel", 6.1, 60, "suv ea288 4x4"],
+        ["Škoda Superb 2.0 TDI", "diesel", 5.2, 66, "ea288 superb iii iv"],
+        ["Škoda Superb 2.0 TSI", "n95", 7.1, 66, "ea888 superb iii iv"],
+        ["Škoda Rapid 1.2 TSI", "n95", 5.4, 55, "ea211 spaceback"],
+        ["VW Golf 1.5 TSI", "n95", 5.7, 50, "volkswagen mk7 mk8 ea211"],
+        ["VW Golf 2.0 TDI", "diesel", 4.8, 50, "volkswagen mk7 mk8 ea288"],
+        ["VW Passat 2.0 TDI", "diesel", 5.1, 66, "volkswagen b8 ea288"],
+        ["VW Tiguan 1.5 TSI", "n95", 6.8, 58, "volkswagen suv"],
+        ["VW Tiguan 2.0 TDI", "diesel", 5.7, 58, "volkswagen suv ea288"],
+        ["Hyundai i30 1.5 T-GDI", "n95", 5.9, 50, "turbo"],
+        ["Hyundai Tucson 1.6 CRDi", "diesel", 5.8, 54, "suv"],
+        ["Kia Ceed 1.5 T-GDI", "n95", 5.9, 50, "ceed"],
+        ["Toyota Corolla 1.8 Hybrid", "n95", 4.7, 43, "hev hybrid"],
+        ["Toyota RAV4 2.5 Hybrid", "n95", 5.8, 55, "suv hev"],
+        ["Dacia Duster 1.3 TCe", "n95", 6.6, 50, "suv 4x4"],
+        ["Ford Focus 1.0 EcoBoost", "n95", 5.6, 52, "mhev"],
+        ["Mazda 3 2.0 e-Skyactiv-G", "n95", 5.6, 51, "skyactiv"],
+        ["Audi A4 2.0 TDI", "diesel", 5.0, 54, "b9 ea288"],
+        ["BMW 320d", "diesel", 5.1, 59, "b47d20 f30 g20"],
+        ["Citroën C4 Cactus 1.2 PureTech 82 (2016)", "n95", 4.6, 50, "citroen c4 cactus 2016 eb2f psa"],
+        ["Citroën C4 Cactus 1.2 PureTech 110 (2016)", "n95", 4.7, 50, "citroen c4 cactus 2016 eb2dt turbo psa"]
+      ];
+
+      function normText(s) {
+        return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+      }
+
       function isoHoursAgo(h) {
         return new Date(Date.now() - h * 3600000).toISOString();
       }
 
       const DEFAULT_STATIONS = [
-        { id: "ono-sukorady", name: "Tank ONO Sukorady", city: "Sukorady (MB)", lat: 50.3694, lng: 14.8721, n95: 35.9, prevN95: 36.2, diesel: 36.5, sourceKey: "ono", hours: "0-24", updatedAt: isoHoursAgo(3), history: [{ t: isoHoursAgo(48), n95: 36.2, diesel: 36.7 }, { t: isoHoursAgo(24), n95: 36.1, diesel: 36.6 }, { t: isoHoursAgo(3), n95: 35.9, diesel: 36.5 }] },
-        { id: "eurooil-mb-prazska", name: "EuroOil Pražská", city: "Mladá Boleslav", lat: 50.3972, lng: 14.8965, n95: 37.8, prevN95: 37.1, diesel: 37.9, sourceKey: "mbenzin", hours: "5:00-22:00", updatedAt: isoHoursAgo(11), history: [{ t: isoHoursAgo(120), n95: 37.1, diesel: 38.0 }, { t: isoHoursAgo(48), n95: 37.4, diesel: 38.0 }, { t: isoHoursAgo(11), n95: 37.8, diesel: 37.9 }] },
-        { id: "orlen-mb-jicin", name: "Orlen Jičínská", city: "Mladá Boleslav", lat: 50.4258, lng: 14.9275, n95: 38.4, prevN95: 38.0, diesel: 38.6, sourceKey: "mbenzin", hours: "0-24", updatedAt: isoHoursAgo(30), history: [{ t: isoHoursAgo(240), n95: 37.9, diesel: 38.5 }, { t: isoHoursAgo(72), n95: 38.0, diesel: 38.5 }, { t: isoHoursAgo(30), n95: 38.4, diesel: 38.6 }] },
-        { id: "mol-kosmonosy", name: "MOL Kosmonosy (D10)", city: "Kosmonosy", lat: 50.4401, lng: 14.9462, n95: 38.2, prevN95: 38.2, diesel: 38.4, sourceKey: "mapy", hours: "0-24", updatedAt: isoHoursAgo(84), history: [{ t: isoHoursAgo(168), n95: 38.1, diesel: 38.3 }, { t: isoHoursAgo(84), n95: 38.2, diesel: 38.4 }] },
-        { id: "mol-mnichovo-hradiste", name: "MOL Mnichovo Hradiště", city: "Mnichovo Hradiště", lat: 50.5218, lng: 14.9712, n95: 37.9, prevN95: 37.9, diesel: 38.1, sourceKey: "mbenzin", hours: "6:00-21:00", updatedAt: isoHoursAgo(15), history: [{ t: isoHoursAgo(96), n95: 37.9, diesel: 38.1 }, { t: isoHoursAgo(15), n95: 37.9, diesel: 38.1 }] },
-        { id: "eurooil-bela", name: "EuroOil Bělá pod Bezdězem", city: "Bělá pod Bezdězem", lat: 50.5015, lng: 14.8024, n95: 37.4, prevN95: 37.4, diesel: 37.6, sourceKey: "mapy", hours: "6:00-20:00", updatedAt: isoHoursAgo(19), history: [{ t: isoHoursAgo(96), n95: 37.3, diesel: 37.5 }, { t: isoHoursAgo(19), n95: 37.4, diesel: 37.6 }] },
-        { id: "orlen-nymburk", name: "Orlen Nymburk", city: "Nymburk", lat: 50.1861, lng: 15.0417, n95: 37.7, prevN95: 37.3, diesel: 37.9, sourceKey: "mbenzin", hours: "0-24", updatedAt: isoHoursAgo(12), history: [{ t: isoHoursAgo(72), n95: 37.3, diesel: 37.8 }, { t: isoHoursAgo(12), n95: 37.7, diesel: 37.9 }] },
-        { id: "ono-turnov", name: "Tank ONO Turnov", city: "Turnov", lat: 50.5872, lng: 15.1516, n95: 35.9, prevN95: 35.9, diesel: 36.4, sourceKey: "ono", hours: "0-24", updatedAt: isoHoursAgo(5), history: [{ t: isoHoursAgo(72), n95: 35.9, diesel: 36.4 }, { t: isoHoursAgo(5), n95: 35.9, diesel: 36.4 }] },
-        { id: "eurooil-ceska-lipa", name: "EuroOil Česká Lípa", city: "Česká Lípa", lat: 50.6812, lng: 14.5441, n95: 37.5, prevN95: 37.2, diesel: 37.6, sourceKey: "mapy", hours: "5:30-21:30", updatedAt: isoHoursAgo(42), history: [{ t: isoHoursAgo(96), n95: 37.2, diesel: 37.5 }, { t: isoHoursAgo(42), n95: 37.5, diesel: 37.6 }] },
-        { id: "mol-liberec", name: "MOL Liberec", city: "Liberec", lat: 50.7544, lng: 15.0582, n95: 38.1, prevN95: 38.1, diesel: 38.2, sourceKey: "mbenzin", hours: "0-24", updatedAt: isoHoursAgo(14), history: [{ t: isoHoursAgo(72), n95: 38.0, diesel: 38.2 }, { t: isoHoursAgo(14), n95: 38.1, diesel: 38.2 }] },
-        { id: "ono-praha-sterboholy", name: "Tank ONO Štěrboholy", city: "Praha", lat: 50.0725, lng: 14.5458, n95: 36.2, prevN95: 36.2, diesel: 36.7, sourceKey: "ono", hours: "0-24", updatedAt: isoHoursAgo(2), history: [{ t: isoHoursAgo(48), n95: 36.2, diesel: 36.7 }, { t: isoHoursAgo(2), n95: 36.2, diesel: 36.7 }] },
-        { id: "mol-praha-chodov", name: "MOL Praha Chodov", city: "Praha", lat: 50.0322, lng: 14.4892, n95: 38.5, prevN95: 38.0, diesel: 38.7, sourceKey: "mbenzin", hours: "0-24", updatedAt: isoHoursAgo(6), history: [{ t: isoHoursAgo(72), n95: 38.0, diesel: 38.5 }, { t: isoHoursAgo(6), n95: 38.5, diesel: 38.7 }] },
-        { id: "ono-brno-modrice", name: "Tank ONO Brno-Modřice", city: "Brno", lat: 49.1241, lng: 16.6152, n95: 35.9, prevN95: 35.9, diesel: 36.5, sourceKey: "ono", hours: "0-24", updatedAt: isoHoursAgo(4), history: [{ t: isoHoursAgo(72), n95: 35.9, diesel: 36.5 }, { t: isoHoursAgo(4), n95: 35.9, diesel: 36.5 }] },
-        { id: "eurooil-brno-videnska", name: "EuroOil Vídeňská", city: "Brno", lat: 49.1668, lng: 16.5974, n95: 37.6, prevN95: 37.2, diesel: 37.8, sourceKey: "mbenzin", hours: "6:00-22:00", updatedAt: isoHoursAgo(9), history: [{ t: isoHoursAgo(72), n95: 37.2, diesel: 37.7 }, { t: isoHoursAgo(9), n95: 37.6, diesel: 37.8 }] },
-        { id: "ono-plzen-domazlicka", name: "Tank ONO Plzeň-Domažlická", city: "Plzeň", lat: 49.7384, lng: 13.3442, n95: 35.9, prevN95: 36.1, diesel: 36.4, sourceKey: "ono", hours: "0-24", updatedAt: isoHoursAgo(6), history: [{ t: isoHoursAgo(72), n95: 36.1, diesel: 36.6 }, { t: isoHoursAgo(6), n95: 35.9, diesel: 36.4 }] },
-        { id: "mol-ostrava-rudna", name: "MOL Ostrava Rudná", city: "Ostrava", lat: 49.8058, lng: 18.2392, n95: 37.9, prevN95: 37.9, diesel: 38.0, sourceKey: "mbenzin", hours: "0-24", updatedAt: isoHoursAgo(16), history: [{ t: isoHoursAgo(72), n95: 37.9, diesel: 38.0 }, { t: isoHoursAgo(16), n95: 37.9, diesel: 38.0 }] },
-        { id: "orlen-hradec-kralove", name: "Orlen Hradec Králové", city: "Hradec Králové", lat: 50.2104, lng: 15.8328, n95: 37.7, prevN95: 37.4, diesel: 37.9, sourceKey: "mapy", hours: "0-24", updatedAt: isoHoursAgo(20), history: [{ t: isoHoursAgo(96), n95: 37.4, diesel: 37.8 }, { t: isoHoursAgo(20), n95: 37.7, diesel: 37.9 }] },
-        { id: "eurooil-pardubice", name: "EuroOil Pardubice", city: "Pardubice", lat: 50.0343, lng: 15.7812, n95: 37.5, prevN95: 37.5, diesel: 37.7, sourceKey: "mapy", hours: "6:00-21:00", updatedAt: isoHoursAgo(18), history: [{ t: isoHoursAgo(72), n95: 37.5, diesel: 37.7 }, { t: isoHoursAgo(18), n95: 37.5, diesel: 37.7 }] },
-        { id: "ono-olomouc", name: "Tank ONO Olomouc", city: "Olomouc", lat: 49.5938, lng: 17.2509, n95: 35.9, prevN95: 35.9, diesel: 36.5, sourceKey: "ono", hours: "0-24", updatedAt: isoHoursAgo(7), history: [{ t: isoHoursAgo(72), n95: 35.9, diesel: 36.5 }, { t: isoHoursAgo(7), n95: 35.9, diesel: 36.5 }] },
-        { id: "mol-zlin", name: "MOL Zlín", city: "Zlín", lat: 49.2265, lng: 17.6671, n95: 38.0, prevN95: 37.8, diesel: 38.2, sourceKey: "mbenzin", hours: "0-24", updatedAt: isoHoursAgo(22), history: [{ t: isoHoursAgo(96), n95: 37.8, diesel: 38.1 }, { t: isoHoursAgo(22), n95: 38.0, diesel: 38.2 }] },
-        { id: "eurooil-jihlava", name: "EuroOil Jihlava", city: "Jihlava", lat: 49.3961, lng: 15.5912, n95: 37.6, prevN95: 37.6, diesel: 37.8, sourceKey: "mapy", hours: "5:30-22:00", updatedAt: isoHoursAgo(24), history: [{ t: isoHoursAgo(96), n95: 37.6, diesel: 37.8 }, { t: isoHoursAgo(24), n95: 37.6, diesel: 37.8 }] },
-        { id: "eurooil-ceske-budejovice", name: "EuroOil České Budějovice", city: "České Budějovice", lat: 48.9745, lng: 14.4743, n95: 37.5, prevN95: 37.5, diesel: 37.7, sourceKey: "mapy", hours: "6:00-21:00", updatedAt: isoHoursAgo(28), history: [{ t: isoHoursAgo(96), n95: 37.5, diesel: 37.7 }, { t: isoHoursAgo(28), n95: 37.5, diesel: 37.7 }] },
-        { id: "ono-usti-nad-labem", name: "Tank ONO Ústí nad Labem", city: "Ústí nad Labem", lat: 50.6611, lng: 14.0531, n95: 35.9, prevN95: 35.9, diesel: 36.5, sourceKey: "ono", hours: "0-24", updatedAt: isoHoursAgo(8), history: [{ t: isoHoursAgo(72), n95: 35.9, diesel: 36.5 }, { t: isoHoursAgo(8), n95: 35.9, diesel: 36.5 }] },
-        { id: "mol-karlovy-vary", name: "MOL Karlovy Vary", city: "Karlovy Vary", lat: 50.2318, lng: 12.8712, n95: 38.3, prevN95: 38.3, diesel: 38.5, sourceKey: "mbenzin", hours: "0-24", updatedAt: isoHoursAgo(13), history: [{ t: isoHoursAgo(72), n95: 38.3, diesel: 38.5 }, { t: isoHoursAgo(13), n95: 38.3, diesel: 38.5 }] },
-        { id: "orlen-jicin", name: "Orlen Jičín", city: "Jičín", lat: 50.4372, lng: 15.3516, n95: 37.8, prevN95: 37.6, diesel: 38.0, sourceKey: "mbenzin", hours: "5:00-22:00", updatedAt: isoHoursAgo(17), history: [{ t: isoHoursAgo(72), n95: 37.6, diesel: 37.9 }, { t: isoHoursAgo(17), n95: 37.8, diesel: 38.0 }] },
-        { id: "eurooil-kladno", name: "EuroOil Kladno", city: "Kladno", lat: 50.1473, lng: 14.1029, n95: 37.4, prevN95: 37.4, diesel: 37.6, sourceKey: "mapy", hours: "6:00-21:00", updatedAt: isoHoursAgo(21), history: [{ t: isoHoursAgo(72), n95: 37.4, diesel: 37.6 }, { t: isoHoursAgo(21), n95: 37.4, diesel: 37.6 }] },
-        { id: "mol-benesov", name: "MOL Benešov", city: "Benešov", lat: 49.7816, lng: 14.6869, n95: 37.9, prevN95: 37.9, diesel: 38.1, sourceKey: "mbenzin", hours: "0-24", updatedAt: isoHoursAgo(10), history: [{ t: isoHoursAgo(72), n95: 37.9, diesel: 38.1 }, { t: isoHoursAgo(10), n95: 37.9, diesel: 38.1 }] },
-        { id: "ono-trutnov", name: "Tank ONO Trutnov", city: "Trutnov", lat: 50.5610, lng: 15.9127, n95: 35.9, prevN95: 35.9, diesel: 36.5, sourceKey: "ono", hours: "0-24", updatedAt: isoHoursAgo(9), history: [{ t: isoHoursAgo(72), n95: 35.9, diesel: 36.5 }, { t: isoHoursAgo(9), n95: 35.9, diesel: 36.5 }] },
-        { id: "eurooil-tabor", name: "EuroOil Tábor", city: "Tábor", lat: 49.4144, lng: 14.6578, n95: 37.5, prevN95: 37.3, diesel: 37.7, sourceKey: "mapy", hours: "6:00-20:30", updatedAt: isoHoursAgo(25), history: [{ t: isoHoursAgo(96), n95: 37.3, diesel: 37.6 }, { t: isoHoursAgo(25), n95: 37.5, diesel: 37.7 }] },
-        { id: "mol-znojmo", name: "MOL Znojmo", city: "Znojmo", lat: 48.8555, lng: 16.0488, n95: 38.1, prevN95: 38.1, diesel: 38.3, sourceKey: "mbenzin", hours: "0-24", updatedAt: isoHoursAgo(14), history: [{ t: isoHoursAgo(72), n95: 38.1, diesel: 38.3 }, { t: isoHoursAgo(14), n95: 38.1, diesel: 38.3 }] },
-        { id: "orlen-opava", name: "Orlen Opava", city: "Opava", lat: 49.9387, lng: 17.9026, n95: 37.8, prevN95: 37.8, diesel: 38.0, sourceKey: "mbenzin", hours: "5:30-22:00", updatedAt: isoHoursAgo(19), history: [{ t: isoHoursAgo(72), n95: 37.8, diesel: 38.0 }, { t: isoHoursAgo(19), n95: 37.8, diesel: 38.0 }] },
-        { id: "eurooil-chomutov", name: "EuroOil Chomutov", city: "Chomutov", lat: 50.4605, lng: 13.4178, n95: 37.4, prevN95: 37.1, diesel: 37.6, sourceKey: "mapy", hours: "6:00-21:00", updatedAt: isoHoursAgo(26), history: [{ t: isoHoursAgo(96), n95: 37.1, diesel: 37.5 }, { t: isoHoursAgo(26), n95: 37.4, diesel: 37.6 }] }
+        { id: "ono-sukorady", name: "Tank ONO Sukorady", city: "Sukorady (MB)", lat: 50.3694, lng: 14.8721, n95: 35.9, prevN95: 36.2, diesel: 36.5, sourceKey: "ono", hours: "0-24", updatedAt: isoHoursAgo(3), history: [{ t: isoHoursAgo(48), n95: 36.2, diesel: 36.7 }, { t: isoHoursAgo(3), n95: 35.9, diesel: 36.5 }] },
+        { id: "eurooil-mb-prazska", name: "EuroOil Pražská", city: "Mladá Boleslav", lat: 50.3972, lng: 14.8965, n95: 37.8, prevN95: 37.1, diesel: 37.9, sourceKey: "eurooil", hours: "5:00-22:00", updatedAt: isoHoursAgo(11), history: [{ t: isoHoursAgo(120), n95: 37.1, diesel: 38.0 }, { t: isoHoursAgo(11), n95: 37.8, diesel: 37.9 }] },
+        { id: "benzina-mb-jicin", name: "Benzina Orlen Jičínská", city: "Mladá Boleslav", lat: 50.4258, lng: 14.9275, n95: 38.4, prevN95: 38.0, diesel: 38.6, sourceKey: "benzina", hours: "0-24", updatedAt: isoHoursAgo(14), history: [{ t: isoHoursAgo(14), n95: 38.4, diesel: 38.6 }] },
+        { id: "mol-kosmonosy", name: "MOL Kosmonosy (D10)", city: "Kosmonosy", lat: 50.4401, lng: 14.9462, n95: 38.2, prevN95: 38.2, diesel: 38.4, sourceKey: "mol", hours: "0-24", updatedAt: isoHoursAgo(20), history: [{ t: isoHoursAgo(20), n95: 38.2, diesel: 38.4 }] },
+        { id: "prim-mb-repov", name: "PRIM Řepov", city: "Mladá Boleslav", lat: 50.3911, lng: 14.8655, n95: 36.9, prevN95: 37.0, diesel: 37.2, sourceKey: "prim", hours: "6:00-21:00", updatedAt: isoHoursAgo(9), history: [{ t: isoHoursAgo(9), n95: 36.9, diesel: 37.2 }] },
+        { id: "orlen-mb-radechovska", name: "ORLEN Radechovská", city: "Mladá Boleslav", lat: 50.4055, lng: 14.9182, n95: 38.3, prevN95: 37.9, diesel: 38.5, sourceKey: "orlen", hours: "0-24", updatedAt: isoHoursAgo(16), history: [{ t: isoHoursAgo(16), n95: 38.3, diesel: 38.5 }] },
+        { id: "mol-mnichovo-hradiste", name: "MOL Mnichovo Hradiště", city: "Mnichovo Hradiště", lat: 50.5218, lng: 14.9712, n95: 37.9, prevN95: 37.9, diesel: 38.1, sourceKey: "mol", hours: "6:00-21:00", updatedAt: isoHoursAgo(15), history: [{ t: isoHoursAgo(15), n95: 37.9, diesel: 38.1 }] },
+        { id: "eurooil-bela", name: "EuroOil Bělá pod Bezdězem", city: "Bělá pod Bezdězem", lat: 50.5015, lng: 14.8024, n95: 37.4, prevN95: 37.4, diesel: 37.6, sourceKey: "eurooil", hours: "6:00-20:00", updatedAt: isoHoursAgo(19), history: [{ t: isoHoursAgo(19), n95: 37.4, diesel: 37.6 }] },
+        { id: "benzina-benatky", name: "Benzina Benátky nad Jizerou", city: "Benátky nad Jizerou", lat: 50.2905, lng: 14.8321, n95: 38.1, prevN95: 37.8, diesel: 38.3, sourceKey: "benzina", hours: "0-24", updatedAt: isoHoursAgo(12), history: [{ t: isoHoursAgo(12), n95: 38.1, diesel: 38.3 }] },
+        { id: "prim-bakov", name: "PRIM Bakov nad Jizerou", city: "Bakov nad Jizerou", lat: 50.4782, lng: 14.9412, n95: 36.8, prevN95: 36.8, diesel: 37.1, sourceKey: "prim", hours: "6:00-20:00", updatedAt: isoHoursAgo(18), history: [{ t: isoHoursAgo(18), n95: 36.8, diesel: 37.1 }] },
+        { id: "makro-liberec", name: "Makro Liberec", city: "Liberec", lat: 50.7421, lng: 15.0725, n95: 36.3, prevN95: 36.5, diesel: 36.8, sourceKey: "makro", hours: "6:00-22:00", updatedAt: isoHoursAgo(4), history: [{ t: isoHoursAgo(4), n95: 36.3, diesel: 36.8 }] },
+        { id: "mol-liberec-soukenne", name: "MOL Liberec", city: "Liberec", lat: 50.7544, lng: 15.0582, n95: 38.1, prevN95: 38.1, diesel: 38.2, sourceKey: "mol", hours: "0-24", updatedAt: isoHoursAgo(14), history: [{ t: isoHoursAgo(14), n95: 38.1, diesel: 38.2 }] },
+        { id: "benzina-liberec-dr-milady", name: "Benzina Liberec", city: "Liberec", lat: 50.7689, lng: 15.0691, n95: 38.3, prevN95: 37.9, diesel: 38.5, sourceKey: "benzina", hours: "0-24", updatedAt: isoHoursAgo(11), history: [{ t: isoHoursAgo(11), n95: 38.3, diesel: 38.5 }] },
+        { id: "eurooil-liberec", name: "EuroOil Liberec", city: "Liberec", lat: 50.7488, lng: 15.0394, n95: 37.5, prevN95: 37.5, diesel: 37.7, sourceKey: "eurooil", hours: "5:30-21:30", updatedAt: isoHoursAgo(17), history: [{ t: isoHoursAgo(17), n95: 37.5, diesel: 37.7 }] },
+        { id: "prim-jablonec", name: "PRIM Jablonec nad Nisou", city: "Jablonec nad Nisou", lat: 50.7243, lng: 15.1711, n95: 36.9, prevN95: 36.9, diesel: 37.2, sourceKey: "prim", hours: "6:00-21:00", updatedAt: isoHoursAgo(22), history: [{ t: isoHoursAgo(22), n95: 36.9, diesel: 37.2 }] },
+        { id: "ono-turnov", name: "Tank ONO Turnov", city: "Turnov", lat: 50.5872, lng: 15.1516, n95: 35.9, prevN95: 35.9, diesel: 36.4, sourceKey: "ono", hours: "0-24", updatedAt: isoHoursAgo(5), history: [{ t: isoHoursAgo(5), n95: 35.9, diesel: 36.4 }] },
+        { id: "benzina-turnov", name: "Benzina Turnov", city: "Turnov", lat: 50.5831, lng: 15.1432, n95: 38.0, prevN95: 37.8, diesel: 38.2, sourceKey: "benzina", hours: "0-24", updatedAt: isoHoursAgo(13), history: [{ t: isoHoursAgo(13), n95: 38.0, diesel: 38.2 }] },
+        { id: "eurooil-ceska-lipa", name: "EuroOil Česká Lípa", city: "Česká Lípa", lat: 50.6812, lng: 14.5441, n95: 37.5, prevN95: 37.2, diesel: 37.6, sourceKey: "eurooil", hours: "5:30-21:30", updatedAt: isoHoursAgo(16), history: [{ t: isoHoursAgo(16), n95: 37.5, diesel: 37.6 }] },
+        { id: "prim-ceska-lipa", name: "PRIM Česká Lípa", city: "Česká Lípa", lat: 50.6745, lng: 14.5632, n95: 36.8, prevN95: 36.8, diesel: 37.1, sourceKey: "prim", hours: "6:00-20:30", updatedAt: isoHoursAgo(9), history: [{ t: isoHoursAgo(9), n95: 36.8, diesel: 37.1 }] },
+        { id: "orlen-novy-bor", name: "ORLEN Nový Bor", city: "Nový Bor", lat: 50.7586, lng: 14.5553, n95: 38.2, prevN95: 38.0, diesel: 38.4, sourceKey: "orlen", hours: "0-24", updatedAt: isoHoursAgo(21), history: [{ t: isoHoursAgo(21), n95: 38.2, diesel: 38.4 }] },
+        { id: "makro-praha-cerny-most", name: "Makro Praha — Černý Most", city: "Praha", lat: 50.1078, lng: 14.5812, n95: 36.3, prevN95: 36.5, diesel: 36.8, sourceKey: "makro", hours: "6:00-22:00", updatedAt: isoHoursAgo(3), history: [{ t: isoHoursAgo(3), n95: 36.3, diesel: 36.8 }] },
+        { id: "makro-praha-stodulky", name: "Makro Praha — Stodůlky", city: "Praha", lat: 50.0372, lng: 14.3248, n95: 36.2, prevN95: 36.2, diesel: 36.7, sourceKey: "makro", hours: "6:00-22:00", updatedAt: isoHoursAgo(6), history: [{ t: isoHoursAgo(6), n95: 36.2, diesel: 36.7 }] },
+        { id: "ono-praha-sterboholy", name: "Tank ONO Štěrboholy", city: "Praha", lat: 50.0725, lng: 14.5458, n95: 36.2, prevN95: 36.2, diesel: 36.7, sourceKey: "ono", hours: "0-24", updatedAt: isoHoursAgo(2), history: [{ t: isoHoursAgo(2), n95: 36.2, diesel: 36.7 }] },
+        { id: "mol-praha-chodov", name: "MOL Praha Chodov", city: "Praha", lat: 50.0322, lng: 14.4892, n95: 38.5, prevN95: 38.0, diesel: 38.7, sourceKey: "mol", hours: "0-24", updatedAt: isoHoursAgo(6), history: [{ t: isoHoursAgo(6), n95: 38.5, diesel: 38.7 }] },
+        { id: "benzina-praha-letnany", name: "Benzina Praha Letňany", city: "Praha", lat: 50.1268, lng: 14.5139, n95: 38.4, prevN95: 38.1, diesel: 38.6, sourceKey: "benzina", hours: "0-24", updatedAt: isoHoursAgo(10), history: [{ t: isoHoursAgo(10), n95: 38.4, diesel: 38.6 }] },
+        { id: "makro-brno", name: "Makro Brno", city: "Brno", lat: 49.1735, lng: 16.6975, n95: 36.1, prevN95: 36.3, diesel: 36.6, sourceKey: "makro", hours: "6:00-22:00", updatedAt: isoHoursAgo(5), history: [{ t: isoHoursAgo(5), n95: 36.1, diesel: 36.6 }] },
+        { id: "ono-brno-modrice", name: "Tank ONO Brno-Modřice", city: "Brno", lat: 49.1241, lng: 16.6152, n95: 35.9, prevN95: 35.9, diesel: 36.5, sourceKey: "ono", hours: "0-24", updatedAt: isoHoursAgo(4), history: [{ t: isoHoursAgo(4), n95: 35.9, diesel: 36.5 }] },
+        { id: "eurooil-brno-videnska", name: "EuroOil Vídeňská", city: "Brno", lat: 49.1668, lng: 16.5974, n95: 37.6, prevN95: 37.2, diesel: 37.8, sourceKey: "eurooil", hours: "6:00-22:00", updatedAt: isoHoursAgo(9), history: [{ t: isoHoursAgo(9), n95: 37.6, diesel: 37.8 }] },
+        { id: "mol-brno-zidenice", name: "MOL Brno Židenice", city: "Brno", lat: 49.1984, lng: 16.6421, n95: 38.2, prevN95: 38.0, diesel: 38.4, sourceKey: "mol", hours: "0-24", updatedAt: isoHoursAgo(12), history: [{ t: isoHoursAgo(12), n95: 38.2, diesel: 38.4 }] },
+        { id: "prim-brno", name: "PRIM Brno-jih", city: "Brno", lat: 49.1612, lng: 16.6184, n95: 36.8, prevN95: 36.8, diesel: 37.1, sourceKey: "prim", hours: "6:00-21:00", updatedAt: isoHoursAgo(14), history: [{ t: isoHoursAgo(14), n95: 36.8, diesel: 37.1 }] },
+        { id: "benzina-nymburk", name: "Benzina Nymburk", city: "Nymburk", lat: 50.1861, lng: 15.0417, n95: 37.7, prevN95: 37.3, diesel: 37.9, sourceKey: "benzina", hours: "0-24", updatedAt: isoHoursAgo(12), history: [{ t: isoHoursAgo(12), n95: 37.7, diesel: 37.9 }] },
+        { id: "orlen-jicin", name: "ORLEN Jičín", city: "Jičín", lat: 50.4372, lng: 15.3516, n95: 37.8, prevN95: 37.6, diesel: 38.0, sourceKey: "orlen", hours: "5:00-22:00", updatedAt: isoHoursAgo(17), history: [{ t: isoHoursAgo(17), n95: 37.8, diesel: 38.0 }] },
+        { id: "ono-plzen-domazlicka", name: "Tank ONO Plzeň-Domažlická", city: "Plzeň", lat: 49.7384, lng: 13.3442, n95: 35.9, prevN95: 36.1, diesel: 36.4, sourceKey: "ono", hours: "0-24", updatedAt: isoHoursAgo(6), history: [{ t: isoHoursAgo(6), n95: 35.9, diesel: 36.4 }] },
+        { id: "mol-ostrava-rudna", name: "MOL Ostrava Rudná", city: "Ostrava", lat: 49.8058, lng: 18.2392, n95: 37.9, prevN95: 37.9, diesel: 38.0, sourceKey: "mol", hours: "0-24", updatedAt: isoHoursAgo(16), history: [{ t: isoHoursAgo(16), n95: 37.9, diesel: 38.0 }] },
+        { id: "benzina-hradec-kralove", name: "Benzina Hradec Králové", city: "Hradec Králové", lat: 50.2104, lng: 15.8328, n95: 37.7, prevN95: 37.4, diesel: 37.9, sourceKey: "benzina", hours: "0-24", updatedAt: isoHoursAgo(20), history: [{ t: isoHoursAgo(20), n95: 37.7, diesel: 37.9 }] },
+        { id: "eurooil-pardubice", name: "EuroOil Pardubice", city: "Pardubice", lat: 50.0343, lng: 15.7812, n95: 37.5, prevN95: 37.5, diesel: 37.7, sourceKey: "eurooil", hours: "6:00-21:00", updatedAt: isoHoursAgo(18), history: [{ t: isoHoursAgo(18), n95: 37.5, diesel: 37.7 }] },
+        { id: "ono-olomouc", name: "Tank ONO Olomouc", city: "Olomouc", lat: 49.5938, lng: 17.2509, n95: 35.9, prevN95: 35.9, diesel: 36.5, sourceKey: "ono", hours: "0-24", updatedAt: isoHoursAgo(7), history: [{ t: isoHoursAgo(7), n95: 35.9, diesel: 36.5 }] },
+        { id: "mol-zlin", name: "MOL Zlín", city: "Zlín", lat: 49.2265, lng: 17.6671, n95: 38.0, prevN95: 37.8, diesel: 38.2, sourceKey: "mol", hours: "0-24", updatedAt: isoHoursAgo(22), history: [{ t: isoHoursAgo(22), n95: 38.0, diesel: 38.2 }] },
+        { id: "eurooil-jihlava", name: "EuroOil Jihlava", city: "Jihlava", lat: 49.3961, lng: 15.5912, n95: 37.6, prevN95: 37.6, diesel: 37.8, sourceKey: "eurooil", hours: "5:30-22:00", updatedAt: isoHoursAgo(24), history: [{ t: isoHoursAgo(24), n95: 37.6, diesel: 37.8 }] },
+        { id: "eurooil-ceske-budejovice", name: "EuroOil České Budějovice", city: "České Budějovice", lat: 48.9745, lng: 14.4743, n95: 37.5, prevN95: 37.5, diesel: 37.7, sourceKey: "eurooil", hours: "6:00-21:00", updatedAt: isoHoursAgo(28), history: [{ t: isoHoursAgo(28), n95: 37.5, diesel: 37.7 }] },
+        { id: "ono-usti-nad-labem", name: "Tank ONO Ústí nad Labem", city: "Ústí nad Labem", lat: 50.6611, lng: 14.0531, n95: 35.9, prevN95: 35.9, diesel: 36.5, sourceKey: "ono", hours: "0-24", updatedAt: isoHoursAgo(8), history: [{ t: isoHoursAgo(8), n95: 35.9, diesel: 36.5 }] },
+        { id: "mol-karlovy-vary", name: "MOL Karlovy Vary", city: "Karlovy Vary", lat: 50.2318, lng: 12.8712, n95: 38.3, prevN95: 38.3, diesel: 38.5, sourceKey: "mol", hours: "0-24", updatedAt: isoHoursAgo(13), history: [{ t: isoHoursAgo(13), n95: 38.3, diesel: 38.5 }] },
+        { id: "eurooil-kladno", name: "EuroOil Kladno", city: "Kladno", lat: 50.1473, lng: 14.1029, n95: 37.4, prevN95: 37.4, diesel: 37.6, sourceKey: "eurooil", hours: "6:00-21:00", updatedAt: isoHoursAgo(21), history: [{ t: isoHoursAgo(21), n95: 37.4, diesel: 37.6 }] },
+        { id: "mol-benesov", name: "MOL Benešov", city: "Benešov", lat: 49.7816, lng: 14.6869, n95: 37.9, prevN95: 37.9, diesel: 38.1, sourceKey: "mol", hours: "0-24", updatedAt: isoHoursAgo(10), history: [{ t: isoHoursAgo(10), n95: 37.9, diesel: 38.1 }] },
+        { id: "ono-trutnov", name: "Tank ONO Trutnov", city: "Trutnov", lat: 50.5610, lng: 15.9127, n95: 35.9, prevN95: 35.9, diesel: 36.5, sourceKey: "ono", hours: "0-24", updatedAt: isoHoursAgo(9), history: [{ t: isoHoursAgo(9), n95: 35.9, diesel: 36.5 }] },
+        { id: "eurooil-tabor", name: "EuroOil Tábor", city: "Tábor", lat: 49.4144, lng: 14.6578, n95: 37.5, prevN95: 37.3, diesel: 37.7, sourceKey: "eurooil", hours: "6:00-20:30", updatedAt: isoHoursAgo(25), history: [{ t: isoHoursAgo(25), n95: 37.5, diesel: 37.7 }] },
+        { id: "mol-znojmo", name: "MOL Znojmo", city: "Znojmo", lat: 48.8555, lng: 16.0488, n95: 38.1, prevN95: 38.1, diesel: 38.3, sourceKey: "mol", hours: "0-24", updatedAt: isoHoursAgo(14), history: [{ t: isoHoursAgo(14), n95: 38.1, diesel: 38.3 }] },
+        { id: "orlen-opava", name: "ORLEN Opava", city: "Opava", lat: 49.9387, lng: 17.9026, n95: 37.8, prevN95: 37.8, diesel: 38.0, sourceKey: "orlen", hours: "5:30-22:00", updatedAt: isoHoursAgo(19), history: [{ t: isoHoursAgo(19), n95: 37.8, diesel: 38.0 }] },
+        { id: "eurooil-chomutov", name: "EuroOil Chomutov", city: "Chomutov", lat: 50.4605, lng: 13.4178, n95: 37.4, prevN95: 37.1, diesel: 37.6, sourceKey: "eurooil", hours: "6:00-21:00", updatedAt: isoHoursAgo(26), history: [{ t: isoHoursAgo(26), n95: 37.4, diesel: 37.6 }] },
+        { id: "benzina-doksy", name: "Benzina Doksy", city: "Doksy", lat: 50.5651, lng: 14.6542, n95: 38.2, prevN95: 38.0, diesel: 38.4, sourceKey: "benzina", hours: "0-24", updatedAt: isoHoursAgo(15), history: [{ t: isoHoursAgo(15), n95: 38.2, diesel: 38.4 }] },
+        { id: "prim-chrastava", name: "PRIM Chrastava", city: "Chrastava", lat: 50.8165, lng: 14.9672, n95: 36.7, prevN95: 36.7, diesel: 37.0, sourceKey: "prim", hours: "6:00-20:00", updatedAt: isoHoursAgo(11), history: [{ t: isoHoursAgo(11), n95: 36.7, diesel: 37.0 }] },
+        { id: "mol-melnik", name: "MOL Mělník", city: "Mělník", lat: 50.3504, lng: 14.4742, n95: 38.0, prevN95: 37.8, diesel: 38.2, sourceKey: "mol", hours: "0-24", updatedAt: isoHoursAgo(13), history: [{ t: isoHoursAgo(13), n95: 38.0, diesel: 38.2 }] },
+        { id: "eurooil-podebrady", name: "EuroOil Poděbrady", city: "Poděbrady", lat: 50.1422, lng: 15.1188, n95: 37.5, prevN95: 37.5, diesel: 37.7, sourceKey: "eurooil", hours: "5:30-21:30", updatedAt: isoHoursAgo(18), history: [{ t: isoHoursAgo(18), n95: 37.5, diesel: 37.7 }] },
+        { id: "orlen-kolin", name: "ORLEN Kolín", city: "Kolín", lat: 50.0281, lng: 15.2006, n95: 38.1, prevN95: 37.9, diesel: 38.3, sourceKey: "orlen", hours: "0-24", updatedAt: isoHoursAgo(12), history: [{ t: isoHoursAgo(12), n95: 38.1, diesel: 38.3 }] },
+        { id: "ono-rychnov", name: "Tank ONO Rychnov nad Kněžnou", city: "Rychnov nad Kněžnou", lat: 50.1618, lng: 16.2741, n95: 35.9, prevN95: 35.9, diesel: 36.4, sourceKey: "ono", hours: "0-24", updatedAt: isoHoursAgo(8), history: [{ t: isoHoursAgo(8), n95: 35.9, diesel: 36.4 }] },
+        { id: "benzina-decin", name: "Benzina Děčín", city: "Děčín", lat: 50.7821, lng: 14.2148, n95: 38.2, prevN95: 38.0, diesel: 38.4, sourceKey: "benzina", hours: "0-24", updatedAt: isoHoursAgo(16), history: [{ t: isoHoursAgo(16), n95: 38.2, diesel: 38.4 }] }
       ];
 
       function createDefaultState() {
@@ -1172,14 +1360,14 @@
           schemaVersion: SCHEMA_VERSION,
           fuelMode: "n95",
           regionFilter: "all",
-          radiusKm: 0, // Výchozí filtr: Celá ČR (všech 32 stanic vidět hned)
+          radiusKm: 0,
           anchorStationId: null,
           originKey: "mb",
           launchMode: "enroute",
           customOrigin: { lat: 50.4113, lng: 14.9032 },
           detourKm: 5,
           sparkRange: "7",
-          favorites: ["ono-sukorady"],
+          favorites: ["ono-sukorady", "makro-liberec"],
           refuels: [],
           vehicle: { name: "Škoda Octavia 1.5 TSI", fuel: "n95", consumption: 5.8, tank: 50 },
           stations: DEFAULT_STATIONS.map(s => ({ ...s, history: s.history.slice() })),
@@ -1187,13 +1375,14 @@
         };
       }
 
+      // Resilient dbLayer with localStorage + memory fallback, legacy migration, and merge sanitization
       const dbLayer = (function () {
         const mem = new Map();
         let storageOk = true;
         let mode = "localStorage";
 
         try {
-          const probe = "__db_probe_v2_10_6__";
+          const probe = "__db_probe_2_10_6__";
           window.localStorage.setItem(probe, "1");
           window.localStorage.removeItem(probe);
         } catch (_) {
@@ -1223,49 +1412,48 @@
           mem.delete(key);
         }
 
+        function mergeStationsWithDefaults(rawStations) {
+          const byId = new Map();
+          const defaults = DEFAULT_STATIONS.map(s => ({ ...s, history: s.history.slice() }));
+          defaults.forEach(s => byId.set(s.id, s));
+
+          if (Array.isArray(rawStations)) {
+            rawStations.forEach((s, idx) => {
+              if (!s || typeof s !== "object") return;
+              const id = String(s.id || "custom-" + idx);
+              const existing = byId.get(id);
+              const n95 = Number.isFinite(Number(s.n95)) ? Number(s.n95) : (existing ? existing.n95 : 37.5);
+              const diesel = Number.isFinite(Number(s.diesel)) ? Number(s.diesel) : (existing ? existing.diesel : 37.8);
+              const prevN95 = Number.isFinite(Number(s.prevN95)) ? Number(s.prevN95) : n95;
+              byId.set(id, {
+                id,
+                name: String(s.name || (existing ? existing.name : "Stanice")),
+                city: String(s.city || (existing ? existing.city : "ČR")),
+                lat: Number.isFinite(Number(s.lat)) ? Number(s.lat) : (existing ? existing.lat : 50.4113),
+                lng: Number.isFinite(Number(s.lng)) ? Number(s.lng) : (existing ? existing.lng : 14.9032),
+                n95,
+                prevN95,
+                diesel,
+                sourceKey: SOURCE_LINKS[s.sourceKey] ? s.sourceKey : (existing ? existing.sourceKey : "mbenzin"),
+                hours: typeof s.hours === "string" && s.hours ? s.hours : (existing ? existing.hours : "0-24"),
+                updatedAt: s.updatedAt || (existing ? existing.updatedAt : new Date().toISOString()),
+                history: Array.isArray(s.history) && s.history.length ? s.history : [{ t: s.updatedAt || new Date().toISOString(), n95, diesel }]
+              });
+            });
+          }
+
+          return Array.from(byId.values());
+        }
+
         function sanitizeState(raw) {
           const def = createDefaultState();
           if (!raw || typeof raw !== "object") return def;
 
-          // Pojistka: pokud v uložených datech chybí stanice nebo jich je méně než 32, dosadíme kompletní DEFAULT_STATIONS
-          const rawStations =
-            Array.isArray(raw.stations) && raw.stations.length >= DEFAULT_STATIONS.length
-              ? raw.stations
-              : def.stations;
-
-          const stations = rawStations.map((s, idx) => {
-            const base = DEFAULT_STATIONS[idx % DEFAULT_STATIONS.length];
-            const n95 = Number.isFinite(Number(s && s.n95)) ? Number(s.n95) : base.n95;
-            const diesel = Number.isFinite(Number(s && s.diesel)) ? Number(s.diesel) : base.diesel;
-            const prevN95 = Number.isFinite(Number(s && s.prevN95)) ? Number(s.prevN95) : n95;
-            const hist = Array.isArray(s && s.history) && s.history.length
-              ? s.history.map(h => ({
-                  t: h && h.t ? String(h.t) : new Date().toISOString(),
-                  n95: Number.isFinite(Number(h && h.n95)) ? Number(h.n95) : n95,
-                  diesel: Number.isFinite(Number(h && h.diesel)) ? Number(h.diesel) : diesel
-                }))
-              : [{ t: (s && s.updatedAt) || new Date().toISOString(), n95, diesel }];
-
-            return {
-              id: String((s && s.id) || base.id + "-" + idx),
-              name: String((s && s.name) || base.name),
-              city: String((s && s.city) || base.city),
-              lat: Number.isFinite(Number(s && s.lat)) ? Number(s.lat) : base.lat,
-              lng: Number.isFinite(Number(s && s.lng)) ? Number(s.lng) : base.lng,
-              n95,
-              prevN95,
-              diesel,
-              sourceKey: SOURCE_LINKS[s && s.sourceKey] ? s.sourceKey : base.sourceKey,
-              hours: typeof (s && s.hours) === "string" && s.hours.trim() ? s.hours.trim() : base.hours,
-              updatedAt: (s && s.updatedAt) || new Date().toISOString(),
-              history: hist
-            };
-          });
-
+          const stations = mergeStationsWithDefaults(raw.stations);
           const fuelMode = (raw.fuelMode === "diesel" || raw.fuelMode === "ALL") ? raw.fuelMode : "n95";
-          const regionFilter = (raw.regionFilter === "fav") ? "fav" : "all";
+          const regionFilter = ["all", "fav"].includes(raw.regionFilter) ? raw.regionFilter : "all";
           const radiusKm = [0, 5, 10, 25, 50].includes(Number(raw.radiusKm)) ? Number(raw.radiusKm) : 0;
-          const veh = (raw.vehicle && typeof raw.vehicle === "object") ? raw.vehicle : def.vehicle;
+          const veh = raw.vehicle && typeof raw.vehicle === "object" ? raw.vehicle : def.vehicle;
 
           return {
             schemaVersion: SCHEMA_VERSION,
@@ -1281,16 +1469,16 @@
             },
             detourKm: Number.isFinite(Number(raw.detourKm)) ? Math.max(0, Math.min(200, Number(raw.detourKm))) : 5,
             sparkRange: ["7", "30", "all"].includes(String(raw.sparkRange)) ? String(raw.sparkRange) : "7",
-            favorites: Array.isArray(raw.favorites) ? raw.favorites.map(String) : def.favorites.slice(),
+            favorites: Array.isArray(raw.favorites) ? raw.favorites.map(String) : def.favorites,
             refuels: Array.isArray(raw.refuels) ? raw.refuels.slice(0, 30) : [],
             vehicle: {
               name: String(veh.name || def.vehicle.name),
               fuel: veh.fuel === "diesel" ? "diesel" : "n95",
-              consumption: Number.isFinite(Number(veh.consumption)) ? Math.max(2.5, Math.min(20, Number(veh.consumption))) : def.vehicle.consumption,
-              tank: Number.isFinite(Number(veh.tank)) ? Math.max(25, Math.min(120, Number(veh.tank))) : def.vehicle.tank
+              consumption: Number.isFinite(Number(veh.consumption)) ? Math.max(2.5, Math.min(20, Number(veh.consumption))) : 5.8,
+              tank: Number.isFinite(Number(veh.tank)) ? Math.max(25, Math.min(120, Number(veh.tank))) : 50
             },
             stations,
-            migratedFrom: raw.migratedFrom ? String(raw.migratedFrom) : null
+            migratedFrom: raw.migratedFrom || null
           };
         }
 
@@ -1304,11 +1492,11 @@
           try {
             const rawPrimary = readRaw(STORAGE_KEY);
             if (rawPrimary) return sanitizeState(JSON.parse(rawPrimary));
-            for (const legacyKey of LEGACY_KEYS) {
-              const rawLegacy = readRaw(legacyKey);
+            for (const key of LEGACY_KEYS) {
+              const rawLegacy = readRaw(key);
               if (rawLegacy) {
                 const migrated = sanitizeState(JSON.parse(rawLegacy));
-                migrated.migratedFrom = legacyKey;
+                migrated.migratedFrom = key;
                 return save(migrated);
               }
             }
@@ -1316,18 +1504,11 @@
           return save(createDefaultState());
         }
 
-        function saveRollbackSnapshot(currentState) {
-          try {
-            writeRaw(ROLLBACK_KEY, JSON.stringify(sanitizeState(currentState)));
-            return true;
-          } catch (_) {
-            return false;
-          }
+        function saveRollbackSnapshot(s) {
+          try { writeRaw(ROLLBACK_KEY, JSON.stringify(sanitizeState(s))); } catch (_) {}
         }
 
-        function hasRollback() {
-          return Boolean(readRaw(ROLLBACK_KEY));
-        }
+        function hasRollback() { return Boolean(readRaw(ROLLBACK_KEY)); }
 
         function restoreRollback() {
           try {
@@ -1335,9 +1516,7 @@
             if (!raw) return null;
             removeRaw(ROLLBACK_KEY);
             return save(sanitizeState(JSON.parse(raw)));
-          } catch (_) {
-            return null;
-          }
+          } catch (_) { return null; }
         }
 
         function reset() {
@@ -1346,12 +1525,7 @@
         }
 
         function diagnostics() {
-          return {
-            mode,
-            storageKey: STORAGE_KEY,
-            hasRollback: hasRollback(),
-            legacyKeys: LEGACY_KEYS.length
-          };
+          return { mode, storageKey: STORAGE_KEY, hasRollback: hasRollback() };
         }
 
         return { load, save, sanitizeState, saveRollbackSnapshot, hasRollback, restoreRollback, reset, diagnostics };
@@ -1370,7 +1544,7 @@
         el.textContent = msg;
         el.classList.add("show");
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2300);
       }
 
       function getOpenStatus(station) {
@@ -1379,9 +1553,7 @@
           return { isOpen: true, html: `<span class="open-pill is-open">Otevřeno <small>nonstop 24/7</small></span>` };
         }
         const m = h.match(/^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/);
-        if (!m) {
-          return { isOpen: true, html: `<span class="open-pill is-open">Otevřeno <small>${escapeHtml(h)}</small></span>` };
-        }
+        if (!m) return { isOpen: true, html: `<span class="open-pill is-open">Otevřeno <small>${escapeHtml(h)}</small></span>` };
         const now = new Date();
         const cur = now.getHours() * 60 + now.getMinutes();
         const openMin = Number(m[1]) * 60 + Number(m[2]);
@@ -1432,20 +1604,20 @@
         return { isHike: delta > 0.02, delta };
       }
 
-      function getMapsUrl(s) {
-        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.lat + "," + s.lng)}`;
-      }
-
+      function getMapsUrl(s) { return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.lat + "," + s.lng)}`; }
       function getSelectedStationFromHash() {
         const m = String(window.location.hash || "").match(/^#station=(.+)$/);
         return m ? state.stations.find(s => s.id === decodeURIComponent(m[1])) || null : null;
       }
+      function isGarageHash() { return String(window.location.hash || "") === "#garage"; }
 
-      function isGarageHash() {
-        return String(window.location.hash || "") === "#garage";
+      // Strict one-time release popup only for version 2.10.6
+      function markReleasePopupSeen() {
+        try { window.localStorage.setItem(RELEASE_POPUP_SEEN_KEY, "1"); } catch (_) {}
+        const dot = document.getElementById("verNewDot");
+        if (dot) dot.hidden = true;
       }
 
-      /* --- Changelog & One-Time 2.10.6 Popup --- */
       function renderChangelog() {
         const listEl = document.getElementById("changelogList");
         if (!listEl) return;
@@ -1460,20 +1632,13 @@
         `).join("");
       }
 
-      function markReleasePopupSeen() {
-        try { window.localStorage.setItem(RELEASE_POPUP_SEEN_KEY, "1"); } catch (_) {}
-        const dot = document.getElementById("verNewDot");
-        if (dot) dot.hidden = true;
-      }
-
       function openChangelogModal(isAutoNew = false) {
         renderChangelog();
-        setText(
-          "changelogTitle",
-          isAutoNew ? `Novinka v v${RELEASE_POPUP_VERSION} · Co je nového` : "Historie změn · Changelog"
-        );
+        setText("changelogTitle", isAutoNew ? `Novinka v v${RELEASE_POPUP_VERSION} · Co je nového` : "Historie změn · Changelog");
         document.getElementById("changelogModal")?.classList.add("open");
-        if (isAutoNew) markReleasePopupSeen();
+        if (isAutoNew && SCHEMA_VERSION === RELEASE_POPUP_VERSION) {
+          markReleasePopupSeen();
+        }
       }
 
       function closeChangelogModal() {
@@ -1494,45 +1659,83 @@
         openChangelogModal(true);
       }
 
-      /* --- Garage & Vehicle Catalog --- */
-      function populateGarageControls() {
-        const sel = document.getElementById("vehicleSelect");
-        if (sel) {
-          sel.innerHTML = VEHICLE_CATALOG.map((v, i) => `<option value="${i}">${escapeHtml(v.name)}</option>`).join("");
-        }
-        const refSel = document.getElementById("refuelStationSelect");
-        if (refSel) {
-          refSel.innerHTML = state.stations.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)} (${escapeHtml(s.city)})</option>`).join("");
-        }
-        document.getElementById("vehicleNameInput").value = state.vehicle.name;
-        document.getElementById("vehicleFuelSelect").value = state.vehicle.fuel;
-        document.getElementById("vehicleConsInput").value = state.vehicle.consumption;
-        document.getElementById("vehicleTankInput").value = state.vehicle.tank;
-        setText("vehicleSavedStatus", `Uloženo: ${state.vehicle.name}`);
-        document.getElementById("originSelect").value = state.originKey;
-        document.getElementById("customOriginWrap").style.display = (state.originKey === "custom") ? "grid" : "none";
-        document.getElementById("customLatInput").value = state.customOrigin.lat;
-        document.getElementById("customLngInput").value = state.customOrigin.lng;
+      // Auto DB profile lookup when adding a station
+      function detectStationProfile(name, city) {
+        const combined = normText(`${name} ${city}`);
+        let brand = BRAND_PROFILES.find(b => b.match.some(m => combined.includes(normText(m)))) || null;
+        let cityHit = CITY_COORDS.find(c => c.match.some(m => combined.includes(normText(m)))) || null;
 
-        document.querySelectorAll("#launchModeChips .chip").forEach(b => b.classList.toggle("active", b.dataset.launch === state.launchMode));
+        const sourceKey = brand ? brand.sourceKey : "mbenzin";
+        const hours = brand ? brand.hours : "0-24";
+        const n95 = brand ? brand.n95 : 37.6;
+        const diesel = brand ? brand.diesel : 37.9;
+        const resolvedCity = city.trim() || (cityHit ? cityHit.city : "Mladá Boleslav");
+        const baseLat = cityHit ? cityHit.lat : ORIGINS.mb.lat;
+        const baseLng = cityHit ? cityHit.lng : ORIGINS.mb.lng;
 
-        const corrEl = document.getElementById("corridorList");
-        if (corrEl) {
-          corrEl.innerHTML = CORRIDORS.map(c => {
-            const liters = (c.km * state.vehicle.consumption) / 100;
-            return `<div class="corridor-item"><span><strong>${escapeHtml(c.label)}</strong></span><span class="muted">${c.km} km · ~${liters.toFixed(1)} l</span></div>`;
-          }).join("");
+        // Deduplication offset if another station sits on the exact same coords
+        let lat = baseLat;
+        let lng = baseLng;
+        let attempt = 0;
+        while (state.stations.some(s => Math.abs(s.lat - lat) < 0.0012 && Math.abs(s.lng - lng) < 0.0012) && attempt < 18) {
+          attempt += 1;
+          const angle = attempt * 0.9;
+          lat = baseLat + Math.sin(angle) * 0.005 * attempt;
+          lng = baseLng + Math.cos(angle) * 0.006 * attempt;
         }
 
-        const refList = document.getElementById("refuelList");
-        if (refList) {
-          refList.innerHTML = state.refuels.length
-            ? state.refuels.map(r => `<div class="refuel-item"><span><strong>${escapeHtml(r.stationName)}</strong> · ${r.liters} l</span><span class="muted">${formatCzk(r.price)}/l (${formatCzk(r.liters * r.price)})</span></div>`).join("")
-            : `<div class="muted">Zatím žádný záznam tankování.</div>`;
+        return {
+          sourceKey,
+          hours,
+          n95,
+          diesel,
+          city: resolvedCity,
+          lat: Number(lat.toFixed(4)),
+          lng: Number(lng.toFixed(4)),
+          matchedBrand: brand ? brand.match[0].toUpperCase() : "OBECNÝ PROFIL",
+          offsetApplied: attempt > 0
+        };
+      }
+
+      function applyAutoProfileToModal(forcePrices = false) {
+        const nameEl = document.getElementById("newStationName");
+        const cityEl = document.getElementById("newStationCity");
+        const srcEl = document.getElementById("newStationSource");
+        const hoursEl = document.getElementById("newStationHours");
+        const coordsEl = document.getElementById("newStationCoords");
+        const n95El = document.getElementById("newStationN95");
+        const dieselEl = document.getElementById("newStationDiesel");
+        const infoEl = document.getElementById("newStationProfileInfo");
+        if (!nameEl) return;
+
+        const profile = detectStationProfile(nameEl.value, cityEl.value);
+        if (srcEl) srcEl.value = profile.sourceKey;
+        if (hoursEl && (forcePrices || !hoursEl.dataset.touched)) hoursEl.value = profile.hours;
+        if (coordsEl && (forcePrices || !coordsEl.dataset.touched)) coordsEl.value = `${profile.lat}, ${profile.lng}`;
+        if (n95El && (forcePrices || !n95El.dataset.touched)) n95El.value = profile.n95.toFixed(1);
+        if (dieselEl && (forcePrices || !dieselEl.dataset.touched)) dieselEl.value = profile.diesel.toFixed(1);
+        if (infoEl) {
+          infoEl.innerHTML = `Profil: <strong>${escapeHtml(profile.matchedBrand)}</strong> · Lokalita: <strong>${escapeHtml(profile.city)}</strong> · Provoz: <strong>${escapeHtml(profile.hours)}</strong>${profile.offsetApplied ? " · <em>posun GPS kvůli deduplikaci</em>" : ""}`;
         }
       }
 
-      /* --- Renderers --- */
+      function openAddStationModal() {
+        document.getElementById("manageMenuPanel")?.classList.remove("open");
+        const fields = ["newStationName", "newStationCity", "newStationHours", "newStationCoords", "newStationN95", "newStationDiesel"];
+        fields.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) { el.value = ""; delete el.dataset.touched; }
+        });
+        applyAutoProfileToModal(true);
+        document.getElementById("addStationModal")?.classList.add("open");
+        document.getElementById("newStationName")?.focus();
+      }
+
+      function closeAddStationModal() {
+        document.getElementById("newStationPresets")?.classList.remove("open");
+        document.getElementById("addStationModal")?.classList.remove("open");
+      }
+
       function renderKpis() {
         const fuelKey = state.fuelMode === "ALL" ? state.vehicle.fuel : state.fuelMode;
         const active = getFilteredStations();
@@ -1542,6 +1745,24 @@
         const avg = prices.length ? prices.reduce((a, b) => a + b, 0) / prices.length : 0;
         const best = active.find(s => s[fuelKey] === min) || null;
         const radiusLabel = state.radiusKm > 0 ? `${state.radiusKm} km` : "Celá ČR";
+
+        const latestTs = state.stations.reduce((acc, s) => {
+          const t = Date.parse(s.updatedAt || "");
+          return Number.isNaN(t) ? acc : Math.max(acc, t);
+        }, 0);
+        const ageHours = latestTs ? Math.max(1, Math.round((Date.now() - latestTs) / 36e5)) : null;
+        const freshTextEl = document.getElementById("overviewFreshText");
+        const freshLedEl = document.getElementById("overviewFreshLed");
+        if (freshTextEl) {
+          freshTextEl.textContent = ageHours !== null
+            ? (ageHours >= 24 ? `Aktualizace: před ${Math.round(ageHours / 24)} d` : `Aktualizace: před ${ageHours} h`)
+            : "Aktualizace: DB v2.10.6";
+        }
+        if (freshLedEl) {
+          freshLedEl.classList.remove("is-mid", "is-stale");
+          if (ageHours && ageHours > 72) freshLedEl.classList.add("is-stale");
+          else if (ageHours && ageHours > 24) freshLedEl.classList.add("is-mid");
+        }
 
         setText("kpiMin", prices.length ? formatCzk(min) : "—");
         setText("kpiMinStation", best ? best.name : "V tomto rádiusu nic");
@@ -1559,27 +1780,26 @@
 
         const anchorBanner = document.getElementById("anchorBanner");
         if (anchorBanner) {
-          const anchor = state.anchorStationId ? state.stations.find(s => s.id === state.anchorStationId) : null;
-          anchorBanner.style.display = anchor ? "flex" : "none";
-          if (anchor) setText("anchorBadgeText", `Okolí: ${anchor.name}`);
+          if (state.anchorStationId) {
+            const st = state.stations.find(s => s.id === state.anchorStationId);
+            anchorBanner.style.display = "flex";
+            setText("anchorBadgeText", `Okolí: ${st ? st.name : state.anchorStationId}`);
+          } else {
+            anchorBanner.style.display = "none";
+          }
         }
 
         const countBox = document.getElementById("menuDbCountBox");
         if (countBox) countBox.innerHTML = `V databázi: <strong>${state.stations.length}</strong> benzínek`;
 
-        const rollbackBtn = document.getElementById("rollbackBtn");
-        if (rollbackBtn) rollbackBtn.disabled = !dbLayer.hasRollback();
-
         const diagBox = document.getElementById("diagBox");
         if (diagBox) {
           const d = dbLayer.diagnostics();
-          diagBox.innerHTML =
-            `Režim: <strong>${escapeHtml(d.mode)}</strong><br>` +
-            `Stanic v DB: <strong>${state.stations.length}</strong><br>` +
-            `Klíč: <code>${escapeHtml(d.storageKey)}</code><br>` +
-            `Rollback: <strong>${d.hasRollback ? "připraven (1 krok)" : "prázdný"}</strong>` +
-            (state.migratedFrom ? `<br>Migrace z: <code>${escapeHtml(state.migratedFrom)}</code>` : "");
+          diagBox.innerHTML = `Režim: <strong>${d.mode}</strong><br>Stanic v DB: <strong>${state.stations.length}</strong><br>Rollback: <strong>${d.hasRollback ? "ano" : "ne"}</strong>`;
         }
+
+        const rbBtn = document.getElementById("rollbackBtn");
+        if (rbBtn) rbBtn.disabled = !dbLayer.hasRollback();
       }
 
       function renderStationList() {
@@ -1588,27 +1808,24 @@
         const origin = getOriginCoords();
         const fuelKey = state.fuelMode === "ALL" ? state.vehicle.fuel : state.fuelMode;
         const filtered = getFilteredStations();
-
         if (!filtered.length) {
           listEl.innerHTML = `<div class="muted" style="padding:12px;text-align:center;">V rádiusu ${state.radiusKm} km není žádná stanice. Přepni na <strong>50 km</strong> nebo <strong>Celá ČR</strong>.</div>`;
           return;
         }
-
         const minPrice = Math.min(...filtered.map(s => s[fuelKey]));
         filtered.sort((a, b) => {
           const favA = state.favorites.includes(a.id) ? 0 : 1;
           const favB = state.favorites.includes(b.id) ? 0 : 1;
           if (favA !== favB) return favA - favB;
           return state.launchMode === "enroute"
-            ? (a[fuelKey] + distanceKm(origin.lat, origin.lng, a.lat, a.lng) * 0.04) - (b[fuelKey] + distanceKm(origin.lat, origin.lng, b.lat, b.lng) * 0.04)
+            ? (a[fuelKey] + distanceKm(origin.lat, origin.lng, a.lat, a.lng) * 0.03) - (b[fuelKey] + distanceKm(origin.lat, origin.lng, b.lat, b.lng) * 0.03)
             : a[fuelKey] - b[fuelKey];
         });
-
         const mapIcon = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>`;
         listEl.innerHTML = filtered.map(s => {
           const led = getFreshnessLed(s);
           const hike = getN95Hike(s);
-          const src = SOURCE_LINKS[s.sourceKey] || SOURCE_LINKS.mapy;
+          const src = SOURCE_LINKS[s.sourceKey] || SOURCE_LINKS.mbenzin;
           const dist = distanceKm(origin.lat, origin.lng, s.lat, s.lng).toFixed(1);
           const isBest = s[fuelKey] === minPrice;
           const isFav = state.favorites.includes(s.id);
@@ -1624,7 +1841,7 @@
               </button>
               <div class="station-meta">
                 <span class="price-pill ${fuelKey === "diesel" ? "is-diesel" : ""} ${isBest ? "is-best-pill" : ""} ${rowHike ? "is-hike" : ""}">${formatCzk(s[fuelKey])}${rowHike ? " ▲" : ""}</span>
-                <a class="source-pill ${src.type === "official" ? "is-official" : ""}" href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer">${src.shortLabel}</a>
+                <a class="source-pill ${src.type === "official" ? "is-official" : ""}" href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(src.label)}">${src.shortLabel}</a>
                 <a class="btn-map-icon" href="${getMapsUrl(s)}" target="_blank" rel="noopener noreferrer" aria-label="Google Maps">${mapIcon}</a>
               </div>
             </div>
@@ -1636,10 +1853,7 @@
         const svg = document.getElementById("detailSparkSvg");
         if (!svg) return;
         const fuelKey = state.vehicle.fuel === "diesel" ? "diesel" : "n95";
-        const now = Date.now();
-        const maxAgeMs = state.sparkRange === "7" ? 7 * 86400000 : (state.sparkRange === "30" ? 30 * 86400000 : Infinity);
-        let pts = (station.history || []).filter(p => (now - Date.parse(p.t || 0)) <= maxAgeMs);
-        if (pts.length < 2) pts = station.history || [];
+        const pts = station.history || [];
         if (pts.length < 2) {
           svg.innerHTML = `<text x="300" y="55" text-anchor="middle" fill="#9fa6c7" font-size="13">Nedostatek dat pro graf</text>`;
           return;
@@ -1653,23 +1867,44 @@
         svg.innerHTML = `<polyline fill="none" stroke="${stroke}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${coords.join(" ")}" />`;
       }
 
-      function updateDetourCalc(station) {
-        const detourKm = Math.max(0, Number(document.getElementById("detourKmInput")?.value || state.detourKm || 0));
-        state.detourKm = detourKm;
-        const fuelKey = state.vehicle.fuel === "diesel" ? "diesel" : "n95";
-        const avg = state.stations.reduce((a, b) => a + b[fuelKey], 0) / state.stations.length;
-        const rawSaving = (avg - station[fuelKey]) * state.vehicle.tank;
-        const fuelUsedCost = ((detourKm * state.vehicle.consumption) / 100) * station[fuelKey];
-        const net = rawSaving - fuelUsedCost;
-        setText("detailSavings", formatCzk(net));
-        setText("detailSavingsSub", `zajížďka ${detourKm} km`);
-        setText("detourCalcResult", `Úspora vůči průměru ČR: ${formatCzk(rawSaving)} − cena zajížďky ${formatCzk(fuelUsedCost)} = ${formatCzk(net)}.`);
+      function renderGarage() {
+        const sel = document.getElementById("vehicleSelect");
+        if (sel && !sel.options.length) {
+          sel.innerHTML = VEHICLE_CATALOG.map((v, i) => `<option value="${i}">${escapeHtml(v[0])}</option>`).join("");
+        }
+        const nameInput = document.getElementById("vehicleNameInput");
+        const fuelSel = document.getElementById("vehicleFuelSelect");
+        const consInput = document.getElementById("vehicleConsInput");
+        const tankInput = document.getElementById("vehicleTankInput");
+        if (nameInput) nameInput.value = state.vehicle.name;
+        if (fuelSel) fuelSel.value = state.vehicle.fuel;
+        if (consInput) consInput.value = state.vehicle.consumption;
+        if (tankInput) tankInput.value = state.vehicle.tank;
+        setText("vehicleSavedStatus", `Uloženo: ${state.vehicle.name} (${state.vehicle.consumption} l/100 km)`);
+
+        const corrEl = document.getElementById("corridorList");
+        if (corrEl) {
+          const fuelKey = state.vehicle.fuel === "diesel" ? "diesel" : "n95";
+          const minPrice = Math.min(...state.stations.map(s => s[fuelKey]));
+          corrEl.innerHTML = CORRIDORS.map(c => {
+            const liters = (c.km * state.vehicle.consumption) / 100;
+            return `<div class="corridor-item"><span><strong>${escapeHtml(c.label)}</strong> · ${c.km} km</span><span>${formatCzk(liters * minPrice)}</span></div>`;
+          }).join("");
+        }
+
+        const refEl = document.getElementById("refuelList");
+        if (refEl) {
+          refEl.innerHTML = state.refuels.length
+            ? state.refuels.map(r => `<div class="refuel-item"><span>${escapeHtml(r.date)} · ${r.liters} l</span><strong>${formatCzk(r.price)}</strong></div>`).join("")
+            : `<div class="muted">Zatím žádné záznamy o tankování.</div>`;
+        }
       }
 
       function renderViews() {
         const detailEl = document.getElementById("detailView");
         const garageEl = document.getElementById("garageView");
         const mainGrid = document.getElementById("mainGrid");
+        const fabEl = document.getElementById("addStationFab") || document.getElementById("openAddStationFab");
         const station = getSelectedStationFromHash();
         const inGarage = !station && isGarageHash();
         if (!detailEl || !garageEl || !mainGrid) return;
@@ -1678,36 +1913,49 @@
           detailEl.classList.add("open");
           garageEl.classList.remove("open");
           mainGrid.style.display = "none";
+          if (fabEl) fabEl.style.display = "none";
+
           const origin = getOriginCoords();
           const dist = distanceKm(origin.lat, origin.lng, station.lat, station.lng);
           const openInfo = getOpenStatus(station);
-          const hike = getN95Hike(station);
-          const src = SOURCE_LINKS[station.sourceKey] || SOURCE_LINKS.mapy;
+          const fuelKey = state.vehicle.fuel === "diesel" ? "diesel" : "n95";
+          const avgPrice = state.stations.reduce((a, b) => a + b[fuelKey], 0) / state.stations.length;
+          const grossSaving = (avgPrice - station[fuelKey]) * state.vehicle.tank;
+          const detourCost = (state.detourKm * state.vehicle.consumption / 100) * station[fuelKey];
+          const netSaving = grossSaving - detourCost;
+
           setText("detailName", station.name);
           const metaEl = document.getElementById("detailMeta");
-          if (metaEl) metaEl.innerHTML = `<span>${escapeHtml(station.city)}</span><span>·</span>${openInfo.html}`;
+          if (metaEl) metaEl.innerHTML = `<span>${escapeHtml(station.city)}</span><span>·</span>${openInfo.html}<span>·</span><span>${escapeHtml(station.hours || "0-24")}</span>`;
           setText("detailN95", formatCzk(station.n95));
-          setText("detailN95Delta", hike.isHike ? `▲ +${hike.delta.toFixed(2)} Kč` : `Předchozí: ${formatCzk(station.prevN95)}`);
+          setText("detailN95Delta", `Předchozí: ${formatCzk(station.prevN95 ?? station.n95)}`);
           setText("detailDiesel", formatCzk(station.diesel));
-          setText("detailSource", src.label);
+          setText("detailSource", (SOURCE_LINKS[station.sourceKey] || SOURCE_LINKS.mbenzin).label);
           setText("detailDist", dist.toFixed(1) + " km");
           setText("detailOriginLabel", origin.label);
-          document.getElementById("detailMapsBtn").href = getMapsUrl(station);
-          document.getElementById("detailFavBtn").classList.toggle("active", state.favorites.includes(station.id));
-          document.getElementById("manualN95Input").value = station.n95;
+          setText("detailSavings", (netSaving >= 0 ? "+" : "") + formatCzk(netSaving));
+          setText("detailSavingsSub", `zajížďka ${state.detourKm} km · ${state.vehicle.tank} l`);
+
+          const favBtn = document.getElementById("detailFavBtn");
+          if (favBtn) favBtn.classList.toggle("active", state.favorites.includes(station.id));
+          const radBtn = document.getElementById("detailRadiusBtn");
+          if (radBtn) radBtn.classList.toggle("active", state.anchorStationId === station.id);
+
           document.getElementById("detourKmInput").value = state.detourKm;
-          document.querySelectorAll("#sparkRangeChips .chip").forEach(b => b.classList.toggle("active", b.dataset.range === state.sparkRange));
-          updateDetourCalc(station);
+          document.getElementById("manualN95Input").value = station.n95;
+          document.getElementById("detailMapsBtn").href = getMapsUrl(station);
           renderSparkline(station);
         } else if (inGarage) {
           detailEl.classList.remove("open");
           garageEl.classList.add("open");
           mainGrid.style.display = "none";
-          populateGarageControls();
+          if (fabEl) fabEl.style.display = "none";
+          renderGarage();
         } else {
           detailEl.classList.remove("open");
           garageEl.classList.remove("open");
           mainGrid.style.display = "";
+          if (fabEl) fabEl.style.display = "inline-flex";
         }
       }
 
@@ -1715,17 +1963,9 @@
 
       function bindEvents() {
         window.addEventListener("hashchange", renderViews);
+        document.getElementById("brandRefreshBtn")?.addEventListener("click", () => { render(); showToast("Přehled obnoven"); });
 
-        document.getElementById("brandRefreshBtn")?.addEventListener("click", () => {
-          const drop = document.getElementById("dropSvg");
-          drop?.classList.remove("drop-flash");
-          void drop?.offsetWidth;
-          drop?.classList.add("drop-flash");
-          render();
-          showToast("Přehled obnoven");
-        });
-
-        // Changelog & one-time popup controls
+        // Changelog & one-time release popup
         document.getElementById("versionChangelogBtn")?.addEventListener("click", () => openChangelogModal(false));
         document.getElementById("openWhatsNewBtn")?.addEventListener("click", () => {
           document.getElementById("manageMenuPanel")?.classList.remove("open");
@@ -1739,105 +1979,45 @@
         document.getElementById("backFromGarageBtn")?.addEventListener("click", () => { window.location.hash = ""; renderViews(); });
         document.getElementById("backToListBtn")?.addEventListener("click", () => { window.location.hash = ""; renderViews(); });
 
-        // Global search dropdown
+        // Search autocomplete
         const searchInput = document.getElementById("crStationSearch");
-        const searchRes = document.getElementById("crSearchResults");
+        const searchResults = document.getElementById("crSearchResults");
         searchInput?.addEventListener("input", () => {
-          const q = searchInput.value.trim().toLowerCase();
-          if (!q) { searchRes.classList.remove("open"); return; }
-          const hits = state.stations.filter(s => s.name.toLowerCase().includes(q) || s.city.toLowerCase().includes(q)).slice(0, 10);
-          searchRes.innerHTML = hits.length
-            ? hits.map(s => `<button type="button" class="search-item" data-open-station="${escapeHtml(s.id)}"><span><strong>${escapeHtml(s.name)}</strong> · ${escapeHtml(s.city)}</span><span class="ver-badge">${formatCzk(s.n95)}</span></button>`).join("")
-            : `<div class="muted" style="padding:10px 12px;">Nic nenalezeno</div>`;
-          searchRes.classList.add("open");
-        });
-
-        // Vehicle Wiki autocomplete popover
-        const vehSearch = document.getElementById("vehicleSearchInput");
-        const vehPop = document.getElementById("vehicleWikiPopover");
-        vehSearch?.addEventListener("input", () => {
-          const q = vehSearch.value.trim().toLowerCase();
-          if (!q) { vehPop.classList.remove("open"); return; }
-          const hits = VEHICLE_CATALOG.filter(v => v.name.toLowerCase().includes(q) || v.tags.includes(q)).slice(0, 8);
-          vehPop.innerHTML = hits.length
-            ? hits.map(v => `<button type="button" class="wiki-item" data-pick-veh="${escapeHtml(v.name)}"><span>${escapeHtml(v.name)}</span><span class="muted">${v.cons} l · ${v.tank} l</span></button>`).join("")
-            : `<div class="muted" style="padding:10px 12px;">Model nenalezen</div>`;
-          vehPop.classList.add("open");
+          const q = normText(searchInput.value);
+          if (!q || !searchResults) { searchResults?.classList.remove("open"); return; }
+          const hits = state.stations.filter(s => normText(`${s.name} ${s.city} ${s.sourceKey}`).includes(q)).slice(0, 8);
+          searchResults.innerHTML = hits.length
+            ? hits.map(s => `<button type="button" class="search-item" data-open-station="${escapeHtml(s.id)}"><span><strong>${escapeHtml(s.name)}</strong> <span class="muted">${escapeHtml(s.city)}</span></span><span class="price-pill">${formatCzk(s.n95)}</span></button>`).join("")
+            : `<div class="muted" style="padding:10px;">Nic nenalezeno</div>`;
+          searchResults.classList.add("open");
         });
 
         document.addEventListener("click", e => {
           if (!e.target.closest(".menu-wrap")) document.getElementById("manageMenuPanel")?.classList.remove("open");
-          if (!e.target.closest(".search-wrap")) searchRes?.classList.remove("open");
-          if (!e.target.closest(".wiki-wrap")) vehPop?.classList.remove("open");
+          if (!e.target.closest(".search-wrap")) searchResults?.classList.remove("open");
+          if (!e.target.closest(".wiki-wrap")) document.getElementById("newStationPresets")?.classList.remove("open");
+          const fabTrigger = e.target.closest("#addStationFab, #openAddStationFab");
+          if (fabTrigger) {
+            e.preventDefault();
+            e.stopPropagation();
+            openAddStationModal();
+            return;
+          }
           const openBtn = e.target.closest("[data-open-station]");
           if (openBtn) {
-            searchRes?.classList.remove("open");
+            searchResults?.classList.remove("open");
             window.location.hash = "#station=" + encodeURIComponent(openBtn.dataset.openStation);
             renderViews();
           }
-          const vehBtn = e.target.closest("[data-pick-veh]");
-          if (vehBtn) {
-            const v = VEHICLE_CATALOG.find(x => x.name === vehBtn.dataset.pickVeh);
-            if (v) {
-              document.getElementById("vehicleNameInput").value = v.name;
-              document.getElementById("vehicleFuelSelect").value = v.fuel;
-              document.getElementById("vehicleConsInput").value = v.cons;
-              document.getElementById("vehicleTankInput").value = v.tank;
-              vehPop?.classList.remove("open");
-              vehSearch.value = v.name;
-            }
-          }
         });
 
-        document.getElementById("vehicleSelect")?.addEventListener("change", e => {
-          const v = VEHICLE_CATALOG[Number(e.target.value)];
-          if (!v) return;
-          document.getElementById("vehicleNameInput").value = v.name;
-          document.getElementById("vehicleFuelSelect").value = v.fuel;
-          document.getElementById("vehicleConsInput").value = v.cons;
-          document.getElementById("vehicleTankInput").value = v.tank;
-        });
-
-        document.getElementById("saveVehicleBtn")?.addEventListener("click", () => {
-          state.vehicle = {
-            name: document.getElementById("vehicleNameInput").value.trim() || "Vlastní vozidlo",
-            fuel: document.getElementById("vehicleFuelSelect").value === "diesel" ? "diesel" : "n95",
-            consumption: Math.max(2.5, Math.min(20, Number(document.getElementById("vehicleConsInput").value) || 5.8)),
-            tank: Math.max(25, Math.min(120, Number(document.getElementById("vehicleTankInput").value) || 50))
-          };
-          state = dbLayer.save(state);
-          render();
-          populateGarageControls();
-          showToast("Vozidlo uloženo");
-        });
-
-        document.getElementById("addRefuelBtn")?.addEventListener("click", () => {
-          const sid = document.getElementById("refuelStationSelect").value;
-          const st = state.stations.find(s => s.id === sid) || state.stations[0];
-          const liters = Math.max(1, Number(document.getElementById("refuelLitersInput").value) || 40);
-          const price = Math.max(20, Number(document.getElementById("refuelPriceInput").value) || st.n95);
-          state.refuels.unshift({ t: new Date().toISOString(), stationName: st.name, liters, price });
-          state = dbLayer.save(state);
-          populateGarageControls();
-          showToast("Tankování zapsáno");
-        });
-
-        document.getElementById("originSelect")?.addEventListener("change", e => {
-          state.originKey = e.target.value;
-          state.anchorStationId = null;
-          state = dbLayer.save(state);
-          populateGarageControls();
-          render();
-        });
-
-        document.getElementById("launchModeChips")?.addEventListener("click", e => {
-          const b = e.target.closest("[data-launch]");
-          if (!b) return;
-          state.launchMode = b.dataset.launch;
-          state = dbLayer.save(state);
-          populateGarageControls();
-          render();
-        });
+        // Menu & DB management
+        document.getElementById("manageMenuBtn")?.addEventListener("click", () => document.getElementById("manageMenuPanel")?.classList.toggle("open"));
+        document.getElementById("toggleDiagBtn")?.addEventListener("click", () => { const b = document.getElementById("diagBox"); if (b) b.hidden = !b.hidden; });
+        document.getElementById("fuelChips")?.addEventListener("click", e => { const b = e.target.closest("[data-fuel]"); if (!b) return; state.fuelMode = b.dataset.fuel; state = dbLayer.save(state); render(); });
+        document.getElementById("radiusChips")?.addEventListener("click", e => { const b = e.target.closest("[data-radius]"); if (!b) return; state.radiusKm = Number(b.dataset.radius); state = dbLayer.save(state); render(); });
+        document.getElementById("garageRadiusChips")?.addEventListener("click", e => { const b = e.target.closest("[data-radius]"); if (!b) return; state.radiusKm = Number(b.dataset.radius); state = dbLayer.save(state); render(); });
+        document.getElementById("favOnlyChip")?.addEventListener("click", () => { state.regionFilter = state.regionFilter === "fav" ? "all" : "fav"; state = dbLayer.save(state); render(); });
 
         document.getElementById("locateMeBtn")?.addEventListener("click", () => {
           if (!navigator.geolocation) { showToast("GPS není podporováno"); return; }
@@ -1845,132 +2025,250 @@
             state.originKey = "gps";
             state.anchorStationId = null;
             state.customOrigin = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+            if (state.radiusKm === 0) state.radiusKm = 25;
             state = dbLayer.save(state);
             render();
-            showToast("Poloha GPS nastavena");
-          }, () => showToast("Nepodařilo se získat GPS polohu"));
+            showToast("Poloha GPS aktualizována");
+          }, () => showToast("GPS se nepodařilo načíst"));
         });
 
-        // Manage menu & DB actions
-        document.getElementById("manageMenuBtn")?.addEventListener("click", () => document.getElementById("manageMenuPanel")?.classList.toggle("open"));
-        document.getElementById("toggleDiagBtn")?.addEventListener("click", () => { const b = document.getElementById("diagBox"); if (b) b.hidden = !b.hidden; });
-
-        document.getElementById("fuelChips")?.addEventListener("click", e => { const b = e.target.closest("[data-fuel]"); if (!b) return; state.fuelMode = b.dataset.fuel; state = dbLayer.save(state); render(); });
-        document.getElementById("radiusChips")?.addEventListener("click", e => { const b = e.target.closest("[data-radius]"); if (!b) return; state.radiusKm = Number(b.dataset.radius); state = dbLayer.save(state); render(); });
-        document.getElementById("garageRadiusChips")?.addEventListener("click", e => { const b = e.target.closest("[data-radius]"); if (!b) return; state.radiusKm = Number(b.dataset.radius); state = dbLayer.save(state); render(); });
-        document.getElementById("favOnlyChip")?.addEventListener("click", () => { state.regionFilter = state.regionFilter === "fav" ? "all" : "fav"; state = dbLayer.save(state); render(); });
         document.getElementById("clearAnchorBtn")?.addEventListener("click", () => { state.anchorStationId = null; state = dbLayer.save(state); render(); });
 
-        // Detail actions
-        document.getElementById("detailRadiusBtn")?.addEventListener("click", () => {
-          const st = getSelectedStationFromHash();
-          if (!st) return;
-          state.anchorStationId = st.id;
-          state.radiusKm = 25;
-          state = dbLayer.save(state);
-          window.location.hash = "";
-          render();
-          showToast(`Sleduji okolí: ${st.name}`);
-        });
+        // Reset DB
+        document.getElementById("resetDbBtn")?.addEventListener("click", () => document.getElementById("resetModal")?.classList.add("open"));
+        document.getElementById("cancelResetBtn")?.addEventListener("click", () => document.getElementById("resetModal")?.classList.remove("open"));
+        document.getElementById("confirmResetBtn")?.addEventListener("click", () => { state = dbLayer.reset(); document.getElementById("resetModal")?.classList.remove("open"); render(); showToast("DB resetována (56 stanic)"); });
 
-        document.getElementById("detailFavBtn")?.addEventListener("click", () => {
-          const st = getSelectedStationFromHash();
-          if (!st) return;
-          state.favorites = state.favorites.includes(st.id) ? state.favorites.filter(x => x !== st.id) : state.favorites.concat(st.id);
-          state = dbLayer.save(state);
-          renderViews();
-          renderStationList();
-        });
-
-        document.getElementById("sparkRangeChips")?.addEventListener("click", e => {
-          const b = e.target.closest("[data-range]");
-          if (!b) return;
-          state.sparkRange = b.dataset.range;
-          state = dbLayer.save(state);
-          const st = getSelectedStationFromHash();
-          if (st) renderSparkline(st);
-          document.querySelectorAll("#sparkRangeChips .chip").forEach(x => x.classList.toggle("active", x.dataset.range === state.sparkRange));
-        });
-
-        document.getElementById("detourKmInput")?.addEventListener("input", () => {
-          const st = getSelectedStationFromHash();
-          if (st) updateDetourCalc(st);
-        });
-
-        document.getElementById("saveManualN95Btn")?.addEventListener("click", () => {
-          const st = getSelectedStationFromHash();
-          if (!st) return;
-          const nextPrice = Number(document.getElementById("manualN95Input").value);
-          if (!Number.isFinite(nextPrice) || nextPrice < 20 || nextPrice > 70) { showToast("Neplatná cena N95"); return; }
-          st.prevN95 = st.n95;
-          st.n95 = nextPrice;
-          st.updatedAt = new Date().toISOString();
-          st.history.push({ t: st.updatedAt, n95: st.n95, diesel: st.diesel });
-          state = dbLayer.save(state);
-          render();
-          showToast(`Cena N95 uložena: ${formatCzk(st.n95)}`);
-        });
-
-        // Export / Import with diff modal / Rollback / Reset
+        // Export & Import JSON with rollback
         document.getElementById("exportJsonBtn")?.addEventListener("click", () => {
           const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
           const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = "ceny-paliv-mb-v2-10-6.json";
-          a.click();
-          URL.revokeObjectURL(url);
+          const a = document.createElement("a"); a.href = url; a.download = "ceny-paliv-mb-v2-10-6.json"; a.click(); URL.revokeObjectURL(url);
+          showToast("Záloha JSON exportována");
         });
 
         document.getElementById("importJsonBtn")?.addEventListener("click", () => document.getElementById("importFileInput")?.click());
-        document.getElementById("importFileInput")?.addEventListener("change", async e => {
+        document.getElementById("importFileInput")?.addEventListener("change", e => {
           const file = e.target.files && e.target.files[0];
-          e.target.value = "";
           if (!file) return;
-          try {
-            const parsed = JSON.parse(await file.text());
-            pendingImportState = dbLayer.sanitizeState(parsed);
-            const body = document.getElementById("importDiffBody");
-            if (body) {
-              body.innerHTML =
-                `Stanic: <strong>${state.stations.length}</strong> → <strong>${pendingImportState.stations.length}</strong><br>` +
-                `Oblíbených: <strong>${state.favorites.length}</strong> → <strong>${pendingImportState.favorites.length}</strong><br>` +
-                `Záznamů tankování: <strong>${state.refuels.length}</strong> → <strong>${pendingImportState.refuels.length}</strong><br>` +
-                `Vozidlo: <strong>${escapeHtml(pendingImportState.vehicle.name)}</strong>`;
-            }
-            document.getElementById("importDiffModal")?.classList.add("open");
-          } catch (_) {
-            showToast("Neplatný JSON soubor");
-          }
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result || "{}"));
+              pendingImportState = dbLayer.sanitizeState(parsed);
+              setText("importDiffSummary", `Soubor: ${file.name} · Stanic: ${pendingImportState.stations.length} · Vozidlo: ${pendingImportState.vehicle.name}`);
+              document.getElementById("importModal")?.classList.add("open");
+            } catch (_) { showToast("Neplatný JSON soubor"); }
+          };
+          reader.readAsText(file);
+          e.target.value = "";
         });
-
-        document.getElementById("cancelImportBtn")?.addEventListener("click", () => { pendingImportState = null; document.getElementById("importDiffModal")?.classList.remove("open"); });
+        document.getElementById("cancelImportBtn")?.addEventListener("click", () => { pendingImportState = null; document.getElementById("importModal")?.classList.remove("open"); });
         document.getElementById("confirmImportBtn")?.addEventListener("click", () => {
           if (!pendingImportState) return;
           dbLayer.saveRollbackSnapshot(state);
           state = dbLayer.save(pendingImportState);
           pendingImportState = null;
-          document.getElementById("importDiffModal")?.classList.remove("open");
+          document.getElementById("importModal")?.classList.remove("open");
           render();
-          showToast("Import dokončen (lze vrátit 1 krokem)");
+          showToast("Import dokončen (lze vrátit)");
         });
-
         document.getElementById("rollbackBtn")?.addEventListener("click", () => {
           const restored = dbLayer.restoreRollback();
-          if (!restored) { showToast("Není co vrátit"); return; }
-          state = restored;
-          render();
-          showToast("Vrácen stav před posledním importem");
+          if (restored) { state = restored; render(); showToast("Vrácen poslední import"); }
         });
 
-        document.getElementById("resetDbBtn")?.addEventListener("click", () => document.getElementById("resetModal")?.classList.add("open"));
-        document.getElementById("cancelResetBtn")?.addEventListener("click", () => document.getElementById("resetModal")?.classList.remove("open"));
-        document.getElementById("confirmResetBtn")?.addEventListener("click", () => {
-          dbLayer.saveRollbackSnapshot(state);
-          state = dbLayer.reset();
-          document.getElementById("resetModal")?.classList.remove("open");
+        // Add station FAB & auto-profile modal
+        const fabBtn = document.getElementById("addStationFab") || document.getElementById("openAddStationFab");
+        fabBtn?.addEventListener("click", e => {
+          e.preventDefault();
+          e.stopPropagation();
+          openAddStationModal();
+        });
+        document.getElementById("openAddStationMenuBtn")?.addEventListener("click", openAddStationModal);
+        document.getElementById("cancelAddStationBtn")?.addEventListener("click", closeAddStationModal);
+        document.getElementById("addStationModal")?.addEventListener("click", e => { if (e.target.id === "addStationModal") closeAddStationModal(); });
+
+        const newNameEl = document.getElementById("newStationName");
+        const presetsEl = document.getElementById("newStationPresets");
+        newNameEl?.addEventListener("input", () => {
+          applyAutoProfileToModal(false);
+          const q = normText(newNameEl.value);
+          const matches = STATION_PRESETS.filter(p => !q || normText(`${p.name} ${p.city}`).includes(q)).slice(0, 6);
+          if (presetsEl) {
+            presetsEl.innerHTML = matches.map((p, i) => `<button type="button" class="wiki-item" data-preset-idx="${i}"><span><strong>${escapeHtml(p.name)}</strong> <span class="muted">${escapeHtml(p.city)} · ${escapeHtml(p.hours)}</span></span><span class="price-pill">${formatCzk(p.n95)}</span></button>`).join("");
+            presetsEl.classList.add("open");
+          }
+        });
+        presetsEl?.addEventListener("click", e => {
+          const btn = e.target.closest("[data-preset-idx]");
+          if (!btn) return;
+          const p = STATION_PRESETS[Number(btn.dataset.presetIdx)];
+          if (!p) return;
+          document.getElementById("newStationName").value = p.name;
+          document.getElementById("newStationCity").value = p.city;
+          document.getElementById("newStationSource").value = p.sourceKey;
+          document.getElementById("newStationHours").value = p.hours;
+          document.getElementById("newStationCoords").value = `${p.lat}, ${p.lng}`;
+          document.getElementById("newStationN95").value = p.n95.toFixed(1);
+          document.getElementById("newStationDiesel").value = p.diesel.toFixed(1);
+          ["newStationHours", "newStationCoords", "newStationN95", "newStationDiesel"].forEach(id => { document.getElementById(id).dataset.touched = "1"; });
+          presetsEl.classList.remove("open");
+        });
+
+        ["newStationCity", "newStationHours", "newStationCoords", "newStationN95", "newStationDiesel"].forEach(id => {
+          document.getElementById(id)?.addEventListener("input", e => {
+            e.target.dataset.touched = "1";
+            if (id === "newStationCity") applyAutoProfileToModal(false);
+          });
+        });
+
+        document.getElementById("confirmAddStationBtn")?.addEventListener("click", () => {
+          const rawName = (document.getElementById("newStationName")?.value || "").trim();
+          if (!rawName) { showToast("Zadej název benzínky"); return; }
+          const profile = detectStationProfile(rawName, document.getElementById("newStationCity")?.value || "");
+          const coordsRaw = (document.getElementById("newStationCoords")?.value || "").split(",");
+          const lat = Number.isFinite(Number(coordsRaw[0])) ? Number(coordsRaw[0]) : profile.lat;
+          const lng = Number.isFinite(Number(coordsRaw[1])) ? Number(coordsRaw[1]) : profile.lng;
+          const n95 = Number(document.getElementById("newStationN95")?.value) || profile.n95;
+          const diesel = Number(document.getElementById("newStationDiesel")?.value) || profile.diesel;
+          const hours = (document.getElementById("newStationHours")?.value || "").trim() || profile.hours;
+          const sourceKey = document.getElementById("newStationSource")?.value || profile.sourceKey;
+          const city = (document.getElementById("newStationCity")?.value || "").trim() || profile.city;
+
+          const newStation = {
+            id: "custom-" + Date.now().toString(36),
+            name: rawName,
+            city,
+            lat,
+            lng,
+            n95,
+            prevN95: n95,
+            diesel,
+            sourceKey,
+            hours,
+            updatedAt: new Date().toISOString(),
+            history: [{ t: new Date().toISOString(), n95, diesel }]
+          };
+
+          state.stations.unshift(newStation);
+          state = dbLayer.save(state);
+          closeAddStationModal();
           render();
-          showToast("DB resetována na 32 výchozích stanic");
+          showToast(`Přidáno: ${newStation.name}`);
+        });
+
+        // Detail actions
+        document.getElementById("detailFavBtn")?.addEventListener("click", () => {
+          const st = getSelectedStationFromHash();
+          if (!st) return;
+          if (state.favorites.includes(st.id)) state.favorites = state.favorites.filter(x => x !== st.id);
+          else state.favorites.push(st.id);
+          state = dbLayer.save(state);
+          renderViews();
+        });
+
+        document.getElementById("detailRadiusBtn")?.addEventListener("click", () => {
+          const st = getSelectedStationFromHash();
+          if (!st) return;
+          state.anchorStationId = state.anchorStationId === st.id ? null : st.id;
+          if (state.anchorStationId && state.radiusKm === 0) state.radiusKm = 25;
+          state = dbLayer.save(state);
+          renderViews();
+          showToast(state.anchorStationId ? `Sleduji okolí: ${st.name}` : "Sledování okolí zrušeno");
+        });
+
+        document.getElementById("detourPresets")?.addEventListener("click", e => {
+          const b = e.target.closest("[data-detour]");
+          if (!b) return;
+          state.detourKm = Number(b.dataset.detour);
+          state = dbLayer.save(state);
+          renderViews();
+        });
+
+        document.getElementById("detourKmInput")?.addEventListener("input", e => {
+          state.detourKm = Math.max(0, Math.min(200, Number(e.target.value) || 0));
+          state = dbLayer.save(state);
+          renderViews();
+        });
+
+        document.getElementById("saveManualPriceBtn")?.addEventListener("click", () => {
+          const st = getSelectedStationFromHash();
+          if (!st) return;
+          const nextN95 = Number(document.getElementById("manualN95Input")?.value);
+          if (!Number.isFinite(nextN95) || nextN95 < 20 || nextN95 > 60) { showToast("Neplatná cena"); return; }
+          st.prevN95 = st.n95;
+          st.n95 = nextN95;
+          st.updatedAt = new Date().toISOString();
+          st.history = (st.history || []).concat([{ t: st.updatedAt, n95: nextN95, diesel: st.diesel }]).slice(-30);
+          state = dbLayer.save(state);
+          render();
+          showToast("Cena uložena do historie");
+        });
+
+        // Garage actions
+        const vehSearch = document.getElementById("vehicleSearchInput");
+        const vehPop = document.getElementById("vehicleWikiPopover");
+        vehSearch?.addEventListener("input", () => {
+          const q = normText(vehSearch.value);
+          if (!q || !vehPop) { vehPop?.classList.remove("open"); return; }
+          const hits = VEHICLE_CATALOG.map((v, i) => ({ v, i })).filter(({ v }) => normText(`${v[0]} ${v[4]}`).includes(q)).slice(0, 8);
+          vehPop.innerHTML = hits.length
+            ? hits.map(({ v, i }) => `<button type="button" class="wiki-item" data-veh-idx="${i}"><span><strong>${escapeHtml(v[0])}</strong></span><span class="muted">${v[2]} l/100</span></button>`).join("")
+            : `<div class="muted" style="padding:9px;">Žádné vozidlo</div>`;
+          vehPop.classList.add("open");
+        });
+        vehPop?.addEventListener("click", e => {
+          const btn = e.target.closest("[data-veh-idx]");
+          if (!btn) return;
+          const v = VEHICLE_CATALOG[Number(btn.dataset.vehIdx)];
+          if (!v) return;
+          document.getElementById("vehicleNameInput").value = v[0];
+          document.getElementById("vehicleFuelSelect").value = v[1];
+          document.getElementById("vehicleConsInput").value = v[2];
+          document.getElementById("vehicleTankInput").value = v[3];
+          vehPop.classList.remove("open");
+        });
+
+        document.getElementById("saveVehicleBtn")?.addEventListener("click", () => {
+          state.vehicle = {
+            name: (document.getElementById("vehicleNameInput")?.value || "").trim() || state.vehicle.name,
+            fuel: document.getElementById("vehicleFuelSelect")?.value === "diesel" ? "diesel" : "n95",
+            consumption: Math.max(2.5, Math.min(20, Number(document.getElementById("vehicleConsInput")?.value) || 5.8)),
+            tank: Math.max(25, Math.min(120, Number(document.getElementById("vehicleTankInput")?.value) || 50))
+          };
+          state = dbLayer.save(state);
+          renderGarage();
+          renderKpis();
+          showToast("Vozidlo uloženo");
+        });
+
+        document.getElementById("addRefuelBtn")?.addEventListener("click", () => {
+          const liters = Number(document.getElementById("refuelLitersInput")?.value);
+          const price = Number(document.getElementById("refuelPriceInput")?.value);
+          if (!liters || !price) { showToast("Vyplň litry a částku"); return; }
+          state.refuels.unshift({ date: new Date().toLocaleDateString("cs-CZ"), liters, price });
+          state.refuels = state.refuels.slice(0, 20);
+          state = dbLayer.save(state);
+          renderGarage();
+          showToast("Tankování zapsáno");
+        });
+
+        document.getElementById("originChips")?.addEventListener("click", e => {
+          const b = e.target.closest("[data-origin]");
+          if (!b) return;
+          state.originKey = b.dataset.origin;
+          state.anchorStationId = null;
+          state = dbLayer.save(state);
+          render();
+        });
+
+        document.getElementById("launchModeChips")?.addEventListener("click", e => {
+          const b = e.target.closest("[data-lmode]");
+          if (!b) return;
+          state.launchMode = b.dataset.lmode;
+          state = dbLayer.save(state);
+          render();
         });
       }
 
