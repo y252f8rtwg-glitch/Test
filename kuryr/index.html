@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MB DROP // Kurýrní Radar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d0f12;
+      --panel: #151920;
+      --line: #262c36;
+      --accent: #c83e4d;
+      --muted: #8b95a5;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: #eef2f6;
+      min-height: 100vh;
+    }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      font-weight: 700; font-size: 11px; border-radius: 8px;
+      border: 1px solid var(--line); background: #1c212b; color: #eef2f6;
+      cursor: pointer; padding: 6px 10px;
+    }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .chip {
+      font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 8px;
+      border: 1px solid var(--line); background: #141820; color: #b6c0cf;
+      white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { border-color: var(--accent); color: #fff; background: rgba(200, 62, 77, 0.16); }
+    .input {
+      width: 100%; font-size: 14px; padding: 7px 10px; border-radius: 8px;
+      border: 1px solid var(--line); background: #0f1217; color: #eef2f6; outline: none;
+    }
+    .input:focus { border-color: var(--accent); }
+    .tag { font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--line); }
+    .t-alza { border-color: #65a30d; color: #bef264; }
+    .t-zbox { border-color: #dc2626; color: #fca5a5; }
+    .t-ppl  { border-color: #059669; color: #6ee7b7; }
+    .t-gls  { border-color: #2563eb; color: #93c5fd; }
+    .t-bal  { border-color: #d97706; color: #fcd34d; }
+    .t-dpd  { border-color: #e11d48; color: #fda4af; }
+    .nav-btn {
+      flex: 1; padding: 8px 4px; font-size: 10px; font-weight: 700;
+      color: var(--muted); background: transparent; border: none; border-top: 2px solid transparent; cursor: pointer;
+    }
+    .nav-btn.active { color: #fff; border-top-color: var(--accent); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body>
+  <div class="max-w-xl mx-auto px-3 pt-3 pb-20 space-y-2.5">
+    <header class="panel px-3 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-lg border border-[#c83e4d]/60 bg-[#1c1418] flex items-center justify-center font-black text-xs tracking-tighter text-[#f28b96]">MB</div>
+        <div class="min-w-0">
+          <div class="text-xs font-black tracking-wide uppercase">MB DROP // Kurýrní Radar</div>
+          <div id="gps-bar" class="text-[10px] text-[#8b95a5] truncate">GPS: čekám na polohu…</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-gps-live" class="btn text-[10px]">📡 Live</button>
+        <button id="btn-add" class="btn btn-accent text-[10px]">+ Přidat</button>
+      </div>
+    </header>
+
+    <div id="db-alert" class="hidden panel p-2.5 border-rose-500/60 text-xs text-rose-200 flex items-center justify-between gap-2">
+      <span id="db-alert-text">Problém s DB.</span>
+      <button id="btn-fix-db" class="btn btn-accent shrink-0">Opravit DB</button>
+    </div>
+
+    <div class="flex gap-1.5">
+      <input id="search" class="input flex-1" placeholder="Hledat box, pobočku nebo ulici…" />
+      <button id="btn-1km" class="chip active">≤ 1 km</button>
+      <button id="btn-fav" class="chip">★</button>
+    </div>
+
+    <div id="carrier-chips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+    <div id="stats-row" class="text-[11px] text-[#8b95a5] px-0.5"></div>
+
+    <section id="tab-boxes" class="space-y-2"></section>
+    <section id="tab-points" class="hidden space-y-2"></section>
+    <section id="tab-queue" class="hidden space-y-2"></section>
+    <section id="tab-backup" class="hidden panel p-3 space-y-2.5">
+      <div class="text-xs font-bold">Stav databáze</div>
+      <div id="db-status" class="text-[11px] text-[#8b95a5]"></div>
+      <div class="grid grid-cols-3 gap-1.5">
+        <button id="btn-export" class="btn">Export JSON</button>
+        <button id="btn-import" class="btn">Import JSON</button>
+        <button id="btn-reset" class="btn text-rose-300 border-rose-500/40">Reset DB</button>
+      </div>
+      <textarea id="io-area" class="input h-36 text-[11px] font-mono" placeholder="JSON záloha…"></textarea>
+    </section>
+  </div>
+
+  <nav class="fixed bottom-0 left-0 right-0 bg-[#0d0f12]/95 border-t border-[#262c36]">
+    <div class="max-w-xl mx-auto flex">
+      <button class="nav-btn active" data-tab="boxes">📦 Boxy</button>
+      <button class="nav-btn" data-tab="points">🏪 Výdejní místa</button>
+      <button class="nav-btn" data-tab="queue">🎯 Fronta</button>
+      <button class="nav-btn" data-tab="backup">💾 DB</button>
+    </div>
+  </nav>
+
+  <div id="modal" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center p-3 z-50">
+    <div class="panel w-full max-w-sm p-3.5 space-y-2">
+      <div class="flex items-center justify-between">
+        <div class="text-xs font-black">Nový záznam</div>
+        <button id="modal-close" class="btn py-1 px-2">✕</button>
+      </div>
+      <select id="m-kind" class="input text-xs">
+        <option value="boxes">Box (24/7)</option>
+        <option value="points">Výdejní místo</option>
+      </select>
+      <select id="m-carrier" class="input text-xs">
+        <option>Z-BOX</option><option>AlzaBox</option><option>PPL</option><option>GLS</option><option>Balíkovna</option><option>DPD</option>
+      </select>
+      <input id="m-name" class="input text-xs" placeholder="Název" />
+      <input id="m-addr" class="input text-xs" placeholder="Adresa" />
+      <div class="grid grid-cols-2 gap-1.5">
+        <input id="m-lat" class="input text-xs" placeholder="Lat (50.41)" />
+        <input id="m-lng" class="input text-xs" placeholder="Lng (14.90)" />
+      </div>
+      <input id="m-pin" class="input text-xs" placeholder="PIN / poznámka" />
+      <button id="m-save" class="btn btn-accent w-full">Uložit do DB</button>
+    </div>
+  </div>
+
+  <script>
+    const DB_KEY = "mb_drop_v5";
+    const FALLBACK_KEYS = ["mb_drop_v4", "mb_drop_v3", "mb_drop_v2"];
+    const MB_CENTER = { lat: 50.4113, lng: 14.9032 };
+    const CARRIERS = ["ALL", "Z-BOX", "AlzaBox", "PPL", "GLS", "Balíkovna", "DPD"];
+
+    const SEED = {
+      boxes: [
+        { id: "b1", carrier: "Z-BOX", name: "Z-BOX U Kasáren", addr: "U Kasáren 1377, MB III", lat: 50.41133, lng: 14.92028, pin: "" },
+        { id: "b2", carrier: "Z-BOX", name: "Z-BOX 17. listopadu", addr: "17. listopadu 1281, MB II", lat: 50.43238, lng: 14.91150, pin: "" },
+        { id: "b3", carrier: "AlzaBox", name: "AlzaBox Na Radouči", addr: "Na Radouči 1451, MB II", lat: 50.43374, lng: 14.90755, pin: "" },
+        { id: "b4", carrier: "PPL", name: "PPL ParcelBox Čejetičky", addr: "Nádražní 311", lat: 50.40492, lng: 14.89355, pin: "" },
+        { id: "b5", carrier: "PPL", name: "PPL ParcelBox Jičínská", addr: "Jičínská 1486, MB III", lat: 50.41047, lng: 14.92786, pin: "" },
+        { id: "b6", carrier: "GLS", name: "GLS ParcelBox Mládežnická", addr: "Mládežnická 1435, MB II", lat: 50.43255, lng: 14.92209, pin: "" }
+      ],
+      points: [
+        { id: "p1", carrier: "Balíkovna", name: "Balíkovna Bondy", addr: "tř. Václava Klementa 1459", lat: 50.4138, lng: 14.9045, pin: "" },
+        { id: "p2", carrier: "DPD", name: "DPD Pickup Olympia", addr: "Jičínská 1350", lat: 50.4162, lng: 14.9241, pin: "" }
+      ],
+      queue: [],
+      favs: []
+    };
+
+    let db = structuredClone(SEED);
+    let activeTab = "boxes";
+    let carrierFilter = "ALL";
+    let only1km = true;
+    let onlyFav = false;
+    let coords = null;
+    let watchId = null;
+
+    function distKm(a, b) {
+      if (!a || !b || Number.isNaN(a.lat) || Number.isNaN(b.lat)) return null;
+      const toRad = d => (d * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(b.lat - a.lat), dLon = toRad(b.lng - a.lng);
+      const x = Math.sin(dLat/2)**2 + Math.cos(toRad(a.lat))*Math.cos(toRad(b.lat))*Math.sin(dLon/2)**2;
+      return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+    }
+
+    function normalizeDb(raw) {
+      const src = raw && typeof raw === "object" ? raw : {};
+      const cleanList = (arr, kind) => (Array.isArray(arr) ? arr : [])
+        .filter(it => it && typeof it === "object")
+        .map((it, idx) => ({
+          id: String(it.id || `${kind}_${idx}`),
+          carrier: String(it.carrier || "Z-BOX"),
+          name: String(it.name || "Bez názvu"),
+          addr: String(it.addr || it.address || ""),
+          lat: Number.isFinite(Number(it.lat)) ? Number(it.lat) : MB_CENTER.lat,
+          lng: Number.isFinite(Number(it.lng)) ? Number(it.lng) : MB_CENTER.lng,
+          pin: String(it.pin || it.note || "")
+        }));
+      const boxes = cleanList(src.boxes, "b");
+      const points = cleanList(src.points || src.stores, "p");
+      return {
+        boxes: boxes.length ? boxes : structuredClone(SEED.boxes),
+        points: points.length ? points : structuredClone(SEED.points),
+        queue: Array.isArray(src.queue) ? src.queue.map(String) : [],
+        favs: Array.isArray(src.favs) ? src.favs.map(String) : []
+      };
+    }
+
+    function loadDb() {
+      const alertEl = document.getElementById("db-alert");
+      for (const key of [DB_KEY, ...FALLBACK_KEYS]) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) continue;
+          db = normalizeDb(JSON.parse(raw));
+          saveDb();
+          alertEl.classList.add("hidden");
+          return;
+        } catch (e) {
+          document.getElementById("db-alert-text").textContent = `Poškozená DB (${key}), aktivován nouzový seed.`;
+          alertEl.classList.remove("hidden");
+        }
+      }
+      db = structuredClone(SEED);
+      saveDb();
+    }
+
+    function saveDb() {
+      try {
+        localStorage.setItem(DB_KEY, JSON.stringify(db));
+        document.getElementById("db-alert").classList.add("hidden");
+      } catch (e) {
+        document.getElementById("db-alert-text").textContent = "Nelze zapsat do localStorage (anonymní režim / kvóta).";
+        document.getElementById("db-alert").classList.remove("hidden");
+      }
+      updateDbStatus();
+    }
+
+    function updateDbStatus() {
+      document.getElementById("db-status").textContent =
+        `Klíč: ${DB_KEY} • Boxy: ${db.boxes.length} • Výdejní místa: ${db.points.length} • Fronta: ${db.queue.length}`;
+    }
+
+    function tagClass(c) {
+      return ({ "AlzaBox":"t-alza","Z-BOX":"t-zbox","PPL":"t-ppl","GLS":"t-gls","Balíkovna":"t-bal","DPD":"t-dpd" })[c] || "";
+    }
+
+    function renderChips() {
+      const el = document.getElementById("carrier-chips");
+      el.innerHTML = CARRIERS.map(c =>
+        `<button class="chip ${carrierFilter === c ? "active" : ""}" data-c="${c}">${c === "ALL" ? "Vše" : c}</button>`
+      ).join("");
+      el.querySelectorAll("button").forEach(b => b.onclick = () => { carrierFilter = b.dataset.c; renderChips(); render(); });
+    }
+
+    function renderList(kind, targetId) {
+      const q = document.getElementById("search").value.trim().toLowerCase();
+      const base = coords || MB_CENTER;
+      const items = (db[kind] || [])
+        .map(it => ({ ...it, d: distKm(base, it) }))
+        .filter(it => carrierFilter === "ALL" || it.carrier === carrierFilter)
+        .filter(it => !onlyFav || db.favs.includes(it.id))
+        .filter(it => !only1km || !coords || it.d === null || it.d <= 1.0)
+        .filter(it => !q || `${it.name} ${it.addr} ${it.carrier}`.toLowerCase().includes(q))
+        .sort((a, b) => (a.d ?? 999) - (b.d ?? 999));
+
+      document.getElementById("stats-row").textContent =
+        `${items.length} položek • ${coords ? "živá GPS" : "fallback MB"} • ${only1km && coords ? "filtr ≤ 1 km" : "všechny vzdálenosti"}`;
+
+      const el = document.getElementById(targetId);
+      el.innerHTML = items.length ? items.map(it => {
+        const inQ = db.queue.includes(it.id);
+        const isF = db.favs.includes(it.id);
+        const gm = `https://www.google.com/maps/search/?api=1&query=${it.lat},${it.lng}`;
+        return `
+          <div class="panel p-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="tag ${tagClass(it.carrier)}">${it.carrier}</span>
+                <span class="text-xs font-bold truncate">${it.name}</span>
+              </div>
+              <div class="text-[10px] text-[#8b95a5] truncate mt-0.5">${it.addr} ${it.d !== null ? `• ${it.d.toFixed(2)} km` : ""}</div>
+              ${it.pin ? `<div class="text-[10px] text-amber-300 mt-0.5">PIN: ${it.pin}</div>` : ""}
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button class="btn py-1 px-2 text-[10px] ${isF ? "border-amber-400 text-amber-300" : ""}" onclick="toggleFav('${it.id}')">★</button>
+              <button class="btn py-1 px-2 text-[10px] ${inQ ? "btn-accent" : ""}" onclick="toggleQ('${it.id}')">${inQ ? "Ve frontě" : "+ Fronta"}</button>
+              <a class="btn py-1 px-2 text-[10px]" target="_blank" rel="noopener" href="${gm}">GM</a>
+            </div>
+          </div>`;
+      }).join("") : `<div class="panel p-4 text-center text-xs text-[#8b95a5]">Nic neodpovídá filtru (zkus vypnout ≤ 1 km).</div>`;
+    }
+
+    function renderQueue() {
+      const all = [...db.boxes, ...db.points];
+      const base = coords || MB_CENTER;
+      const qItems = db.queue.map(id => all.find(x => x.id === id)).filter(Boolean).map(it => ({ ...it, d: distKm(base, it) }));
+      const el = document.getElementById("tab-queue");
+      const dirUrl = qItems.length
+        ? `https://www.google.com/maps/dir/${coords ? `${coords.lat},${coords.lng}/` : ""}${qItems.map(x => `${x.lat},${x.lng}`).join("/")}`
+        : "";
+      el.innerHTML = `
+        <div class="panel p-2.5 flex items-center justify-between">
+          <span class="text-xs font-bold">Fronta (${qItems.length})</span>
+          <div class="flex gap-1.5">
+            ${dirUrl ? `<a class="btn btn-accent text-[10px]" target="_blank" rel="noopener" href="${dirUrl}">Trasa GM</a>` : ""}
+            <button class="btn text-[10px]" onclick="db.queue=[];saveDb();renderQueue();">Vymazat</button>
+          </div>
+        </div>
+        ${qItems.map((it, i) => `
+          <div class="panel p-2.5 flex items-center justify-between gap-2">
+            <div class="text-xs font-bold truncate">${i + 1}. ${it.name} <span class="text-[10px] text-[#8b95a5]">${it.d !== null ? `(${it.d.toFixed(2)} km)` : ""}</span></div>
+            <button class="btn py-1 px-2 text-[10px]" onclick="toggleQ('${it.id}')">✕</button>
+          </div>
+        `).join("") || `<div class="panel p-4 text-center text-xs text-[#8b95a5]">Fronta je prázdná.</div>`}`;
+    }
+
+    function render() {
+      renderList("boxes", "tab-boxes");
+      renderList("points", "tab-points");
+      renderQueue();
+      updateDbStatus();
+    }
+
+    window.toggleFav = id => { const i = db.favs.indexOf(id); i === -1 ? db.favs.push(id) : db.favs.splice(i, 1); saveDb(); render(); };
+    window.toggleQ = id => { const i = db.queue.indexOf(id); i === -1 ? db.queue.push(id) : db.queue.splice(i, 1); saveDb(); render(); };
+
+    function startWatch() {
+      if (!navigator.geolocation) return;
+      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+      document.getElementById("gps-bar").textContent = "GPS: zaměřuji…";
+      watchId = navigator.geolocation.watchPosition(
+        p => { coords = { lat: p.coords.latitude, lng: p.coords.longitude }; document.getElementById("gps-bar").textContent = `GPS: ${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)} (±${Math.round(p.coords.accuracy)} m)`; render(); },
+        () => { coords = null; document.getElementById("gps-bar").textContent = "GPS: zamítnuto (MB fallback)"; render(); },
+        { enableHighAccuracy: true, maximumAge: 5000 }
+      );
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(b => b.onclick = () => {
+      activeTab = b.dataset.tab;
+      document.querySelectorAll(".nav-btn").forEach(x => x.classList.toggle("active", x === b));
+      ["boxes","points","queue","backup"].forEach(t => document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== activeTab));
+      render();
+    });
+    document.getElementById("search").oninput = render;
+    document.getElementById("btn-1km").onclick = function() { only1km = !only1km; this.classList.toggle("active", only1km); render(); };
+    document.getElementById("btn-fav").onclick = function() { onlyFav = !onlyFav; this.classList.toggle("active", onlyFav); render(); };
+    document.getElementById("btn-gps-live").onclick = startWatch;
+    document.getElementById("btn-add").onclick = () => {
+      if (coords) { document.getElementById("m-lat").value = coords.lat.toFixed(5); document.getElementById("m-lng").value = coords.lng.toFixed(5); }
+      document.getElementById("modal").classList.remove("hidden");
+    };
+    document.getElementById("modal-close").onclick = () => document.getElementById("modal").classList.add("hidden");
+    document.getElementById("m-save").onclick = () => {
+      const kind = document.getElementById("m-kind").value;
+      const name = document.getElementById("m-name").value.trim();
+      if (!name) return;
+      db[kind].unshift({
+        id: `${kind[0]}_${Date.now()}`,
+        carrier: document.getElementById("m-carrier").value,
+        name,
+        addr: document.getElementById("m-addr").value.trim(),
+        lat: Number(document.getElementById("m-lat").value) || (coords?.lat ?? MB_CENTER.lat),
+        lng: Number(document.getElementById("m-lng").value) || (coords?.lng ?? MB_CENTER.lng),
+        pin: document.getElementById("m-pin").value.trim()
+      });
+      saveDb(); document.getElementById("modal").classList.add("hidden"); render();
+    };
+    document.getElementById("btn-export").onclick = () => { document.getElementById("io-area").value = JSON.stringify(db, null, 2); };
+    document.getElementById("btn-import").onclick = () => {
+      try { db = normalizeDb(JSON.parse(document.getElementById("io-area").value)); saveDb(); render(); }
+      catch (e) { alert("Neplatný JSON"); }
+    };
+    const resetDb = () => { db = structuredClone(SEED); saveDb(); render(); };
+    document.getElementById("btn-reset").onclick = resetDb;
+    document.getElementById("btn-fix-db").onclick = resetDb;
+
+    loadDb();
+    renderChips();
+    render();
+    startWatch();
+  </script>
+</body>
+</html>
