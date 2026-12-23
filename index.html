@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Rozcestník</title>
+  <title>NODE // GATE.SYS — Osobní rozcestník</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -38,7 +38,7 @@
       overflow-x: hidden;
     }
 
-    /* Ambient Matrix rain canvas — completely stopped & hidden when unlocked */
+    /* Fixed full-screen Matrix rain canvas — stopped & hidden when unlocked */
     #matrixCanvas {
       position: fixed;
       inset: 0;
@@ -227,7 +227,8 @@
       align-items: center;
     }
 
-    input {
+    input[type="password"],
+    input[type="text"] {
       width: 100%;
       font-size: 16px;
       padding: 12px 76px 12px 14px;
@@ -239,7 +240,8 @@
       transition: border-color 0.2s ease;
     }
 
-    input:focus {
+    input[type="password"]:focus,
+    input[type="text"]:focus {
       border-color: var(--cyan);
     }
 
@@ -410,6 +412,8 @@
       text-decoration: none;
       color: var(--text);
       background: var(--panel);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--line);
       transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
@@ -535,6 +539,7 @@
   </style>
 </head>
 <body>
+  <!-- Matrix background rain canvas -->
   <canvas id="matrixCanvas" aria-hidden="true"></canvas>
 
   <main class="page">
@@ -569,14 +574,14 @@
       </section>
     </div>
 
-    <!-- Unlocked portal -->
+    <!-- Unlocked portal view -->
     <section id="portalView" class="portal-stack is-hidden">
       <div class="card header">
         <div style="display:flex;align-items:center;gap:10px;">
           <span class="led ok" aria-hidden="true"></span>
           <div>
-            <h1 style="font-size:19px;">Rozcestník</h1>
-            <p class="sub" style="margin:0;">Odemčeno pro tuto relaci</p>
+            <h1 style="font-size:19px;">NODE // GATE.SYS</h1>
+            <p class="sub" style="margin:0;">Trvalé přihlášení aktivní na tomto zařízení</p>
           </div>
         </div>
         <button type="button" class="btn-lock" id="lockBtn">Zamknout</button>
@@ -600,7 +605,7 @@
           </div>
         </a>
 
-        <a class="tile alt" href="./hotwheels/" data-module="hotwheels">
+        <a class="tile alt" href="./hotwheels/" data-module="hw">
           <div class="tile-head">
             <span class="tile-icon hw" aria-hidden="true">
               <span class="hw-mark">HW</span>
@@ -609,7 +614,7 @@
           </div>
           <span class="tile-desc">Wishlist, nálezy a evidence sbírky.</span>
           <div class="tile-meta">
-            <span id="metaHotwheels">Zatím neotevřeno</span>
+            <span id="metaHw">Zatím neotevřeno</span>
             <span class="tile-cta">Otevřít →</span>
           </div>
         </a>
@@ -621,11 +626,17 @@
     (function () {
       "use strict";
 
-      // Client-side convenience gate for static hosting (not high security)
+      // Request persistent browser storage on startup when supported
+      if (navigator.storage && typeof navigator.storage.persist === "function") {
+        navigator.storage.persist().catch(() => {});
+      }
+
+      // Permanent login persistence in localStorage (no expiration)
       const PASS = "kojot";
-      const AUTH_KEY = "portal_session_kojot_v1";
-      const DECODED_KEY = "portal_decoded_once_v1";
-      const LAST_OPEN_PREFIX = "portal_last_open_";
+      const AUTH_KEY = "portal_auth_kojot_v1";
+      const SESSION_DECODED_KEY = "portal_decoded_once_v1";
+      const LAST_OPEN_PALIVA_KEY = "portal_last_open_paliva";
+      const LAST_OPEN_HW_KEY = "portal_last_open_hw";
       const NEO_THRESHOLD = 5;
       let failCount = 0;
 
@@ -649,33 +660,53 @@
       const decodeBarFill = document.getElementById("decodeBarFill");
       const skipBtn = document.getElementById("skipBtn");
       const metaPaliva = document.getElementById("metaPaliva");
-      const metaHotwheels = document.getElementById("metaHotwheels");
+      const metaHw = document.getElementById("metaHw");
 
       const reducedMotion = Boolean(
         window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
       );
 
-      // Safe storage helpers
-      function safeGetSession(key) {
-        try { return window.sessionStorage.getItem(key); } catch (_) { return null; }
-      }
-
-      function safeSetSession(key, value) {
-        try {
-          if (value === null) window.sessionStorage.removeItem(key);
-          else window.sessionStorage.setItem(key, value);
-        } catch (_) {}
-      }
-
-      function safeGetLocal(key) {
+      // Safe localStorage helpers
+      function readLocal(key) {
         try { return window.localStorage.getItem(key); } catch (_) { return null; }
       }
 
-      function safeSetLocal(key, value) {
-        try { window.localStorage.setItem(key, value); } catch (_) {}
+      function writeLocal(key, value) {
+        try {
+          if (value === null) window.localStorage.removeItem(key);
+          else window.localStorage.setItem(key, value);
+        } catch (_) {}
       }
 
-      // Localized Czech date without dashes + humorous time-of-day greeting
+      function readAuth() {
+        try {
+          const raw = readLocal(AUTH_KEY);
+          if (!raw) return false;
+          if (raw === "1" || raw === "true") return true;
+          const parsed = JSON.parse(raw);
+          return Boolean(parsed && parsed.ok === true);
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function writeAuth(unlocked) {
+        if (unlocked) {
+          writeLocal(AUTH_KEY, JSON.stringify({ ok: true, savedAt: Date.now() }));
+        } else {
+          writeLocal(AUTH_KEY, null);
+        }
+      }
+
+      function hasDecodedThisSession() {
+        try { return window.sessionStorage.getItem(SESSION_DECODED_KEY) === "1"; } catch (_) { return false; }
+      }
+
+      function markDecodedThisSession() {
+        try { window.sessionStorage.setItem(SESSION_DECODED_KEY, "1"); } catch (_) {}
+      }
+
+      // Czech date pill without dash and time-based greeting
       const now = new Date();
       const hour = now.getHours();
       datePill.textContent = now
@@ -775,7 +806,7 @@
           rainBoostFactor = 1;
           if (canvas) canvas.classList.remove("overdrive");
           lockCard.classList.remove("neo-alert");
-          if (!isUnlocked()) lockLed.className = "led";
+          if (!readAuth()) lockLed.className = "led";
         }, 2200);
       }
 
@@ -810,11 +841,7 @@
         activeScrambleRaf = window.requestAnimationFrame(frame);
       }
 
-      function isUnlocked() {
-        return safeGetSession(AUTH_KEY) === "1";
-      }
-
-      // Format last-opened timestamp nicely in Czech
+      // Last opened timestamp formatting for module cards
       function formatLastOpen(iso) {
         if (!iso) return "Zatím neotevřeno";
         const d = new Date(iso);
@@ -831,17 +858,16 @@
       }
 
       function refreshModuleMeta() {
-        metaPaliva.textContent = formatLastOpen(safeGetLocal(LAST_OPEN_PREFIX + "paliva"));
-        metaHotwheels.textContent = formatLastOpen(safeGetLocal(LAST_OPEN_PREFIX + "hotwheels"));
+        metaPaliva.textContent = formatLastOpen(readLocal(LAST_OPEN_PALIVA_KEY));
+        metaHw.textContent = formatLastOpen(readLocal(LAST_OPEN_HW_KEY));
       }
 
       document.querySelectorAll(".tile[data-module]").forEach((tile) => {
         tile.addEventListener("click", () => {
           const mod = tile.getAttribute("data-module");
-          if (mod) {
-            safeSetLocal(LAST_OPEN_PREFIX + mod, new Date().toISOString());
-            refreshModuleMeta();
-          }
+          const key = mod === "paliva" ? LAST_OPEN_PALIVA_KEY : LAST_OPEN_HW_KEY;
+          writeLocal(key, new Date().toISOString());
+          refreshModuleMeta();
         });
       });
 
@@ -869,7 +895,7 @@
         }
       }
 
-      // Reliable shake on #lockWrap using double rAF + reflow + animationend cleanup
+      // Reliable shake on #lockWrap via double rAF + reflow + animationend cleanup
       let shakeTimer = null;
       let shakeRafOuter = null;
       let shakeRafInner = null;
@@ -880,7 +906,7 @@
         if (shakeRafInner) { window.cancelAnimationFrame(shakeRafInner); shakeRafInner = null; }
         lockWrap.classList.remove("shake");
         lockCard.classList.remove("error-flash");
-        if (!isUnlocked() && !lockCard.classList.contains("neo-alert")) {
+        if (!readAuth() && !lockCard.classList.contains("neo-alert")) {
           lockLed.className = "led";
         }
       }
@@ -925,6 +951,7 @@
 
       let decodeTimeout = null;
       let decodeInterval = null;
+
       function stopDecodeSequence() {
         if (decodeTimeout) { window.clearTimeout(decodeTimeout); decodeTimeout = null; }
         if (decodeInterval) { window.clearInterval(decodeInterval); decodeInterval = null; }
@@ -938,8 +965,8 @@
         decodeBarFill.style.width = "100%";
         unlockBtn.disabled = false;
         msgBox.textContent = "";
-        safeSetSession(AUTH_KEY, "1");
-        safeSetSession(DECODED_KEY, "1");
+        markDecodedThisSession();
+        writeAuth(true);
         setState(true);
       }
 
@@ -966,16 +993,15 @@
           failCount = 0;
           passInput.value = "";
           msgBox.className = "msg ok";
+          msgBox.textContent = "Klíč přijat, rozkódovávám…";
           lockLed.className = "led ok";
+          unlockBtn.disabled = true;
 
-          const alreadyDecoded = safeGetSession(DECODED_KEY) === "1";
-          if (alreadyDecoded || reducedMotion) {
+          if (reducedMotion || hasDecodedThisSession()) {
             finishUnlock();
             return;
           }
 
-          msgBox.textContent = "Klíč přijat…";
-          unlockBtn.disabled = true;
           rainBoostFactor = 1.6;
           if (canvas) canvas.classList.add("overdrive");
           startFastDecode();
@@ -1003,7 +1029,7 @@
         clearShakeState();
         failCount = 0;
         decodeBarFill.style.width = "0%";
-        safeSetSession(AUTH_KEY, null);
+        writeAuth(false);
         passInput.value = "";
         passInput.type = "password";
         toggleBtn.textContent = "Ukázat";
@@ -1013,7 +1039,8 @@
         setState(false);
       });
 
-      setState(isUnlocked());
+      // Initialize view based on permanent localStorage auth
+      setState(readAuth());
       window.addEventListener("beforeunload", () => {
         stopRain();
         stopDecodeSequence();
