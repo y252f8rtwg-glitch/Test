@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rozcestník</title>
+  <style>
+    :root {
+      --bg: #080711;
+      --panel: #100f1f;
+      --line: rgba(255, 255, 255, 0.12);
+      --text: #f3f5ff;
+      --muted: #9fa6c7;
+      --electric: #78faae;
+      --cyan: #00f0ff;
+      --rose: #ff5c8a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      font-family: Inter, system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.14), transparent 36%),
+        radial-gradient(circle at 85% 15%, rgba(0, 240, 255, 0.12), transparent 34%),
+        var(--bg);
+    }
+    .wrap {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    h1 { margin: 0; font-size: 22px; font-weight: 800; }
+    p { margin: 0; color: var(--muted); font-size: 13px; }
+    .lock-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 20px;
+      border-radius: 16px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    input {
+      flex: 1 1 200px;
+      font-size: 16px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      outline: none;
+    }
+    input:focus { border-color: var(--cyan); }
+    button {
+      padding: 10px 14px;
+      border-radius: 11px;
+      border: 1px solid rgba(120, 250, 174, 0.45);
+      background: rgba(120, 250, 174, 0.14);
+      color: var(--electric);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      border-color: var(--line);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      font-size: 12px;
+      padding: 7px 11px;
+    }
+    .err { color: var(--rose); font-size: 12.5px; min-height: 18px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .tile {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 18px;
+      border-radius: 16px;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--panel);
+      border: 1px solid var(--line);
+    }
+    .tile:hover { border-color: var(--electric); }
+    .tile strong { font-size: 16px; color: var(--electric); }
+    .tile.alt:hover { border-color: var(--cyan); }
+    .tile.alt strong { color: #82f8ff; }
+    .go { margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--text); }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Rozcestník</h1>
+        <p id="subtitle">Zadej heslo pro zobrazení odkazů.</p>
+      </div>
+      <button type="button" class="btn-ghost" id="lockBtn" hidden>Zamknout</button>
+    </div>
+
+    <form class="lock-box" id="lockForm">
+      <div class="row">
+        <input type="password" id="passInput" placeholder="Heslo" autocomplete="current-password" required />
+        <button type="submit">Odemknout</button>
+      </div>
+      <div class="err" id="errMsg"></div>
+    </form>
+
+    <div class="grid" id="linksGrid" hidden>
+      <a class="tile" href="./paliva/">
+        <strong>Paliva MB</strong>
+        <span>Ceny paliv, garáž, rozjezd a úspory.</span>
+        <span class="go">Otevřít →</span>
+      </a>
+      <a class="tile alt" href="./hotwheels/">
+        <strong>Druhý web</strong>
+        <span>Wishlist, nálezy nebo jiný nástroj.</span>
+        <span class="go">Otevřít →</span>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const PASS_HASH = "e7a138a7c772e20461a3f292062d260890c14f9033bc2e5646f3d0b247b0589b"; // sha256("kojot")
+      const AUTH_KEY = "rozcestnik_auth_v1";
+
+      const form = document.getElementById("lockForm");
+      const input = document.getElementById("passInput");
+      const errMsg = document.getElementById("errMsg");
+      const grid = document.getElementById("linksGrid");
+      const lockBtn = document.getElementById("lockBtn");
+      const subtitle = document.getElementById("subtitle");
+
+      async function sha256Hex(str) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+
+      function setUnlocked(unlocked) {
+        form.hidden = unlocked;
+        grid.hidden = !unlocked;
+        lockBtn.hidden = !unlocked;
+        subtitle.textContent = unlocked
+          ? "Vyber aplikaci, kterou chceš otevřít."
+          : "Zadej heslo pro zobrazení odkazů.";
+      }
+
+      if (sessionStorage.getItem(AUTH_KEY) === PASS_HASH) {
+        setUnlocked(true);
+      }
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        errMsg.textContent = "";
+        const digest = await sha256Hex(input.value);
+        if (digest === PASS_HASH) {
+          sessionStorage.setItem(AUTH_KEY, PASS_HASH);
+          input.value = "";
+          setUnlocked(true);
+        } else {
+          errMsg.textContent = "Špatné heslo.";
+        }
+      });
+
+      lockBtn.addEventListener("click", () => {
+        sessionStorage.removeItem(AUTH_KEY);
+        setUnlocked(false);
+        input.focus();
+      });
+    })();
+  </script>
+</body>
+</html>
