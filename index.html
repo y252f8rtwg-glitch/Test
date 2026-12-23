@@ -50,9 +50,7 @@
       transition: opacity 0.35s ease;
     }
 
-    #matrixCanvas.is-stopped {
-      opacity: 0;
-    }
+    #matrixCanvas.is-stopped { opacity: 0; }
 
     #matrixCanvas.overdrive {
       opacity: 0.65;
@@ -241,9 +239,7 @@
     }
 
     input[type="password"]:focus,
-    input[type="text"]:focus {
-      border-color: var(--cyan);
-    }
+    input[type="text"]:focus { border-color: var(--cyan); }
 
     .toggle-btn {
       position: absolute;
@@ -296,9 +292,7 @@
       cursor: pointer;
     }
 
-    .btn-lock:hover {
-      background: rgba(255, 92, 138, 0.2);
-    }
+    .btn-lock:hover { background: rgba(255, 92, 138, 0.2); }
 
     .msg {
       min-height: 18px;
@@ -308,13 +302,8 @@
       line-height: 1.4;
     }
 
-    .msg.ok {
-      color: var(--electric);
-    }
-
-    .msg.neo {
-      color: #82f8ff;
-    }
+    .msg.ok { color: var(--electric); }
+    .msg.neo { color: #82f8ff; }
 
     /* Fast Matrix decode box with safe flex-wrap for Skip button */
     .decode-box {
@@ -363,9 +352,7 @@
       cursor: pointer;
     }
 
-    #skipBtn:hover {
-      background: rgba(0, 240, 255, 0.22);
-    }
+    #skipBtn:hover { background: rgba(0, 240, 255, 0.22); }
 
     .decode-bar {
       width: 100%;
@@ -428,6 +415,57 @@
       display: flex;
       align-items: center;
       gap: 12px;
+    }
+
+    .tile-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    /* Blinking green NEW UPDATE pill per module */
+    .update-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--electric);
+      background: rgba(120, 250, 174, 0.14);
+      border: 1px solid rgba(120, 250, 174, 0.55);
+      box-shadow: 0 0 12px rgba(120, 250, 174, 0.25);
+      pointer-events: none;
+    }
+
+    .update-pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--electric);
+      box-shadow: 0 0 8px rgba(120, 250, 174, 0.95);
+    }
+
+    .update-pill.is-update {
+      display: inline-flex;
+      animation: newUpdateBlink 1.05s ease-in-out infinite;
+    }
+
+    @keyframes newUpdateBlink {
+      0%, 100% {
+        opacity: 1;
+        box-shadow: 0 0 14px rgba(120, 250, 174, 0.55);
+      }
+      50% {
+        opacity: 0.25;
+        box-shadow: 0 0 2px rgba(120, 250, 174, 0.1);
+      }
     }
 
     .tile-icon {
@@ -517,24 +555,20 @@
     }
 
     .tile.alt strong,
-    .tile.alt .tile-cta {
-      color: #82f8ff;
-    }
+    .tile.alt .tile-cta { color: #82f8ff; }
 
-    .is-hidden {
-      display: none !important;
-    }
+    .is-hidden { display: none !important; }
 
     @media (prefers-reduced-motion: reduce) {
       .led,
+      .update-pill.is-update,
       .lock-wrap.shake,
       .card.neo-alert {
         animation: none !important;
       }
 
-      #matrixCanvas {
-        opacity: 0 !important;
-      }
+      .update-pill.is-update { opacity: 1; }
+      #matrixCanvas { opacity: 0 !important; }
     }
   </style>
 </head>
@@ -596,11 +630,14 @@
                 <path d="M9.3 15.2C9.55 16.95 10.8 18.15 12.45 18.35" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
               </svg>
             </span>
-            <strong>Paliva MB</strong>
+            <div class="tile-title-row">
+              <strong>Paliva MB</strong>
+              <span class="update-pill" id="badgePaliva" aria-live="polite">NEW UPDATE</span>
+            </div>
           </div>
           <span class="tile-desc">Ceny paliv, garáž, rozjezd a úspory.</span>
           <div class="tile-meta">
-            <span id="metaPaliva">Zatím neotevřeno</span>
+            <span id="metaPaliva">Last update: zatím neotevřeno</span>
             <span class="tile-cta">Otevřít →</span>
           </div>
         </a>
@@ -610,11 +647,14 @@
             <span class="tile-icon hw" aria-hidden="true">
               <span class="hw-mark">HW</span>
             </span>
-            <strong>Hot Wheels</strong>
+            <div class="tile-title-row">
+              <strong>Hot Wheels</strong>
+              <span class="update-pill" id="badgeHw" aria-live="polite">NEW UPDATE</span>
+            </div>
           </div>
           <span class="tile-desc">Wishlist, nálezy a evidence sbírky.</span>
           <div class="tile-meta">
-            <span id="metaHw">Zatím neotevřeno</span>
+            <span id="metaHw">Last update: zatím neotevřeno</span>
             <span class="tile-cta">Otevřít →</span>
           </div>
         </a>
@@ -635,10 +675,26 @@
       const PASS = "kojot";
       const AUTH_KEY = "portal_auth_kojot_v1";
       const SESSION_DECODED_KEY = "portal_decoded_once_v1";
-      const LAST_OPEN_PALIVA_KEY = "portal_last_open_paliva";
-      const LAST_OPEN_HW_KEY = "portal_last_open_hw";
       const NEO_THRESHOLD = 5;
       let failCount = 0;
+
+      // Separate per-module last-open keys and blinking NEW UPDATE badges
+      const MODULES = {
+        paliva: {
+          label: "Paliva MB",
+          lastOpenKey: "portal_last_open_paliva",
+          updateKey: "portal_has_update_paliva",
+          el: document.getElementById("metaPaliva"),
+          badge: document.getElementById("badgePaliva")
+        },
+        hw: {
+          label: "Hot Wheels",
+          lastOpenKey: "portal_last_open_hw",
+          updateKey: "portal_has_update_hw",
+          el: document.getElementById("metaHw"),
+          badge: document.getElementById("badgeHw")
+        }
+      };
 
       const canvas = document.getElementById("matrixCanvas");
       const lockWrap = document.getElementById("lockWrap");
@@ -659,8 +715,6 @@
       const decodeText = document.getElementById("decodeText");
       const decodeBarFill = document.getElementById("decodeBarFill");
       const skipBtn = document.getElementById("skipBtn");
-      const metaPaliva = document.getElementById("metaPaliva");
-      const metaHw = document.getElementById("metaHw");
 
       const reducedMotion = Boolean(
         window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -799,9 +853,7 @@
         lockCard.classList.add("neo-alert");
         lockLed.className = "led neo";
         rainBoostFactor = 2.5;
-        if (canvas && !reducedMotion) {
-          canvas.classList.add("overdrive");
-        }
+        if (canvas && !reducedMotion) canvas.classList.add("overdrive");
         neoBoostTimeout = window.setTimeout(() => {
           rainBoostFactor = 1;
           if (canvas) canvas.classList.remove("overdrive");
@@ -841,34 +893,85 @@
         activeScrambleRaf = window.requestAnimationFrame(frame);
       }
 
-      // Last opened timestamp formatting for module cards
-      function formatLastOpen(iso) {
-        if (!iso) return "Zatím neotevřeno";
+      // Per-module last update timestamp formatting and NEW UPDATE badge rendering
+      function formatLastUpdate(iso) {
+        if (!iso) return "Last update: zatím neotevřeno";
         const d = new Date(iso);
-        if (Number.isNaN(d.getTime())) return "Zatím neotevřeno";
+        if (Number.isNaN(d.getTime())) return "Last update: zatím neotevřeno";
         const nowDate = new Date();
         const sameDay =
           d.getFullYear() === nowDate.getFullYear() &&
           d.getMonth() === nowDate.getMonth() &&
           d.getDate() === nowDate.getDate();
         const timeStr = d.toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" });
-        if (sameDay) return `Naposledy: dnes ${timeStr}`;
+        if (sameDay) return `Last update: dnes ${timeStr}`;
         const dateStr = d.toLocaleDateString("cs-CZ", { day: "numeric", month: "numeric" });
-        return `Naposledy: ${dateStr} ${timeStr}`;
+        return `Last update: ${dateStr} ${timeStr}`;
       }
 
-      function refreshModuleMeta() {
-        metaPaliva.textContent = formatLastOpen(readLocal(LAST_OPEN_PALIVA_KEY));
-        metaHw.textContent = formatLastOpen(readLocal(LAST_OPEN_HW_KEY));
+      function renderModuleLastUpdate(modName) {
+        const mod = MODULES[modName];
+        if (!mod || !mod.el) return;
+        mod.el.textContent = formatLastUpdate(readLocal(mod.lastOpenKey));
       }
+
+      function renderModuleUpdateBadge(modName) {
+        const mod = MODULES[modName];
+        if (!mod || !mod.badge) return;
+        const hasUpdate = readLocal(mod.updateKey) === "1";
+        mod.badge.classList.toggle("is-update", hasUpdate);
+      }
+
+      function setModuleUpdate(modName, active) {
+        const mod = MODULES[modName];
+        if (!mod) return;
+        writeLocal(mod.updateKey, active ? "1" : null);
+        renderModuleUpdateBadge(modName);
+      }
+
+      function refreshAllModules() {
+        Object.keys(MODULES).forEach((modName) => {
+          renderModuleLastUpdate(modName);
+          renderModuleUpdateBadge(modName);
+        });
+      }
+
+      function recordModuleOpen(modName) {
+        const mod = MODULES[modName];
+        if (!mod) return;
+        writeLocal(mod.lastOpenKey, new Date().toISOString());
+        setModuleUpdate(modName, false);
+        renderModuleLastUpdate(modName);
+      }
+
+      // Minimal subpage/console helper API for module update flags
+      window.gateSysUpdates = {
+        set: setModuleUpdate,
+        clear: function (modName) {
+          if (modName === "all") {
+            setModuleUpdate("paliva", false);
+            setModuleUpdate("hw", false);
+            return;
+          }
+          setModuleUpdate(modName, false);
+        }
+      };
 
       document.querySelectorAll(".tile[data-module]").forEach((tile) => {
-        tile.addEventListener("click", () => {
-          const mod = tile.getAttribute("data-module");
-          const key = mod === "paliva" ? LAST_OPEN_PALIVA_KEY : LAST_OPEN_HW_KEY;
-          writeLocal(key, new Date().toISOString());
-          refreshModuleMeta();
-        });
+        const modName = tile.getAttribute("data-module");
+        tile.addEventListener("pointerdown", () => recordModuleOpen(modName), { passive: true });
+        tile.addEventListener("click", () => recordModuleOpen(modName));
+      });
+
+      window.addEventListener("pageshow", () => {
+        if (readAuth()) refreshAllModules();
+      });
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === MODULES.paliva.lastOpenKey) renderModuleLastUpdate("paliva");
+        if (e.key === MODULES.hw.lastOpenKey) renderModuleLastUpdate("hw");
+        if (e.key === MODULES.paliva.updateKey) renderModuleUpdateBadge("paliva");
+        if (e.key === MODULES.hw.updateKey) renderModuleUpdateBadge("hw");
       });
 
       function focusPassword() {
@@ -887,7 +990,7 @@
 
         if (unlocked) {
           stopRain();
-          refreshModuleMeta();
+          refreshAllModules();
         } else {
           startRain();
           scrambleText(matrixLine, "NODE // GATE.SYS", 700);
