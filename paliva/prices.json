@@ -1,0 +1,31 @@
+{
+  "updatedAt": "2026-12-27T19:00:00Z",
+  "source": "Paliva MB Feed (startovní data)",
+  "stations": {
+    "ono-sukorady": {
+      "n95": 35.9,
+      "diesel": 36.5,
+      "source": "Tank ONO"
+    },
+    "eurooil-mb-prazska": {
+      "n95": 37.8,
+      "diesel": 37.9,
+      "source": "mBenzin.cz"
+    },
+    "orlen-mb-jicin": {
+      "n95": 38.4,
+      "diesel": 38.6,
+      "source": "mBenzin.cz"
+    },
+    "mol-kosmonosy": {
+      "n95": 38.2,
+      "diesel": 38.4,
+      "source": "mBenzin.cz"
+    },
+    "prim-mb-repov": {
+      "n95": 36.9,
+      "diesel": 37.2,
+      "source": "mBenzin.cz"
+    }
+  }
+}
