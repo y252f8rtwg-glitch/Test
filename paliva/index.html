@@ -1,0 +1,1378 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Paliva MB v2.11.1</title>
+  <meta name="theme-color" content="#0b0e14" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #131722;
+      --card-2: #181d2a;
+      --line: #232b3b;
+      --text: #eef2f7;
+      --muted: #8f9bb0;
+
+      --accent: #10b981;
+      --good: #10b981;
+      --good-bg: rgba(16, 185, 129, 0.14);
+      --good-line: rgba(16, 185, 129, 0.45);
+      --good-text: #34d399;
+
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-line: rgba(245, 158, 11, 0.52);
+      --warn-text: #fbbf24;
+
+      --ext: #38bdf8;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding: 12px 12px 92px;
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    /* Sticky Topbar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(19, 23, 34, 0.92);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 10px 12px;
+      position: sticky;
+      top: 8px;
+      z-index: 40;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: none;
+      border: 0;
+      color: var(--text);
+      cursor: pointer;
+      padding: 0;
+      text-align: left;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Anchored Manage Dropdown */
+    .manage-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    #manageMenu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      left: auto;
+      min-width: 225px;
+      max-width: calc(100vw - 24px);
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 6px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+      z-index: 999;
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    #manageMenu.open {
+      display: flex;
+    }
+
+    #manageMenu button {
+      text-align: left;
+      background: transparent;
+      border: 0;
+      color: var(--text);
+      padding: 9px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    #manageMenu button:hover {
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--good-text);
+    }
+
+    /* Buttons */
+    .btn {
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:hover {
+      border-color: #364156;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #062016;
+      font-weight: 700;
+    }
+
+    .btn.good {
+      background: var(--good-bg);
+      border-color: var(--good-line);
+      color: var(--good-text);
+    }
+
+    /* Nearby 1 km Banner */
+    #nearbyBanner {
+      margin-top: 10px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(24, 29, 42, 0.9));
+      border: 1px solid var(--good-line);
+      border-radius: 15px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    #nearbyBanner[hidden] {
+      display: none !important;
+    }
+
+    #nearbyBanner strong {
+      font-size: 13.5px;
+      color: var(--good-text);
+    }
+
+    #nearbyBanner small {
+      color: var(--muted);
+      display: block;
+      font-size: 11.5px;
+      margin-top: 2px;
+    }
+
+    /* Four Clickable KPI Cards */
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .kpis {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 12px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .kpi:hover {
+      border-color: #364156;
+      background: var(--card-2);
+    }
+
+    .kpi.is-active {
+      border-color: var(--warn-line);
+      background: var(--warn-bg);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .kpi-val {
+      font-size: 18px;
+      font-weight: 800;
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Controls Bar */
+    .controls {
+      margin-top: 10px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 8px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    select, input {
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-size: 12.5px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--good-line);
+    }
+
+    /* Compact Scrollable Station List */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 12px 2px 6px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    #stationList {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 3px;
+    }
+
+    #stationList::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    #stationList::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    #stationList::-webkit-scrollbar-thumb {
+      background: var(--line);
+      border-radius: 999px;
+    }
+
+    .station-row {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+    }
+
+    .station-row:hover {
+      background: var(--card-2);
+      border-color: #364156;
+    }
+
+    .station-row:active {
+      transform: scale(0.992);
+    }
+
+    .station-row.is-best {
+      border-color: var(--good-line);
+      box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.12);
+    }
+
+    .station-row.is-up {
+      border-color: var(--warn-line);
+    }
+
+    .station-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .station-title-line {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .station-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--good-text);
+      flex-shrink: 0;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.45);
+    }
+
+    .station-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fav-star {
+      color: var(--ext);
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .station-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      padding-left: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .station-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .price-pill {
+      background: var(--good-bg);
+      border: 1px solid var(--good-line);
+      color: var(--good-text);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .station-row.is-up .price-pill {
+      background: var(--warn-bg);
+      border-color: var(--warn-line);
+      color: var(--warn-text);
+    }
+
+    .source-badge {
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      color: #cbd5e1;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .ext-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      color: var(--ext);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .ext-btn:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    @media (max-width: 420px) {
+      .source-badge {
+        display: none;
+      }
+      .station-row {
+        padding: 9px 10px;
+      }
+      .price-pill {
+        padding: 4px 8px;
+        font-size: 12px;
+      }
+    }
+
+    /* Floating Action Button */
+    #addStationFab {
+      position: fixed;
+      right: 18px;
+      bottom: 20px;
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: var(--accent);
+      color: #062016;
+      border: 0;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(16, 185, 129, 0.32);
+      z-index: 60;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    #addStationFab:hover {
+      filter: brightness(1.08);
+    }
+
+    #addStationFab:active {
+      transform: scale(0.94);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 14, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1200;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .modal-head strong {
+      font-size: 16px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      color: var(--text);
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      display: none;
+      z-index: 1500;
+      white-space: nowrap;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .toast.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Sticky Topbar -->
+    <header class="topbar">
+      <button id="brandRefreshBtn" class="brand" type="button" title="Klikni pro ruční aktualizaci cen">
+        <svg width="24" height="28" viewBox="0 0 24 28" aria-hidden="true">
+          <defs>
+            <clipPath id="dropClip">
+              <path d="M12 2C12 2 3 12 3 18.2C3 23.1 7 27 12 27C17 27 21 23.1 21 18.2C21 12 12 2 12 2Z" />
+            </clipPath>
+          </defs>
+          <path d="M12 2C12 2 3 12 3 18.2C3 23.1 7 27 12 27C17 27 21 23.1 21 18.2C21 12 12 2 12 2Z"
+            fill="#181d2a" stroke="#10b981" stroke-width="1.6" />
+          <g clip-path="url(#dropClip)">
+            <rect id="dropFillRect" x="0" y="6" width="24" height="22" fill="#10b981"></rect>
+          </g>
+        </svg>
+        <div>
+          <div class="brand-title">Paliva MB</div>
+          <div class="brand-sub" id="overviewFreshText">v2.11.1 · lokální DB</div>
+        </div>
+      </button>
+
+      <div class="top-actions">
+        <button id="refreshPricesBtn" class="btn good" type="button" title="Ručně stáhnout aktuální ceny">↻ Ceny</button>
+        <button id="gpsBtn" class="btn primary" type="button">📍 GPS</button>
+        <div class="manage-wrap">
+          <button id="manageToggleBtn" class="btn" type="button" aria-expanded="false" aria-controls="manageMenu">Správa ▾</button>
+          <div id="manageMenu" role="menu">
+            <button id="menuFetchPrices" type="button">↻ Stáhnout prices.json (ihned)</button>
+            <button id="menuCheckVersion" type="button">⟳ Zkontrolovat version.json</button>
+            <button id="menuResetDemo" type="button">↺ Obnovit výchozí data</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Nearby 1 km Banner -->
+    <div id="nearbyBanner" hidden>
+      <div>
+        <strong id="nearbyTitle">Nejbližší benzinka do 1 km</strong>
+        <small id="nearbyMeta"></small>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button id="nearbyDetailBtn" class="btn" type="button">Detail</button>
+        <a id="nearbyMapLink" class="btn good" href="#" target="_blank" rel="noopener noreferrer">Mapy ↗</a>
+      </div>
+    </div>
+
+    <!-- 4 Clickable KPI Cards -->
+    <section class="kpis">
+      <button class="kpi" id="kpiCheapest" type="button">
+        <div class="kpi-label">Nejlevnější N95</div>
+        <div class="kpi-val" id="kpiCheapestVal" style="color: var(--good-text);">--</div>
+        <div class="kpi-sub" id="kpiCheapestSub">--</div>
+      </button>
+      <button class="kpi" id="kpiAvg" type="button">
+        <div class="kpi-label">Průměr oblasti</div>
+        <div class="kpi-val" id="kpiAvgVal">--</div>
+        <div class="kpi-sub">N95 (okruh MB)</div>
+      </button>
+      <button class="kpi" id="kpiSpread" type="button">
+        <div class="kpi-label">Rozdíl na 50 l</div>
+        <div class="kpi-val" id="kpiSpreadVal">--</div>
+        <div class="kpi-sub">max vs. min</div>
+      </button>
+      <button class="kpi" id="kpiUp" type="button">
+        <div class="kpi-label">Zdražení N95 ▲</div>
+        <div class="kpi-val" id="kpiUpVal" style="color: var(--warn-text);">0</div>
+        <div class="kpi-sub">klik pro filtr</div>
+      </button>
+    </section>
+
+    <!-- Controls Bar -->
+    <section class="controls">
+      <div class="controls-group">
+        <label for="radiusFilter" style="font-size:12px;color:var(--muted);">Okruh:</label>
+        <select id="radiusFilter">
+          <option value="999">Vše</option>
+          <option value="1">do 1 km</option>
+          <option value="3">do 3 km</option>
+          <option value="5">do 5 km</option>
+          <option value="10">do 10 km</option>
+        </select>
+      </div>
+      <div class="controls-group">
+        <label for="sortSelect" style="font-size:12px;color:var(--muted);">Řazení:</label>
+        <select id="sortSelect">
+          <option value="price">Nejlevnější N95</option>
+          <option value="dist">Nejbližší (GPS)</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Compact Scrollable Station List -->
+    <div class="section-head">
+      <span>Přehled stanic</span>
+      <span id="stationCount">0 stanic</span>
+    </div>
+    <div id="stationList"></div>
+  </div>
+
+  <!-- Floating Action Button -->
+  <button id="addStationFab" type="button" title="Přidat stanici" aria-label="Přidat stanici">+</button>
+
+  <!-- Station Detail Modal -->
+  <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <strong id="detailName">Stanice</strong>
+        <button id="detailCloseBtn" class="btn" type="button">✕</button>
+      </div>
+      <div id="detailMeta" style="font-size:12.5px;color:var(--muted);margin-bottom:12px;"></div>
+      <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+        <div class="price-pill" id="detailN95">N95: --</div>
+        <div class="price-pill" id="detailDiesel" style="background:var(--card-2);border-color:var(--line);color:var(--text);">Diesel: --</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a id="detailSourceLink" class="btn primary" href="#" target="_blank" rel="noopener noreferrer">Zdroj ceny ↗</a>
+        <a id="detailMapLink" class="btn good" href="#" target="_blank" rel="noopener noreferrer">Navigovat ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Station Modal -->
+  <div id="addStationModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <strong>Přidat stanici</strong>
+        <button id="addCloseBtn" class="btn" type="button">✕</button>
+      </div>
+      <form id="addStationForm">
+        <div class="form-field">
+          <label for="newName">Název stanice</label>
+          <input id="newName" type="text" required placeholder="Např. Shell Mladá Boleslav" />
+        </div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="newCity">Město / obec</label>
+            <input id="newCity" type="text" required placeholder="Mladá Boleslav" />
+          </div>
+          <div class="form-field">
+            <label for="newHours">Otevírací doba</label>
+            <input id="newHours" type="text" value="0-24" placeholder="0-24" />
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="newN95">N95 (Kč/l)</label>
+            <input id="newN95" type="number" step="0.01" min="20" max="70" required placeholder="37.50" />
+          </div>
+          <div class="form-field">
+            <label for="newDiesel">Diesel (Kč/l)</label>
+            <input id="newDiesel" type="number" step="0.01" min="20" max="70" required placeholder="37.90" />
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="newSourceBadge">Zkratka zdroje</label>
+            <input id="newSourceBadge" type="text" maxlength="6" placeholder="mB" value="mB" />
+          </div>
+          <div class="form-field">
+            <label for="newSourceLabel">Název zdroje</label>
+            <input id="newSourceLabel" type="text" placeholder="mBenzin.cz" value="mBenzin.cz" />
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
+          <button id="addCancelBtn" class="btn" type="button">Zrušit</button>
+          <button class="btn primary" type="submit">Uložit stanici</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      const SCHEMA_VERSION = "2.11.1";
+      const STORAGE_KEY = "ceny_paliv_mb_state_v2_11_1_cz";
+      const LAST_FETCH_KEY = "paliva_mb_last_prices_fetch_v1";
+      const AUTO_FETCH_INTERVAL_MS = 5 * 60 * 60 * 1000; // 5 hodin
+      const PRICES_FEED_URL = "./prices.json";
+      const VERSION_FEED_URL = "./version.json";
+
+      const DEFAULT_STATIONS = [
+        {
+          id: "ono-sukorady",
+          name: "Tank ONO Sukorady",
+          city: "Sukorady (MB)",
+          hours: "0-24",
+          lat: 50.4227,
+          lng: 15.0252,
+          n95: 36.50,
+          prevN95: 35.90,
+          diesel: 37.90,
+          favorite: true,
+          badge: "ONO",
+          sourceLabel: "Tank ONO",
+          sourceUrl: "https://m.tank-ono.cz/cz/index.php?page=cenik"
+        },
+        {
+          id: "ono-brno-modrice",
+          name: "Tank ONO Brno-Modřice",
+          city: "Brno",
+          hours: "0-24",
+          lat: 49.1319,
+          lng: 16.6143,
+          n95: 36.50,
+          prevN95: 35.90,
+          diesel: 37.90,
+          favorite: false,
+          badge: "ONO",
+          sourceLabel: "Tank ONO",
+          sourceUrl: "https://m.tank-ono.cz/cz/index.php?page=cenik"
+        },
+        {
+          id: "ono-sterboholy",
+          name: "Tank ONO Štěrboholy",
+          city: "Praha",
+          hours: "0-24",
+          lat: 50.0706,
+          lng: 14.5476,
+          n95: 36.50,
+          prevN95: 36.20,
+          diesel: 37.90,
+          favorite: false,
+          badge: "ONO",
+          sourceLabel: "Tank ONO",
+          sourceUrl: "https://m.tank-ono.cz/cz/index.php?page=cenik"
+        },
+        {
+          id: "makro-liberec",
+          name: "Makro Liberec",
+          city: "Liberec",
+          hours: "6:00-22:00",
+          lat: 50.7429,
+          lng: 15.0442,
+          n95: 36.30,
+          prevN95: 36.30,
+          diesel: 36.90,
+          favorite: false,
+          badge: "MAK",
+          sourceLabel: "Makro ČR",
+          sourceUrl: "https://www.makro.cz/"
+        },
+        {
+          id: "prim-bakov",
+          name: "PRIM Bakov nad Jizerou",
+          city: "Bakov nad Jizerou",
+          hours: "6:00-20:00",
+          lat: 50.4813,
+          lng: 14.9408,
+          n95: 36.80,
+          prevN95: 36.80,
+          diesel: 37.20,
+          favorite: false,
+          badge: "PRIM",
+          sourceLabel: "mBenzin.cz",
+          sourceUrl: "https://www.mbenzin.cz/Ceny-benzinu-a-nafty/Mlada-Boleslav"
+        },
+        {
+          id: "prim-mb-repov",
+          name: "PRIM Řepov",
+          city: "Mladá Boleslav",
+          hours: "6:00-21:00",
+          lat: 50.4152,
+          lng: 14.9467,
+          n95: 36.90,
+          prevN95: 36.90,
+          diesel: 38.90,
+          favorite: true,
+          badge: "PRIM",
+          sourceLabel: "mBenzin.cz",
+          sourceUrl: "https://www.mbenzin.cz/Ceny-benzinu-a-nafty/Mlada-Boleslav"
+        },
+        {
+          id: "eurooil-bela",
+          name: "EuroOil Bělá pod Bezdězem",
+          city: "Bělá pod Bezdězem",
+          hours: "6:00-20:00",
+          lat: 50.5015,
+          lng: 14.8033,
+          n95: 37.40,
+          prevN95: 37.40,
+          diesel: 37.70,
+          favorite: false,
+          badge: "EO",
+          sourceLabel: "EuroOil",
+          sourceUrl: "https://www.eurooil.cz/"
+        },
+        {
+          id: "eurooil-mb-prazska",
+          name: "EuroOil Pražská",
+          city: "Mladá Boleslav",
+          hours: "0-24",
+          lat: 50.4094,
+          lng: 14.9062,
+          n95: 36.90,
+          prevN95: 37.50,
+          diesel: 38.90,
+          favorite: false,
+          badge: "EO",
+          sourceLabel: "EuroOil",
+          sourceUrl: "https://www.eurooil.cz/"
+        },
+        {
+          id: "mol-mnichovo-hradiste",
+          name: "MOL Mnichovo Hradiště",
+          city: "Mnichovo Hradiště",
+          hours: "0-24",
+          lat: 50.5284,
+          lng: 14.9746,
+          n95: 37.90,
+          prevN95: 37.60,
+          diesel: 38.20,
+          favorite: false,
+          badge: "mB",
+          sourceLabel: "mBenzin.cz",
+          sourceUrl: "https://www.mbenzin.cz/Ceny-benzinu-a-nafty/Mlada-Boleslav"
+        },
+        {
+          id: "mol-kosmonosy",
+          name: "MOL Kosmonosy",
+          city: "Kosmonosy",
+          hours: "0-24",
+          lat: 50.4368,
+          lng: 14.9299,
+          n95: 38.20,
+          prevN95: 37.90,
+          diesel: 38.40,
+          favorite: false,
+          badge: "MOL",
+          sourceLabel: "mBenzin.cz",
+          sourceUrl: "https://www.mbenzin.cz/Ceny-benzinu-a-nafty/Mlada-Boleslav"
+        },
+        {
+          id: "orlen-mb-jicin",
+          name: "Benzina Orlen Jičínská",
+          city: "Mladá Boleslav",
+          hours: "0-24",
+          lat: 50.4201,
+          lng: 14.9228,
+          n95: 38.40,
+          prevN95: 38.10,
+          diesel: 38.60,
+          favorite: false,
+          badge: "BEN",
+          sourceLabel: "mBenzin.cz",
+          sourceUrl: "https://www.mbenzin.cz/Ceny-benzinu-a-nafty/Mlada-Boleslav"
+        }
+      ];
+
+      let state = loadState();
+      let userPos = { lat: 50.4113, lng: 14.9032 };
+      let filterUpOnly = false;
+      let isFetchingPrices = false;
+
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.stations) && parsed.stations.length) {
+              return parsed;
+            }
+          }
+        } catch (_) {}
+        return { stations: clone(DEFAULT_STATIONS), updatedAt: null };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      function getLastFetchAt() {
+        try {
+          const v = Number(localStorage.getItem(LAST_FETCH_KEY) || 0);
+          return Number.isFinite(v) ? v : 0;
+        } catch (_) {
+          return 0;
+        }
+      }
+
+      function setLastFetchAt(ts) {
+        try {
+          localStorage.setItem(LAST_FETCH_KEY, String(ts));
+        } catch (_) {}
+      }
+
+      function formatAgeLabel() {
+        const last = getLastFetchAt();
+        if (!last) return "lokální DB";
+        const diffMins = Math.max(0, Math.floor((Date.now() - last) / 60000));
+        if (diffMins < 1) return "právě teď";
+        if (diffMins < 60) return `před ${diffMins} min`;
+        const h = Math.floor(diffMins / 60);
+        const m = diffMins % 60;
+        return m > 0 ? `před ${h} h ${m} min` : `před ${h} h`;
+      }
+
+      function updateStatusSubtitle(extra = "") {
+        const el = document.getElementById("overviewFreshText");
+        if (!el) return;
+        const age = formatAgeLabel();
+        el.textContent = extra ? `v${SCHEMA_VERSION} · ${extra} (${age})` : `v${SCHEMA_VERSION} · ${age}`;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      function animateDropFill(ratio) {
+        const rect = document.getElementById("dropFillRect");
+        if (!rect) return;
+        const r = Math.max(0.1, Math.min(1, ratio));
+        const h = 24 * r;
+        const y = 27 - h;
+        rect.style.transition = "y 0.45s ease, height 0.45s ease";
+        rect.setAttribute("y", y.toFixed(1));
+        rect.setAttribute("height", h.toFixed(1));
+      }
+
+      function haversineKm(lat1, lon1, lat2, lon2) {
+        const R = 6371;
+        const dLat = ((lat2 - lat1) * Math.PI) / 180;
+        const dLon = ((lon2 - lon1) * Math.PI) / 180;
+        const a =
+          Math.sin(dLat / 2) ** 2 +
+          Math.cos((lat1 * Math.PI) / 180) *
+            Math.cos((lat2 * Math.PI) / 180) *
+            Math.sin(dLon / 2) ** 2;
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function fmtKc(num) {
+        return `${Number(num).toFixed(2).replace(".", ",")} Kč`;
+      }
+
+      function fmtDist(km) {
+        return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
+      }
+
+      async function fetchLivePrices({ force = false, silentIfSkipped = true } = {}) {
+        if (isFetchingPrices) return;
+
+        const now = Date.now();
+        const lastFetch = getLastFetchAt();
+        const remainingMs = AUTO_FETCH_INTERVAL_MS - (now - lastFetch);
+
+        if (!force && lastFetch > 0 && remainingMs > 0) {
+          updateStatusSubtitle("cache 5 h");
+          if (!silentIfSkipped) {
+            const remH = Math.floor(remainingMs / 3600000);
+            const remM = Math.ceil((remainingMs % 3600000) / 60000);
+            showToast(`Další auto kontrola za ${remH} h ${remM} min`);
+          }
+          return;
+        }
+
+        isFetchingPrices = true;
+        animateDropFill(0.2);
+
+        try {
+          const res = await fetch(`${PRICES_FEED_URL}?t=${Date.now()}`, { cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const map = data?.stations || {};
+          let changed = 0;
+
+          state.stations.forEach((s) => {
+            const next = map[s.id];
+            if (!next) return;
+            const n95 = Number(next.n95);
+            const diesel = Number(next.diesel);
+            if (Number.isFinite(n95) && n95 !== s.n95) {
+              s.prevN95 = s.n95;
+              s.n95 = n95;
+              changed++;
+            }
+            if (Number.isFinite(diesel) && diesel !== s.diesel) {
+              s.diesel = diesel;
+              changed++;
+            }
+          });
+
+          if (changed > 0) {
+            state.updatedAt = data.updatedAt || new Date().toISOString();
+          }
+          setLastFetchAt(Date.now());
+          saveState();
+          render();
+          animateDropFill(1);
+          updateStatusSubtitle(changed > 0 ? `aktualizováno (${changed})` : "aktuální");
+          showToast(changed > 0 ? `Stažen prices.json (${changed} změn)` : "Ceny jsou aktuální");
+        } catch (_) {
+          animateDropFill(0.45);
+          updateStatusSubtitle("lokální DB");
+          showToast("prices.json nedostupný — zobrazena lokální DB");
+        } finally {
+          isFetchingPrices = false;
+        }
+      }
+
+      async function checkForWebUpdate({ showUpToDateToast = true } = {}) {
+        try {
+          const res = await fetch(`${VERSION_FEED_URL}?t=${Date.now()}`, { cache: "no-store" });
+          if (!res.ok) return;
+          const remote = await res.json();
+          const remoteVersion = remote?.version ? String(remote.version) : "";
+          const currentUrl = new URL(window.location.href);
+          const alreadyReloadedForVersion = currentUrl.searchParams.get("v") === remoteVersion;
+
+          if (remoteVersion && remoteVersion !== SCHEMA_VERSION && !alreadyReloadedForVersion) {
+            currentUrl.searchParams.set("v", remoteVersion);
+            currentUrl.searchParams.set("t", String(Date.now()));
+            showToast(`Nová verze v${remoteVersion} — obnovuji…`);
+            setTimeout(() => window.location.replace(currentUrl.toString()), 800);
+          } else if (showUpToDateToast) {
+            showToast(`Máš nejnovější verzi v${SCHEMA_VERSION}`);
+          }
+        } catch (_) {
+          if (showUpToDateToast) {
+            showToast(`Verze v${SCHEMA_VERSION} (offline kontrola)`);
+          }
+        }
+      }
+
+      function openDetail(s) {
+        const dist = haversineKm(userPos.lat, userPos.lng, s.lat, s.lng);
+        document.getElementById("detailName").textContent = s.name;
+        document.getElementById("detailMeta").textContent = `${s.city} · ${fmtDist(dist)} · ${s.hours || "0-24"}`;
+        document.getElementById("detailN95").textContent = `N95: ${fmtKc(s.n95)}`;
+        document.getElementById("detailDiesel").textContent = `Diesel: ${fmtKc(s.diesel)}`;
+
+        const fallback = `https://www.google.com/search?q=${encodeURIComponent(s.name + " " + s.city + " cena paliva")}`;
+        const srcLink = document.getElementById("detailSourceLink");
+        srcLink.href = s.sourceUrl || fallback;
+        srcLink.textContent = s.sourceLabel ? `Zdroj: ${s.sourceLabel} ↗` : "Zdroj ceny ↗";
+
+        document.getElementById("detailMapLink").href =
+          `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`;
+        document.getElementById("detailModal").classList.add("open");
+      }
+
+      function render() {
+        const radius = Number(document.getElementById("radiusFilter").value);
+        const sortBy = document.getElementById("sortSelect").value;
+
+        const withDist = state.stations.map((s) => ({
+          ...s,
+          distKm: haversineKm(userPos.lat, userPos.lng, s.lat, s.lng)
+        }));
+
+        const cheapest = [...withDist].sort((a, b) => a.n95 - b.n95)[0];
+        const minPrice = cheapest ? cheapest.n95 : 0;
+        const maxPrice = withDist.length ? Math.max(...withDist.map((s) => s.n95)) : 0;
+        const avg = withDist.length
+          ? withDist.reduce((sum, s) => sum + s.n95, 0) / withDist.length
+          : 0;
+        const upCount = withDist.filter((s) => s.n95 > (s.prevN95 ?? s.n95)).length;
+
+        document.getElementById("kpiCheapestVal").textContent = cheapest ? fmtKc(cheapest.n95) : "--";
+        document.getElementById("kpiCheapestSub").textContent = cheapest ? cheapest.name : "--";
+        document.getElementById("kpiAvgVal").textContent = fmtKc(avg);
+        document.getElementById("kpiSpreadVal").textContent = `${Math.round((maxPrice - minPrice) * 50)} Kč`;
+        document.getElementById("kpiUpVal").textContent = String(upCount);
+        document.getElementById("kpiUp").classList.toggle("is-active", filterUpOnly);
+
+        // Nearby 1 km banner
+        const nearest = [...withDist].sort((a, b) => a.distKm - b.distKm)[0];
+        const banner = document.getElementById("nearbyBanner");
+        if (nearest && nearest.distKm <= 1.0) {
+          banner.hidden = false;
+          document.getElementById("nearbyTitle").textContent = `Nejbližší do 1 km: ${nearest.name}`;
+          document.getElementById("nearbyMeta").textContent =
+            `${fmtDist(nearest.distKm)} · N95 ${fmtKc(nearest.n95)} · Diesel ${fmtKc(nearest.diesel)}`;
+          document.getElementById("nearbyDetailBtn").onclick = () => openDetail(nearest);
+          document.getElementById("nearbyMapLink").href =
+            `https://www.google.com/maps/dir/?api=1&destination=${nearest.lat},${nearest.lng}`;
+        } else {
+          banner.hidden = true;
+        }
+
+        // Filter & sort
+        let list = withDist.filter((s) => s.distKm <= radius);
+        if (filterUpOnly) list = list.filter((s) => s.n95 > (s.prevN95 ?? s.n95));
+        list.sort((a, b) => (sortBy === "dist" ? a.distKm - b.distKm : a.n95 - b.n95));
+
+        document.getElementById("stationCount").textContent = `${list.length} stanic`;
+        const container = document.getElementById("stationList");
+        container.innerHTML = "";
+
+        list.forEach((s) => {
+          const isUp = s.n95 > (s.prevN95 ?? s.n95);
+          const isBest = !isUp && s.n95 <= minPrice + 0.001;
+          const row = document.createElement("div");
+          row.className = "station-row" + (isBest ? " is-best" : "") + (isUp ? " is-up" : "");
+
+          const extUrl =
+            s.sourceUrl ||
+            `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`;
+
+          row.innerHTML = `
+            <div class="station-main">
+              <div class="station-title-line">
+                <span class="station-dot"></span>
+                <span class="station-name">${s.name}</span>
+                ${s.favorite ? '<span class="fav-star" title="Oblíbená">★</span>' : ""}
+              </div>
+              <div class="station-meta">${s.city} · ${fmtDist(s.distKm)} · ${s.hours || "0-24"}</div>
+            </div>
+            <div class="station-right">
+              <span class="price-pill">${fmtKc(s.n95)}${isUp ? " ▲" : ""}</span>
+              <span class="source-badge">${s.badge || "mB"}</span>
+              <a class="ext-btn" href="${extUrl}" target="_blank" rel="noopener noreferrer" title="Otevřít zdroj" aria-label="Otevřít zdroj">↗</a>
+            </div>
+          `;
+
+          row.addEventListener("click", (e) => {
+            if (e.target.closest(".ext-btn")) return;
+            openDetail(s);
+          });
+
+          container.appendChild(row);
+        });
+      }
+
+      // Events
+      document.getElementById("brandRefreshBtn").addEventListener("click", () => {
+        fetchLivePrices({ force: true, silentIfSkipped: false });
+      });
+      document.getElementById("refreshPricesBtn").addEventListener("click", () => {
+        fetchLivePrices({ force: true, silentIfSkipped: false });
+      });
+      document.getElementById("radiusFilter").addEventListener("change", render);
+      document.getElementById("sortSelect").addEventListener("change", render);
+
+      document.getElementById("gpsBtn").addEventListener("click", () => {
+        if (!navigator.geolocation) {
+          showToast("GPS není v tomto prohlížeči podporováno");
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+            document.getElementById("sortSelect").value = "dist";
+            render();
+            showToast("GPS poloha aktualizována");
+          },
+          () => showToast("GPS poloha nebyla povolena"),
+          { enableHighAccuracy: true, timeout: 8000 }
+        );
+      });
+
+      const manageBtn = document.getElementById("manageToggleBtn");
+      const manageMenu = document.getElementById("manageMenu");
+      manageBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = manageMenu.classList.toggle("open");
+        manageBtn.setAttribute("aria-expanded", String(isOpen));
+      });
+      document.addEventListener("click", () => {
+        manageMenu.classList.remove("open");
+        manageBtn.setAttribute("aria-expanded", "false");
+      });
+
+      document.getElementById("menuFetchPrices").addEventListener("click", () => {
+        fetchLivePrices({ force: true, silentIfSkipped: false });
+      });
+      document.getElementById("menuCheckVersion").addEventListener("click", () => {
+        checkForWebUpdate({ showUpToDateToast: true });
+      });
+      document.getElementById("menuResetDemo").addEventListener("click", () => {
+        state = { stations: clone(DEFAULT_STATIONS), updatedAt: null };
+        saveState();
+        filterUpOnly = false;
+        render();
+        showToast("Výchozí data obnovena");
+      });
+
+      document.getElementById("kpiCheapest").addEventListener("click", () => {
+        const c = [...state.stations].sort((a, b) => a.n95 - b.n95)[0];
+        if (c) openDetail(c);
+      });
+      document.getElementById("kpiAvg").addEventListener("click", () => {
+        document.getElementById("stationList").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+      document.getElementById("kpiSpread").addEventListener("click", () => {
+        showToast("Rozdíl počítán pro 50 l nádrž");
+      });
+      document.getElementById("kpiUp").addEventListener("click", () => {
+        filterUpOnly = !filterUpOnly;
+        render();
+        showToast(filterUpOnly ? "Filtr: jen zdražené N95 ▲" : "Zobrazeny všechny stanice");
+      });
+
+      // Detail Modal
+      const detailModal = document.getElementById("detailModal");
+      document.getElementById("detailCloseBtn").addEventListener("click", () => detailModal.classList.remove("open"));
+      detailModal.addEventListener("click", (e) => {
+        if (e.target === detailModal) detailModal.classList.remove("open");
+      });
+
+      // Add Station Modal
+      const addModal = document.getElementById("addStationModal");
+      document.getElementById("addStationFab").addEventListener("click", () => addModal.classList.add("open"));
+      document.getElementById("addCloseBtn").addEventListener("click", () => addModal.classList.remove("open"));
+      document.getElementById("addCancelBtn").addEventListener("click", () => addModal.classList.remove("open"));
+      addModal.addEventListener("click", (e) => {
+        if (e.target === addModal) addModal.classList.remove("open");
+      });
+
+      document.getElementById("addStationForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("newName").value.trim();
+        const city = document.getElementById("newCity").value.trim();
+        const hours = document.getElementById("newHours").value.trim() || "0-24";
+        const n95 = Number(document.getElementById("newN95").value);
+        const diesel = Number(document.getElementById("newDiesel").value);
+        const badge = (document.getElementById("newSourceBadge").value.trim() || "mB").toUpperCase().slice(0, 6);
+        const sourceLabel = document.getElementById("newSourceLabel").value.trim() || "mBenzin.cz";
+
+        state.stations.push({
+          id: "custom-" + Date.now(),
+          name,
+          city,
+          hours,
+          lat: userPos.lat + (Math.random() - 0.5) * 0.02,
+          lng: userPos.lng + (Math.random() - 0.5) * 0.02,
+          n95,
+          prevN95: n95,
+          diesel,
+          favorite: false,
+          badge,
+          sourceLabel,
+          sourceUrl: `https://www.google.com/search?q=${encodeURIComponent(name + " " + city + " cena paliva")}`
+        });
+
+        saveState();
+        render();
+        addModal.classList.remove("open");
+        e.target.reset();
+        document.getElementById("newHours").value = "0-24";
+        document.getElementById("newSourceBadge").value = "mB";
+        document.getElementById("newSourceLabel").value = "mBenzin.cz";
+        showToast(`Stanice "${name}" přidána`);
+      });
+
+      // Init
+      render();
+      updateStatusSubtitle();
+      fetchLivePrices({ force: false, silentIfSkipped: true });
+
+      // Kontrola na pozadí každých 15 min (stáhne ale jen pokud uteklo >= 5 h)
+      setInterval(() => {
+        if (document.visibilityState === "visible") {
+          fetchLivePrices({ force: false, silentIfSkipped: true });
+        }
+      }, 15 * 60 * 1000);
+    })();
+  </script>
+</body>
+</html>
