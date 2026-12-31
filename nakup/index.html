@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Nákupní seznam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* --- Sunset Carbon Design Tokeny (hluboký grafit, jantarová, korálová, mátová) --- */
+    :root {
+      --bg: #111215;
+      --bg-glow-1: rgba(245, 158, 11, 0.08);
+      --bg-glow-2: rgba(249, 115, 22, 0.06);
+      --surface: rgba(24, 26, 31, 0.92);
+      --surface-solid: #181a1f;
+      --surface-subtle: #1f2229;
+      --surface-hover: #272b34;
+      --border: rgba(245, 158, 11, 0.24);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+
+      --text: #f4f5f7;
+      --text-secondary: #b9bec9;
+      --text-muted: #767d8e;
+
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --accent-glow: 0 0 14px rgba(245, 158, 11, 0.28);
+
+      --coral: #fb7185;
+      --coral-soft: rgba(251, 113, 133, 0.14);
+
+      --mint: #34d399;
+      --mint-soft: rgba(52, 211, 153, 0.13);
+      --mint-glow: 0 0 12px rgba(52, 211, 153, 0.24);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 8%, var(--bg-glow-1), transparent 40%),
+        radial-gradient(circle at 88% 12%, var(--bg-glow-2), transparent 42%);
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.38;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* Ochrana proti zoomování při fokusu na mobilech (iOS Safari) */
+    input, textarea, select {
+      font-size: 16px !important;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      max-width: 960px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 8px 8px 28px;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .app {
+        padding: 14px 18px 32px;
+        gap: 10px;
+      }
+    }
+
+    /* --- Hlavička --- */
+    .header-card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.38);
+      padding: 9px 11px;
+      position: sticky;
+      top: 6px;
+      z-index: 25;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #f59e0b, #fb7185);
+      color: #111215;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text);
+    }
+
+    .progress-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--mint);
+      background: var(--mint-soft);
+      border: 1px solid rgba(52, 211, 153, 0.32);
+      padding: 2px 7px;
+      border-radius: var(--radius-full);
+      flex-shrink: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 9px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+      transition: all 0.16s ease;
+    }
+
+    .action-btn:hover {
+      background: var(--surface-hover);
+      color: var(--accent);
+      border-color: var(--border);
+    }
+
+    .action-btn:active {
+      transform: scale(0.95);
+    }
+
+    .action-btn.active {
+      background: var(--accent);
+      color: #111215;
+      border-color: var(--accent);
+      box-shadow: var(--accent-glow);
+    }
+
+    .action-btn .btn-label {
+      display: none;
+    }
+
+    @media (min-width: 520px) {
+      .action-btn .btn-label {
+        display: inline;
+      }
+    }
+
+    /* Progress bar */
+    .progress-track {
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      margin-top: 7px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--coral), var(--mint));
+      border-radius: var(--radius-full);
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* --- Vstupní lišta --- */
+    .add-section {
+      margin-top: 8px;
+      position: relative;
+    }
+
+    body.shop-mode .add-section,
+    body.shop-mode .footer-bar,
+    body.shop-mode .hide-in-shop {
+      display: none !important;
+    }
+
+    .add-form {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+
+    .input-text {
+      flex: 1;
+      min-width: 0;
+      height: 38px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #111215;
+      color: var(--text);
+      outline: none;
+      transition: all 0.16s ease;
+    }
+
+    .input-text::placeholder {
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    .input-text:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.18);
+    }
+
+    .input-qty {
+      width: 54px;
+      height: 38px;
+      text-align: center;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #111215;
+      color: var(--accent);
+      font-weight: 700;
+      outline: none;
+      transition: all 0.16s ease;
+    }
+
+    .input-qty:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.18);
+    }
+
+    .btn-primary {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #111215;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      box-shadow: var(--accent-glow);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.95);
+    }
+
+    .add-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      transition: all 0.16s ease;
+    }
+
+    .chip-toggle .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: all 0.16s ease;
+    }
+
+    .chip-toggle[aria-pressed="true"] {
+      background: var(--coral-soft);
+      border-color: rgba(251, 113, 133, 0.45);
+      color: #fda4af;
+    }
+
+    .chip-toggle[aria-pressed="true"] .dot {
+      background: var(--coral);
+    }
+
+    .meta-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Živý náhled rozpoznaných potravin */
+    .live-preview {
+      margin-top: 6px;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      background: rgba(52, 211, 153, 0.07);
+      border: 1px dashed rgba(52, 211, 153, 0.35);
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .live-preview.open {
+      display: flex;
+    }
+
+    .preview-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--mint);
+      margin-right: 2px;
+    }
+
+    .preview-chip {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #0b1411;
+      background: var(--mint);
+      padding: 1px 7px;
+      border-radius: var(--radius-full);
+    }
+
+    /* Našeptávač z historie */
+    .history-dropdown {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      padding: 6px;
+      z-index: 30;
+      display: none;
+    }
+
+    .history-dropdown.open {
+      display: block;
+    }
+
+    .history-list {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .history-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .history-chip {
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background: var(--surface-subtle);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #fcd34d;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .history-chip:hover {
+      background: var(--accent-soft);
+    }
+
+    /* --- Mřížka kategorií --- */
+    .categories-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+    }
+
+    @media (min-width: 700px) {
+      .categories-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+      }
+    }
+
+    body.shop-mode .categories-grid {
+      grid-template-columns: 1fr;
+      max-width: 660px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .category-card {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+
+    .category-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1px 4px 3px;
+    }
+
+    .category-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .cat-dot {
+      width: 19px;
+      height: 19px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+
+    .category-count {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* Barevné rozlišení kategorií */
+    .cat-pecivo { border-top: 2px solid #f59e0b; }
+    .cat-pecivo .category-title { color: #fcd34d; }
+    .cat-pecivo .cat-dot { background: rgba(245, 158, 11, 0.16); }
+
+    .cat-maso { border-top: 2px solid #fb7185; }
+    .cat-maso .category-title { color: #fda4af; }
+    .cat-maso .cat-dot { background: rgba(251, 113, 133, 0.16); }
+
+    .cat-mlecne { border-top: 2px solid #38bdf8; }
+    .cat-mlecne .category-title { color: #7dd3fc; }
+    .cat-mlecne .cat-dot { background: rgba(56, 189, 248, 0.14); }
+
+    .cat-zelenina { border-top: 2px solid #34d399; }
+    .cat-zelenina .category-title { color: #6ee7b7; }
+    .cat-zelenina .cat-dot { background: rgba(52, 211, 153, 0.14); }
+
+    .cat-trvanlive { border-top: 2px solid #a78bfa; }
+    .cat-trvanlive .category-title { color: #c4b5fd; }
+    .cat-trvanlive .cat-dot { background: rgba(167, 139, 250, 0.16); }
+
+    .cat-napoje { border-top: 2px solid #fb923c; }
+    .cat-napoje .category-title { color: #fdba74; }
+    .cat-napoje .cat-dot { background: rgba(251, 146, 60, 0.15); }
+
+    .cat-ostatni { border-top: 2px solid #6b7280; }
+    .cat-ostatni .category-title { color: #d1d5db; }
+    .cat-ostatni .cat-dot { background: rgba(107, 114, 128, 0.18); }
+
+    .item-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 7px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      background: var(--surface-subtle);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .item-row:hover {
+      background: var(--surface-hover);
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .item-row.bought {
+      opacity: 0.56;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    body.shop-mode .item-row {
+      padding: 13px 12px;
+      border-radius: var(--radius-md);
+      border-color: rgba(245, 158, 11, 0.22);
+    }
+
+    .item-main {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .check-circle {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      border: 2px solid rgba(245, 158, 11, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: rgba(17, 18, 21, 0.7);
+      transition: all 0.16s ease;
+    }
+
+    body.shop-mode .check-circle {
+      width: 26px;
+      height: 26px;
+    }
+
+    .item-row.bought .check-circle {
+      background: var(--mint);
+      border-color: var(--mint);
+      color: #0b1411;
+      box-shadow: var(--mint-glow);
+    }
+
+    .item-name {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    body.shop-mode .item-name {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .item-row.bought .item-name {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .item-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      background: #111215;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 7px;
+      overflow: hidden;
+    }
+
+    .qty-btn {
+      width: 22px;
+      height: 22px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s ease;
+    }
+
+    .qty-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    body.shop-mode .qty-btn {
+      width: 29px;
+      height: 29px;
+      font-size: 15px;
+    }
+
+    .qty-value {
+      min-width: 25px;
+      padding: 0 3px;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+
+    .qty-value.multi {
+      color: var(--mint);
+    }
+
+    .qty-badge-bought {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 0 4px;
+    }
+
+    .delete-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .delete-btn:hover {
+      color: var(--coral);
+      background: var(--coral-soft);
+    }
+
+    /* --- Sekce Hotovo --- */
+    .done-card {
+      background: var(--surface);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .done-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-subtle);
+      padding-right: 8px;
+    }
+
+    .done-header {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--mint);
+      text-align: left;
+    }
+
+    .done-chevron {
+      transition: transform 0.2s ease;
+    }
+
+    .done-header[aria-expanded="true"] .done-chevron {
+      transform: rotate(180deg);
+    }
+
+    .done-clear-mini {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fda4af;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--coral-soft);
+      border: 1px solid rgba(251, 113, 133, 0.3);
+    }
+
+    .done-body {
+      padding: 6px 7px 7px;
+      display: none;
+    }
+
+    .done-body.open {
+      display: block;
+    }
+
+    /* --- Prázdný stav --- */
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      background: var(--surface);
+      border: 1px dashed rgba(245, 158, 11, 0.35);
+      border-radius: var(--radius-lg);
+      color: var(--text-muted);
+    }
+
+    /* --- Spodní lišta --- */
+    .footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 2px;
+      flex-wrap: wrap;
+    }
+
+    .footer-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .footer-btn {
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      transition: all 0.15s ease;
+    }
+
+    .footer-btn:hover:not(:disabled) {
+      color: var(--accent);
+      border-color: var(--border);
+    }
+
+    .footer-btn.danger:hover:not(:disabled) {
+      color: var(--coral);
+      border-color: rgba(251, 113, 133, 0.45);
+      background: var(--coral-soft);
+    }
+
+    .footer-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* --- Modální okna --- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 9, 12, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 450px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .modal-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .modal-textarea {
+      width: 100%;
+      min-height: 116px;
+      padding: 10px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #111215;
+      color: var(--text);
+      resize: vertical;
+      outline: none;
+    }
+
+    .modal-textarea:focus,
+    .modal-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+    }
+
+    .modal-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #111215;
+      color: #fcd34d;
+      outline: none;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .checkbox-label input {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-secondary {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--coral);
+      color: var(--coral);
+    }
+
+    /* --- Toast --- */
+    .toast-container {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: calc(100vw - 20px);
+    }
+
+    .toast {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border-radius: var(--radius-full);
+      background: #1f2229;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+    }
+
+    .toast-undo {
+      font-weight: 800;
+      color: var(--mint);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Horní lišta -->
+    <header class="header-card">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+              <path d="M3 6h18"/>
+              <path d="M16 10a4 4 0 0 1-8 0"/>
+            </svg>
+          </div>
+          <h1 class="brand-title">Nákupní seznam</h1>
+          <span class="progress-badge" id="progressBadge">0 / 0</span>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="action-btn hide-in-shop" id="openBulkBtn" title="Hromadné přidání">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+              <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+            </svg>
+            <span class="btn-label">Hromadně</span>
+          </button>
+
+          <button type="button" class="action-btn" id="shopModeBtn" title="Nákupní mód">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+            </svg>
+            <span class="btn-label" id="shopModeLabel">Nákup</span>
+          </button>
+
+          <button type="button" class="action-btn hide-in-shop" id="openShareBtn" title="Sdílet seznam">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+            <span class="btn-label">Sdílet</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <!-- Přidávací lišta s diktátem -->
+      <div class="add-section">
+        <form class="add-form" id="addForm">
+          <input
+            type="text"
+            class="input-text"
+            id="itemInput"
+            placeholder="Nadiktuj nebo napiš nákup..."
+            autocomplete="off"
+          >
+          <input
+            type="number"
+            class="input-qty"
+            id="qtyInput"
+            value="1"
+            min="1"
+            max="99"
+            aria-label="Počet kusů"
+            title="Počet kusů"
+          >
+          <button type="submit" class="btn-primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14"/><path d="M12 5v14"/>
+            </svg>
+            <span>Přidat</span>
+          </button>
+        </form>
+
+        <div class="add-meta">
+          <button type="button" class="chip-toggle" id="autoCommaToggle" aria-pressed="true">
+            <span class="dot"></span>
+            <span>Čárka za slovem</span>
+          </button>
+          <span class="meta-hint">Filtruje spojky a předložky (na, nebo, a, pro...)</span>
+        </div>
+
+        <!-- Živý náhled rozpoznaných potravin -->
+        <div class="live-preview" id="livePreview">
+          <span class="preview-label">Rozpoznáno:</span>
+        </div>
+
+        <!-- Našeptávač z historie (zobrazí se až při fokusu) -->
+        <div class="history-dropdown" id="historyDropdown">
+          <div class="history-list" id="historyList"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hlavní seznam podle kategorií -->
+    <main>
+      <div class="categories-grid" id="categoriesGrid"></div>
+      <div class="empty-state" id="emptyState" style="display: none;">
+        <div id="emptyIcon" style="font-size: 26px; margin-bottom: 4px;">📝</div>
+        <div id="emptyTitle" style="font-weight: 700; color: var(--accent);">Seznam je zatím prázdný</div>
+        <div id="emptyDesc" style="font-size: 12px; margin-top: 2px;">Napiš nebo nadiktuj položky nahoře, případně použij <strong>Hromadně</strong>.</div>
+      </div>
+    </main>
+
+    <!-- Sbalitelná sekce Hotovo -->
+    <section class="done-card" id="doneCard" style="display: none;">
+      <div class="done-header-row">
+        <button type="button" class="done-header" id="doneToggle" aria-expanded="false">
+          <span id="doneTitle">Hotovo (0)</span>
+          <svg class="done-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+        <button type="button" class="done-clear-mini" id="clearDoneMiniBtn">Vymazat</button>
+      </div>
+      <div class="done-body" id="doneBody">
+        <ul class="item-list" id="doneList"></ul>
+      </div>
+    </section>
+
+    <!-- Spodní lišta -->
+    <footer class="footer-bar">
+      <div class="footer-group">
+        <button type="button" class="footer-btn danger" id="clearDoneBtn">Smazat hotové</button>
+        <button type="button" class="footer-btn" id="uncheckAllBtn">Zrušit odškrtnutí</button>
+      </div>
+      <button type="button" class="footer-btn danger" id="resetDefaultBtn">Vyčistit seznam</button>
+    </footer>
+  </div>
+
+  <!-- Modální okno: Hromadné přidávání -->
+  <div class="modal-backdrop" id="bulkModal" role="dialog" aria-modal="true" aria-labelledby="bulkTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="bulkTitle">Hromadné přidání / diktát</h2>
+        <button type="button" class="delete-btn" id="closeBulkBtn" aria-label="Zavřít">✕</button>
+      </div>
+      <p class="modal-desc">Vlož nebo nadiktuj celý seznam či větu. Spojky, předložky a výplňová slova se automaticky odstraní.</p>
+      <textarea class="modal-textarea" id="bulkTextarea" placeholder="Potřebuju koupit na zítra mléko nebo máslo a ještě 2 vejce, 20 deka šunky..."></textarea>
+      <label class="checkbox-label">
+        <input type="checkbox" id="bulkMergeCheckbox" checked>
+        <span>Sloučit duplicity (navýšit počet ks)</span>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="cancelBulkBtn">Zrušit</button>
+        <button type="button" class="btn-primary" id="submitBulkBtn">Přidat položky</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modální okno: Sdílení -->
+  <div class="modal-backdrop" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="shareTitle">Sdílet seznam</h2>
+        <button type="button" class="delete-btn" id="closeShareBtn" aria-label="Zavřít">✕</button>
+      </div>
+      <p class="modal-desc">Pošli odkaz níže — po otevření se celý seznam automaticky načte a uloží do prohlížeče.</p>
+      <input type="text" class="modal-input" id="shareUrlInput" readonly>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="copyTextBtn">Kopírovat jako text</button>
+        <button type="button" class="btn-primary" id="copyLinkBtn">Kopírovat odkaz</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notifikace -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // --- Klíče pro localStorage ---
+      const STORAGE_KEY = 'nakupni_seznam_sunset_items_v1';
+      const HISTORY_KEY = 'nakupni_seznam_sunset_history_v1';
+      const AUTO_COMMA_KEY = 'nakupni_seznam_sunset_autocomma_v1';
+
+      // Výchozí seznam je prázdný
+      const DEFAULT_ITEMS = [];
+
+      // Česká spojková, předložková a výplňová slova (normalizovaná bez diakritiky)
+      const STOP_WORDS = new Set([
+        'a', 'i', 'nebo', 'ani', 'ale', 'ci', 'jak', 'ze', 'aby', 'kdyz', 'protoze',
+        'na', 'v', 've', 'z', 's', 'se', 'k', 'ke', 'u', 'o', 'pro', 'do', 'od', 'pri',
+        'podle', 'nad', 'pod', 'pred', 'za', 'mezi', 'bez', 'pres', 'po', 'kolem',
+        'taky', 'take', 'jeste', 'pak', 'potom', 'asi', 'nejake', 'nejaky', 'nejakou',
+        'nejaka', 'nejakych', 'trochu', 'par', 'jen', 'jenom', 'fakt', 'proste', 'ted',
+        'koupit', 'kup', 'kupte', 'potrebuju', 'potrebuji', 'potrebujeme', 'chci',
+        'chceme', 'vezmi', 'vezmeme', 'pridej', 'pridat', 'dej', 'dame', 'nezapomen',
+        'nezapomenout', 'mam', 'mame', 'bude', 'bylo', 'bych', 'zitra', 'dnes', 'dneska',
+        'vecere', 'veceri', 'snidane', 'snidani', 'obed', 'obedu', 'svacina', 'svacinu',
+        'domu', 'obchodu', 'obchode', 'kramu', 'nakup', 'nakupni', 'seznam', 'prosim',
+        'diky', 'dekuji', 'hlavne', 'mozna', 'jako', 'to', 'ta', 'ten', 'ty', 'toto'
+      ]);
+
+      // Jednotky, které se drží pohromadě s číslem a následující potravinou
+      const UNIT_WORDS = new Set([
+        'deka', 'dkg', 'g', 'gram', 'gramu', 'kg', 'kilo', 'kila', 'kil',
+        'l', 'litr', 'litru', 'ml', 'ks', 'kus', 'kusu', 'kusy', 'baleni',
+        'balicek', 'balicky', 'lahev', 'lahve', 'flasku', 'flaska', 'plech',
+        'plechovka', 'plechovky', 'platicko', 'platu', 'sacek', 'sacky', 'hrst'
+      ]);
+
+      const CATEGORIES = [
+        {
+          id: 'pecivo',
+          name: 'Pečivo',
+          icon: '🥖',
+          className: 'cat-pecivo',
+          keywords: ['veka', 'chleba', 'chleb', 'rohlik', 'housk', 'baget', 'toast', 'toust', 'pecivo', 'kolac', 'buchta', 'strouhank']
+        },
+        {
+          id: 'maso',
+          name: 'Maso a uzeniny',
+          icon: '🥩',
+          className: 'cat-maso',
+          keywords: ['sunk', 'salam', 'maso', 'kure', 'vepr', 'hovez', 'parek', 'klobas', 'slanin', 'ryb', 'losos', 'tunak']
+        },
+        {
+          id: 'mlecne',
+          name: 'Mléčné a vejce',
+          icon: '🥚',
+          className: 'cat-mlecne',
+          keywords: ['vejc', 'vajic', 'mlek', 'masl', 'syr', 'jogurt', 'tvaroh', 'smetan', 'kefir', 'hermelin', 'mozzarel', 'parmez']
+        },
+        {
+          id: 'zelenina',
+          name: 'Ovoce a zelenina',
+          icon: '🥦',
+          className: 'cat-zelenina',
+          keywords: ['jablk', 'banan', 'pomeranc', 'citron', 'rajc', 'okurk', 'paprik', 'cibul', 'cesnek', 'brambor', 'mrkev', 'salat', 'avokad', 'jahod', 'boruvk']
+        },
+        {
+          id: 'trvanlive',
+          name: 'Trvanlivé',
+          icon: '🥫',
+          className: 'cat-trvanlive',
+          keywords: ['mouk', 'cukr', 'sul', 'olej', 'testovin', 'ryze', 'koren', 'panko', 'konzerv', 'kecup', 'horcic', 'majonez', 'kav', 'caj']
+        },
+        {
+          id: 'napoje',
+          name: 'Nápoje',
+          icon: '🥤',
+          className: 'cat-napoje',
+          keywords: ['piti', 'vod', 'dzus', 'limo', 'cola', 'kofol', 'piv', 'vin', 'mineral', 'sirup', 'energet', 'tonic']
+        },
+        {
+          id: 'ostatni',
+          name: 'Ostatní',
+          icon: '🛒',
+          className: 'cat-ostatni',
+          keywords: []
+        }
+      ];
+
+      // --- Stav ---
+      let items = [];
+      let history = [];
+      let autoCommaEnabled = true;
+      let shopMode = false;
+      let doneExpanded = false;
+      let wakeLockSentinel = null;
+      let lastInputLen = 0;
+
+      // --- DOM ---
+      const progressBadge = document.getElementById('progressBadge');
+      const progressFill = document.getElementById('progressFill');
+      const addForm = document.getElementById('addForm');
+      const itemInput = document.getElementById('itemInput');
+      const qtyInput = document.getElementById('qtyInput');
+      const autoCommaToggle = document.getElementById('autoCommaToggle');
+      const livePreview = document.getElementById('livePreview');
+      const historyDropdown = document.getElementById('historyDropdown');
+      const historyList = document.getElementById('historyList');
+      const categoriesGrid = document.getElementById('categoriesGrid');
+      const emptyState = document.getElementById('emptyState');
+      const emptyIcon = document.getElementById('emptyIcon');
+      const emptyTitle = document.getElementById('emptyTitle');
+      const emptyDesc = document.getElementById('emptyDesc');
+      const doneCard = document.getElementById('doneCard');
+      const doneToggle = document.getElementById('doneToggle');
+      const doneTitle = document.getElementById('doneTitle');
+      const doneBody = document.getElementById('doneBody');
+      const doneList = document.getElementById('doneList');
+      const clearDoneMiniBtn = document.getElementById('clearDoneMiniBtn');
+      const shopModeBtn = document.getElementById('shopModeBtn');
+      const shopModeLabel = document.getElementById('shopModeLabel');
+      const clearDoneBtn = document.getElementById('clearDoneBtn');
+      const uncheckAllBtn = document.getElementById('uncheckAllBtn');
+      const resetDefaultBtn = document.getElementById('resetDefaultBtn');
+      const toastContainer = document.getElementById('toastContainer');
+
+      const bulkModal = document.getElementById('bulkModal');
+      const openBulkBtn = document.getElementById('openBulkBtn');
+      const closeBulkBtn = document.getElementById('closeBulkBtn');
+      const cancelBulkBtn = document.getElementById('cancelBulkBtn');
+      const submitBulkBtn = document.getElementById('submitBulkBtn');
+      const bulkTextarea = document.getElementById('bulkTextarea');
+      const bulkMergeCheckbox = document.getElementById('bulkMergeCheckbox');
+
+      const shareModal = document.getElementById('shareModal');
+      const openShareBtn = document.getElementById('openShareBtn');
+      const closeShareBtn = document.getElementById('closeShareBtn');
+      const shareUrlInput = document.getElementById('shareUrlInput');
+      const copyLinkBtn = document.getElementById('copyLinkBtn');
+      const copyTextBtn = document.getElementById('copyTextBtn');
+
+      // --- Pomocné funkce ---
+      function normalizeKey(str) {
+        return String(str || '')
+          .trim()
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/\s+/g, ' ');
+      }
+
+      function generateId() {
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      }
+
+      function capitalizeFirst(str) {
+        if (!str) return '';
+        return str.charAt(0).toUpperCase() + str.slice(1);
+      }
+
+      function detectCategory(text) {
+        const key = normalizeKey(text);
+        for (const cat of CATEGORIES) {
+          if (cat.id === 'ostatni') continue;
+          for (const kw of cat.keywords) {
+            if (key.includes(normalizeKey(kw))) return cat.id;
+          }
+        }
+        return 'ostatni';
+      }
+
+      // --- Chytrý parser diktátu a seznamu potravin ---
+      function extractFoodItems(raw) {
+        if (!raw) return [];
+
+        const roughParts = raw
+          .replace(/\r/g, '\n')
+          .replace(/\b(a|nebo|i|taky|také|ještě|jeste|pak|potom|ani)\b/gi, ',')
+          .split(/[\n,;]+/)
+          .map(p => p.replace(/^[\s\-•*–—\d.)]+(?=\s|\D)/, '').replace(/[.,;:!?]+$/g, '').trim())
+          .filter(Boolean);
+
+        const extracted = [];
+
+        for (const part of roughParts) {
+          const words = part.split(/\s+/).filter(Boolean);
+          let buffer = [];
+
+          const flushBuffer = () => {
+            if (buffer.length === 0) return;
+            const phrase = buffer.join(' ').trim();
+            if (phrase) extracted.push(capitalizeFirst(phrase));
+            buffer = [];
+          };
+
+          for (let i = 0; i < words.length; i++) {
+            const rawWord = words[i].replace(/^[,.;:!?]+|[,.;:!?]+$/g, '');
+            if (!rawWord) continue;
+            const norm = normalizeKey(rawWord);
+
+            if (STOP_WORDS.has(norm)) {
+              flushBuffer();
+              continue;
+            }
+
+            const isNumber = /^\d+([.,]\d+)?$/.test(rawWord);
+            if (isNumber || UNIT_WORDS.has(norm)) {
+              buffer.push(rawWord);
+              continue;
+            }
+
+            buffer.push(rawWord);
+
+            if (autoCommaEnabled && buffer.length === 1) {
+              const nextRaw = words[i + 1] ? normalizeKey(words[i + 1]) : '';
+              if (!UNIT_WORDS.has(nextRaw)) {
+                flushBuffer();
+              }
+            }
+          }
+
+          flushBuffer();
+        }
+
+        return extracted;
+      }
+
+      // --- UTF-8 Base64 sdílení ---
+      function encodeShareData(data) {
+        try {
+          const minimal = data.map(i => [i.text, i.qty || 1, i.bought ? 1 : 0]);
+          const bytes = new TextEncoder().encode(JSON.stringify(minimal));
+          let binary = '';
+          bytes.forEach(b => { binary += String.fromCharCode(b); });
+          return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        } catch (err) {
+          return '';
+        }
+      }
+
+      function decodeShareData(encoded) {
+        try {
+          let base64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+          while (base64.length % 4) base64 += '=';
+          const binary = atob(base64);
+          const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+          const parsed = JSON.parse(new TextDecoder().decode(bytes));
+          if (!Array.isArray(parsed)) return null;
+          return parsed
+            .filter(e => Array.isArray(e) && typeof e[0] === 'string' && e[0].trim())
+            .map(e => ({
+              id: generateId(),
+              text: e[0].trim(),
+              qty: Math.max(1, Math.min(99, Number(e[1]) || 1)),
+              bought: Boolean(e[2])
+            }));
+        } catch (err) {
+          return null;
+        }
+      }
+
+      // --- Kopírování s fallbackem (execCommand) ---
+      function copyTextToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (err) {}
+        document.body.removeChild(ta);
+      }
+
+      // --- Toast ---
+      function showToast(message, undoCallback = null) {
+        toastContainer.innerHTML = '';
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+
+        const span = document.createElement('span');
+        span.textContent = message;
+        toast.appendChild(span);
+
+        if (undoCallback) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'toast-undo';
+          btn.textContent = 'Vrátit';
+          btn.addEventListener('click', () => {
+            undoCallback();
+            toast.remove();
+          });
+          toast.appendChild(btn);
+        }
+
+        toastContainer.appendChild(toast);
+        setTimeout(() => {
+          if (toast.parentNode) toast.remove();
+        }, undoCallback ? 4500 : 2800);
+      }
+
+      // --- Storage ---
+      function saveItems() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (err) {}
+      }
+
+      function saveHistory() {
+        try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); } catch (err) {}
+      }
+
+      function addToHistory(text) {
+        const clean = text.trim();
+        if (!clean) return;
+        const key = normalizeKey(clean);
+        history = [clean, ...history.filter(h => normalizeKey(h) !== key)].slice(0, 14);
+        saveHistory();
+      }
+
+      function loadInitialState() {
+        const hashMatch = window.location.hash.match(/s=([A-Za-z0-9\-_]+)/);
+        const params = new URLSearchParams(window.location.search);
+        const encoded = hashMatch ? hashMatch[1] : params.get('s');
+
+        if (encoded) {
+          const decoded = decodeShareData(encoded);
+          if (decoded && decoded.length > 0) {
+            items = decoded;
+            saveItems();
+            showToast('Sdílený seznam byl načten');
+            if (window.history && window.history.replaceState) {
+              window.history.replaceState(null, '', window.location.pathname);
+            }
+          }
+        }
+
+        if (items.length === 0) {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (Array.isArray(parsed)) items = parsed;
+            } else {
+              items = DEFAULT_ITEMS.map(item => ({ ...item }));
+              saveItems();
+            }
+          } catch (err) {
+            items = DEFAULT_ITEMS.map(item => ({ ...item }));
+          }
+        }
+
+        try {
+          const rawH = localStorage.getItem(HISTORY_KEY);
+          if (rawH) history = JSON.parse(rawH) || [];
+        } catch (err) { history = []; }
+
+        try {
+          const rawAuto = localStorage.getItem(AUTO_COMMA_KEY);
+          autoCommaEnabled = rawAuto === null ? true : rawAuto === 'true';
+        } catch (err) { autoCommaEnabled = true; }
+        autoCommaToggle.setAttribute('aria-pressed', String(autoCommaEnabled));
+      }
+
+      // --- Přidávání a slučování duplicit ---
+      function addOrMergeItem(rawText, qtyToAdd = 1, options = { silent: false, merge: true }) {
+        const clean = capitalizeFirst(String(rawText || '').trim().replace(/[.,;:]+$/, ''));
+        if (!clean) return null;
+
+        const addQty = Math.max(1, Math.min(99, Number(qtyToAdd) || 1));
+        const key = normalizeKey(clean);
+        const existing = items.find(i => normalizeKey(i.text) === key);
+
+        if (existing) {
+          if (!options.merge) return { skipped: true };
+          existing.qty = Math.min(99, (Number(existing.qty) || 1) + addQty);
+          const wasBought = existing.bought;
+          if (wasBought) existing.bought = false;
+          addToHistory(existing.text);
+          saveItems();
+          if (!options.silent) {
+            showToast(wasBought
+              ? `${existing.text} vráceno (${existing.qty}×)`
+              : `${existing.text} navýšeno na ${existing.qty}×`
+            );
+          }
+          return { merged: true };
+        }
+
+        items.unshift({
+          id: generateId(),
+          text: clean,
+          qty: addQty,
+          bought: false
+        });
+        addToHistory(clean);
+        saveItems();
+        return { added: true };
+      }
+
+      // --- Živý náhled ---
+      function updateLivePreview() {
+        const raw = itemInput.value.trim();
+        if (!raw) {
+          livePreview.classList.remove('open');
+          return;
+        }
+        const parsed = extractFoodItems(raw);
+        if (parsed.length === 0) {
+          livePreview.classList.remove('open');
+          return;
+        }
+        livePreview.innerHTML = '<span class="preview-label">Rozpoznáno:</span>';
+        parsed.forEach(p => {
+          const chip = document.createElement('span');
+          chip.className = 'preview-chip';
+          chip.textContent = p;
+          livePreview.appendChild(chip);
+        });
+        livePreview.classList.add('open');
+      }
+
+      // --- Render ---
+      function createItemRow(item) {
+        const qty = Math.max(1, Number(item.qty) || 1);
+        const li = document.createElement('li');
+        li.className = `item-row${item.bought ? ' bought' : ''}`;
+
+        const main = document.createElement('div');
+        main.className = 'item-main';
+
+        const check = document.createElement('div');
+        check.className = 'check-circle';
+        if (item.bought) {
+          check.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+        }
+
+        const name = document.createElement('span');
+        name.className = 'item-name';
+        name.textContent = item.text;
+
+        main.appendChild(check);
+        main.appendChild(name);
+
+        li.addEventListener('click', () => {
+          item.bought = !item.bought;
+          saveItems();
+          render();
+        });
+
+        const controls = document.createElement('div');
+        controls.className = 'item-controls';
+
+        if (!item.bought) {
+          const stepper = document.createElement('div');
+          stepper.className = 'qty-stepper';
+          stepper.addEventListener('click', e => e.stopPropagation());
+
+          const minus = document.createElement('button');
+          minus.type = 'button';
+          minus.className = 'qty-btn';
+          minus.textContent = '−';
+          minus.addEventListener('click', () => {
+            if (item.qty > 1) {
+              item.qty -= 1;
+              saveItems();
+              render();
+            }
+          });
+
+          const val = document.createElement('span');
+          val.className = `qty-value${qty > 1 ? ' multi' : ''}`;
+          val.textContent = `${qty}×`;
+
+          const plus = document.createElement('button');
+          plus.type = 'button';
+          plus.className = 'qty-btn';
+          plus.textContent = '+';
+          plus.addEventListener('click', () => {
+            item.qty = Math.min(99, (item.qty || 1) + 1);
+            saveItems();
+            render();
+          });
+
+          stepper.appendChild(minus);
+          stepper.appendChild(val);
+          stepper.appendChild(plus);
+          controls.appendChild(stepper);
+        } else if (qty > 1) {
+          const badge = document.createElement('span');
+          badge.className = 'qty-badge-bought';
+          badge.textContent = `${qty}×`;
+          controls.appendChild(badge);
+        }
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'delete-btn';
+        delBtn.setAttribute('aria-label', `Smazat ${item.text}`);
+        delBtn.textContent = '✕';
+        delBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          const idx = items.findIndex(i => i.id === item.id);
+          if (idx === -1) return;
+          const [removed] = items.splice(idx, 1);
+          saveItems();
+          render();
+          showToast(`Smazáno: ${removed.text}`, () => {
+            items.splice(Math.min(idx, items.length), 0, removed);
+            saveItems();
+            render();
+          });
+        });
+
+        controls.appendChild(delBtn);
+        li.appendChild(main);
+        li.appendChild(controls);
+        return li;
+      }
+
+      function renderHistory() {
+        const activeKeys = new Set(items.filter(i => !i.bought).map(i => normalizeKey(i.text)));
+        const suggestions = history.filter(h => !activeKeys.has(normalizeKey(h))).slice(0, 8);
+        historyList.innerHTML = '';
+
+        if (suggestions.length === 0) {
+          historyDropdown.classList.remove('open');
+          return;
+        }
+
+        suggestions.forEach(text => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'history-chip';
+          chip.textContent = `+ ${text}`;
+          chip.addEventListener('mousedown', e => {
+            e.preventDefault();
+            addOrMergeItem(text, 1);
+            render();
+            renderHistory();
+          });
+          historyList.appendChild(chip);
+        });
+      }
+
+      function render() {
+        const total = items.length;
+        const doneItems = items.filter(i => i.bought);
+        const activeItems = items.filter(i => !i.bought);
+        const doneCount = doneItems.length;
+        const pct = total === 0 ? 0 : Math.round((doneCount / total) * 100);
+
+        progressBadge.textContent = `${doneCount} / ${total}`;
+        progressFill.style.width = `${pct}%`;
+
+        clearDoneBtn.disabled = doneCount === 0;
+        uncheckAllBtn.disabled = doneCount === 0;
+
+        categoriesGrid.innerHTML = '';
+        if (activeItems.length === 0) {
+          if (total === 0) {
+            emptyIcon.textContent = '📝';
+            emptyTitle.textContent = 'Seznam je zatím prázdný';
+            emptyTitle.style.color = 'var(--accent)';
+            emptyDesc.innerHTML = 'Napiš nebo nadiktuj položky nahoře, případně použij <strong>Hromadně</strong>.';
+          } else {
+            emptyIcon.textContent = '✅';
+            emptyTitle.textContent = 'Všechno je v košíku!';
+            emptyTitle.style.color = 'var(--mint)';
+            emptyDesc.textContent = 'Přidej další položky nebo rozbal sekci Hotovo.';
+          }
+          emptyState.style.display = 'block';
+        } else {
+          emptyState.style.display = 'none';
+          const grouped = new Map();
+          CATEGORIES.forEach(cat => grouped.set(cat.id, []));
+          activeItems.forEach(item => grouped.get(detectCategory(item.text)).push(item));
+
+          CATEGORIES.forEach(cat => {
+            const catItems = grouped.get(cat.id);
+            if (!catItems || catItems.length === 0) return;
+
+            const card = document.createElement('div');
+            card.className = `category-card ${cat.className}`;
+
+            const header = document.createElement('div');
+            header.className = 'category-header';
+            header.innerHTML = `
+              <span class="category-title">
+                <span class="cat-dot">${cat.icon}</span>
+                <span>${cat.name}</span>
+              </span>
+              <span class="category-count">${catItems.length}</span>
+            `;
+
+            const ul = document.createElement('ul');
+            ul.className = 'item-list';
+            catItems.forEach(item => ul.appendChild(createItemRow(item)));
+
+            card.appendChild(header);
+            card.appendChild(ul);
+            categoriesGrid.appendChild(card);
+          });
+        }
+
+        if (doneCount === 0) {
+          doneCard.style.display = 'none';
+        } else {
+          doneCard.style.display = 'block';
+          doneTitle.textContent = `Hotovo (${doneCount})`;
+          doneToggle.setAttribute('aria-expanded', String(doneExpanded));
+          doneBody.classList.toggle('open', doneExpanded);
+          doneList.innerHTML = '';
+          doneItems.forEach(item => doneList.appendChild(createItemRow(item)));
+        }
+      }
+
+      // --- Události ---
+      autoCommaToggle.addEventListener('click', () => {
+        autoCommaEnabled = !autoCommaEnabled;
+        autoCommaToggle.setAttribute('aria-pressed', String(autoCommaEnabled));
+        try { localStorage.setItem(AUTO_COMMA_KEY, String(autoCommaEnabled)); } catch (err) {}
+        updateLivePreview();
+        itemInput.focus();
+      });
+
+      itemInput.addEventListener('input', () => {
+        const val = itemInput.value;
+        const isDeleting = val.length < lastInputLen;
+        lastInputLen = val.length;
+
+        if (autoCommaEnabled && !isDeleting && /\s$/.test(val) && val.trim().length > 0) {
+          const parsed = extractFoodItems(val);
+          if (parsed.length > 0) {
+            const formatted = parsed.join(', ') + ', ';
+            if (formatted !== val) {
+              itemInput.value = formatted;
+              lastInputLen = formatted.length;
+            }
+          }
+        }
+        updateLivePreview();
+      });
+
+      addForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const parsed = extractFoodItems(itemInput.value);
+        if (parsed.length === 0) return;
+
+        const qty = Math.max(1, Math.min(99, parseInt(qtyInput.value, 10) || 1));
+        let added = 0;
+        let merged = 0;
+
+        [...parsed].reverse().forEach(text => {
+          const res = addOrMergeItem(text, qty, { silent: parsed.length > 1, merge: true });
+          if (res?.added) added++;
+          if (res?.merged) merged++;
+        });
+
+        itemInput.value = '';
+        lastInputLen = 0;
+        qtyInput.value = '1';
+        livePreview.classList.remove('open');
+        render();
+        renderHistory();
+
+        if (parsed.length > 1) {
+          if (added && merged) showToast(`Přidáno: ${added}, sloučeno: ${merged}`);
+          else if (merged) showToast(`Navýšen počet ks (${merged} položek)`);
+          else if (added) showToast(`Přidáno: ${added} položek`);
+        }
+      });
+
+      itemInput.addEventListener('focus', () => {
+        renderHistory();
+        if (historyList.children.length > 0) {
+          historyDropdown.classList.add('open');
+        }
+      });
+
+      itemInput.addEventListener('blur', () => {
+        setTimeout(() => historyDropdown.classList.remove('open'), 150);
+      });
+
+      doneToggle.addEventListener('click', () => {
+        doneExpanded = !doneExpanded;
+        doneToggle.setAttribute('aria-expanded', String(doneExpanded));
+        doneBody.classList.toggle('open', doneExpanded);
+      });
+
+      const handleClearDone = () => {
+        const removed = items.filter(i => i.bought);
+        if (removed.length === 0) return;
+        items = items.filter(i => !i.bought);
+        saveItems();
+        render();
+        showToast(`Smazáno ${removed.length} hotových položek`, () => {
+          items = [...items, ...removed];
+          saveItems();
+          render();
+        });
+      };
+
+      clearDoneBtn.addEventListener('click', handleClearDone);
+      clearDoneMiniBtn.addEventListener('click', handleClearDone);
+
+      uncheckAllBtn.addEventListener('click', () => {
+        items.forEach(i => { i.bought = false; });
+        saveItems();
+        render();
+        showToast('Všechno odškrtnutí zrušeno');
+      });
+
+      resetDefaultBtn.addEventListener('click', () => {
+        if (items.length === 0) return;
+        const prev = [...items];
+        items = [];
+        saveItems();
+        render();
+        showToast('Seznam byl vyčištěn', () => {
+          items = prev;
+          saveItems();
+          render();
+        });
+      });
+
+      // Nákupní mód + Wake Lock API
+      async function requestWakeLock() {
+        try {
+          if ('wakeLock' in navigator) {
+            wakeLockSentinel = await navigator.wakeLock.request('screen');
+          }
+        } catch (err) {}
+      }
+
+      function releaseWakeLock() {
+        if (wakeLockSentinel) {
+          wakeLockSentinel.release().catch(() => {});
+          wakeLockSentinel = null;
+        }
+      }
+
+      shopModeBtn.addEventListener('click', () => {
+        shopMode = !shopMode;
+        document.body.classList.toggle('shop-mode', shopMode);
+        shopModeBtn.classList.toggle('active', shopMode);
+        shopModeLabel.textContent = shopMode ? 'Hotovo' : 'Nákup';
+        if (shopMode) {
+          doneExpanded = false;
+          requestWakeLock();
+          showToast('Nákupní mód zapnut — displej nezhasíná');
+        } else {
+          releaseWakeLock();
+        }
+        render();
+      });
+
+      // Hromadné přidávání
+      const closeBulk = () => bulkModal.classList.remove('open');
+      openBulkBtn.addEventListener('click', () => {
+        bulkModal.classList.add('open');
+        setTimeout(() => bulkTextarea.focus(), 50);
+      });
+      closeBulkBtn.addEventListener('click', closeBulk);
+      cancelBulkBtn.addEventListener('click', closeBulk);
+      bulkModal.addEventListener('click', e => { if (e.target === bulkModal) closeBulk(); });
+
+      submitBulkBtn.addEventListener('click', () => {
+        const parsed = extractFoodItems(bulkTextarea.value);
+        if (parsed.length === 0) {
+          showToast('Žádné potraviny nebyly rozpoznány');
+          return;
+        }
+        const merge = bulkMergeCheckbox.checked;
+        let added = 0;
+        let merged = 0;
+
+        [...parsed].reverse().forEach(text => {
+          const res = addOrMergeItem(text, 1, { silent: true, merge });
+          if (res?.added) added++;
+          if (res?.merged) merged++;
+        });
+
+        bulkTextarea.value = '';
+        closeBulk();
+        render();
+        if (added && merged) showToast(`Přidáno: ${added}, sloučeno: ${merged}`);
+        else if (added) showToast(`Přidáno: ${added} položek`);
+        else if (merged) showToast(`Sloučeno: ${merged} položek`);
+        else showToast('Vše už v seznamu je');
+      });
+
+      // Sdílení
+      const closeShare = () => shareModal.classList.remove('open');
+      openShareBtn.addEventListener('click', () => {
+        const encoded = encodeShareData(items);
+        const base = window.location.href.split('#')[0].split('?')[0];
+        shareUrlInput.value = `${base}#s=${encoded}`;
+        shareModal.classList.add('open');
+      });
+      closeShareBtn.addEventListener('click', closeShare);
+      shareModal.addEventListener('click', e => { if (e.target === shareModal) closeShare(); });
+
+      copyLinkBtn.addEventListener('click', () => {
+        copyTextToClipboard(shareUrlInput.value).then(() => {
+          showToast('Odkaz zkopírován do schránky');
+          closeShare();
+        });
+      });
+
+      copyTextBtn.addEventListener('click', () => {
+        const remaining = items
+          .filter(i => !i.bought)
+          .map(i => `• ${i.text}${i.qty > 1 ? ` (${i.qty}×)` : ''}`)
+          .join('\n');
+        const text = remaining ? `Nákupní seznam:\n${remaining}` : 'Nákupní seznam je prázdný.';
+        copyTextToClipboard(text).then(() => {
+          showToast('Seznam zkopírován jako text');
+          closeShare();
+        });
+      });
+
+      // Start
+      loadInitialState();
+      render();
+    })();
+  </script>
+</body>
+</html>
